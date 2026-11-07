@@ -1,98 +1,142 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { Check, Mail } from 'lucide-react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { AppleIcon, GoogleIcon } from '@/components/brand-icons';
+import { Btn, proximamente, scrollDefaults, Txt } from '@/components/ui';
+import { colors, fonts, radius, screenPadding } from '@/theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+const puntos = ['Comida buena del día a precio de rescate', 'Pagas al local y retiras tú mismo'];
+
+export default function Bienvenida() {
+  const insets = useSafeAreaInsets();
+  const entrar = () => router.replace('/explorar');
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <ScrollView
+      {...scrollDefaults}
+      style={styles.screen}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 16 }]}>
+      <View style={[styles.blob, styles.blobMango]} />
+      <View style={[styles.blob, styles.blobRosa]} />
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <Txt style={styles.logo}>salvao</Txt>
+      <Txt variant="h2">Rescata el sabor de Venezuela</Txt>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <View style={styles.hero}>
+        <View style={styles.cardBack} />
+        <View style={styles.cardFront}>
+          <View style={styles.cardRow}>
+            <View style={styles.cardAvatar}>
+              <Txt variant="h3" color={colors.blanco}>
+                P
+              </Txt>
+            </View>
+            <View>
+              <Txt variant="h3">Panadería Ejemplo</Txt>
+              <Txt variant="small">Chacao · 650 m</Txt>
+            </View>
+          </View>
+          <Txt variant="h3" style={styles.cardTitle}>
+            Caja sorpresa de panadería
+          </Txt>
+          <View style={styles.cardRow}>
+            <Txt style={styles.cardPrice}>$3.99</Txt>
+            <Txt variant="muted" style={styles.tachado}>
+              $12.00
+            </Txt>
+          </View>
+        </View>
+      </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <View style={styles.puntos}>
+        {puntos.map((punto) => (
+          <View key={punto} style={styles.punto}>
+            <View style={styles.check}>
+              <Check size={16} color={colors.marron} />
+            </View>
+            <Txt style={styles.puntoText}>{punto}</Txt>
+          </View>
+        ))}
+      </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <View style={styles.botones}>
+        <Btn title="Continuar con Google" kind="outline" icon={<GoogleIcon />} onPress={entrar} />
+        <Btn title="Continuar con Apple" kind="black" icon={<AppleIcon />} onPress={entrar} />
+        <Btn
+          title="Continuar con correo"
+          icon={<Mail size={20} color={colors.blanco} />}
+          onPress={entrar}
+        />
+      </View>
+
+      <Txt style={styles.center}>
+        ¿Tienes una panadería o restaurante?{' '}
+        <Txt variant="link" style={styles.underline} onPress={proximamente}>
+          Únete como aliado
+        </Txt>
+      </Txt>
+      <Txt variant="small" style={styles.center}>
+        Al continuar aceptas los Términos y la Política de privacidad.
+      </Txt>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+  screen: { flex: 1, backgroundColor: colors.crema },
+  content: { flexGrow: 1, paddingHorizontal: screenPadding + 4, overflow: 'hidden' },
+  blob: { position: 'absolute', borderRadius: 999 },
+  blobMango: { width: 340, height: 340, top: -70, right: -110, backgroundColor: colors.mangoClaro },
+  blobRosa: { width: 170, height: 170, top: 170, left: -85, backgroundColor: '#FBD8D5' },
+  logo: { fontFamily: fonts.black, fontSize: 52, lineHeight: 60, color: colors.coralLogo },
+  hero: { height: 220, marginTop: 24, justifyContent: 'center' },
+  cardBack: {
+    position: 'absolute',
+    left: 20,
+    width: 170,
+    height: 160,
+    borderRadius: radius.card,
+    backgroundColor: '#F3E2C9',
+    transform: [{ rotate: '-8deg' }],
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
+  cardFront: {
+    alignSelf: 'flex-end',
+    width: 225,
+    borderRadius: radius.card,
+    backgroundColor: colors.blanco,
+    padding: 16,
+    transform: [{ rotate: '5deg' }],
+    shadowColor: colors.marron,
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+  },
+  cardRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  cardAvatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.marron,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    justifyContent: 'center',
   },
-  heroSection: {
+  cardTitle: { marginVertical: 12 },
+  cardPrice: { fontFamily: fonts.black, fontSize: 26, lineHeight: 32, color: colors.coral },
+  tachado: { textDecorationLine: 'line-through' },
+  puntos: { gap: 10, marginTop: 8 },
+  punto: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  check: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: colors.mangoClaro,
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
   },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  puntoText: { flex: 1 },
+  botones: { gap: 10, marginTop: 'auto', paddingTop: 24, marginBottom: 14 },
+  center: { textAlign: 'center', marginBottom: 6 },
+  underline: { textDecorationLine: 'underline' },
 });

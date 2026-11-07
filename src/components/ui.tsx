@@ -1,0 +1,298 @@
+import { LucideIcon } from 'lucide-react-native';
+import { ReactNode } from 'react';
+import {
+  Alert,
+  Pressable,
+  ScrollViewProps,
+  StyleProp,
+  StyleSheet,
+  Text,
+  TextProps,
+  TextStyle,
+  View,
+  ViewStyle,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Caja, Local, usd } from '@/data';
+import { colors, fonts, radius, screenPadding } from '@/theme';
+
+const variants = StyleSheet.create({
+  logo: { fontFamily: fonts.black, fontSize: 28, color: colors.coralLogo },
+  display: { fontFamily: fonts.black, fontSize: 28, lineHeight: 33, color: colors.marron },
+  h1: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, color: colors.marron },
+  h2: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 24, color: colors.marron },
+  h3: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, color: colors.marron },
+  body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.marron },
+  bodyBold: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.marron },
+  muted: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.marronSuave },
+  small: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.marronSuave },
+  label: {
+    fontFamily: fonts.bold,
+    fontSize: 11,
+    letterSpacing: 0.8,
+    color: colors.marronSuave,
+  },
+  link: { fontFamily: fonts.bold, fontSize: 13, color: colors.rojoPrecio },
+});
+
+type TxtProps = TextProps & {
+  variant?: keyof typeof variants;
+  color?: string;
+};
+
+export function Txt({ variant = 'body', color, style, ...props }: TxtProps) {
+  return <Text {...props} style={[variants[variant], color ? { color } : null, style]} />;
+}
+
+export function proximamente() {
+  Alert.alert('Próximamente', 'Esta parte todavía no está en la versión de prueba.');
+}
+
+type BtnProps = {
+  title: string;
+  onPress: () => void;
+  kind?: 'primary' | 'dark' | 'outline' | 'black';
+  disabled?: boolean;
+  icon?: ReactNode;
+  right?: string;
+  style?: StyleProp<ViewStyle>;
+};
+
+export function Btn({ title, onPress, kind = 'primary', disabled, icon, right, style }: BtnProps) {
+  const textColor = kind === 'outline' ? colors.marron : colors.blanco;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.btn,
+        styles[kind],
+        right ? styles.btnSplit : null,
+        (pressed || disabled) && { opacity: disabled ? 0.45 : 0.85 },
+        style,
+      ]}>
+      {icon}
+      <Txt variant="h3" color={textColor} numberOfLines={1}>
+        {title}
+      </Txt>
+      {right ? (
+        <Txt variant="h3" color={textColor}>
+          {right}
+        </Txt>
+      ) : null}
+    </Pressable>
+  );
+}
+
+export function CircleBtn({
+  icon: Icon,
+  onPress,
+  label,
+  fill,
+}: {
+  icon: LucideIcon;
+  onPress: () => void;
+  label: string;
+  fill?: string;
+}) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.circle}>
+      <Icon size={20} color={fill ?? colors.marron} fill={fill ?? 'transparent'} />
+    </Pressable>
+  );
+}
+
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.card, style]}>{children}</View>;
+}
+
+export function Foto({
+  color,
+  label = 'FOTO',
+  height,
+  style,
+  children,
+}: {
+  color: string;
+  label?: string;
+  height?: number;
+  style?: StyleProp<ViewStyle>;
+  children?: ReactNode;
+}) {
+  return (
+    <View style={[styles.foto, { backgroundColor: color, height }, style]}>
+      {children}
+      {label ? (
+        <Txt variant="label" style={styles.fotoLabel} numberOfLines={1}>
+          {label}
+        </Txt>
+      ) : null}
+    </View>
+  );
+}
+
+export function Pill({
+  children,
+  color = colors.marron,
+  background = colors.mangoClaro,
+  style,
+  textStyle,
+}: {
+  children: ReactNode;
+  color?: string;
+  background?: string;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+}) {
+  return (
+    <View style={[styles.pill, { backgroundColor: background }, style]}>
+      <Txt variant="h3" color={color} style={[styles.pillText, textStyle]}>
+        {children}
+      </Txt>
+    </View>
+  );
+}
+
+export function Prices({ caja, size = 'md' }: { caja: Caja; size?: 'md' | 'lg' }) {
+  return (
+    <View style={styles.prices}>
+      <Txt variant="small" style={styles.tachado}>
+        {usd(caja.precioVitrina)}
+      </Txt>
+      <Txt
+        variant={size === 'lg' ? 'display' : 'h2'}
+        color={colors.rojoPrecio}
+        style={{ fontFamily: fonts.black }}>
+        {usd(caja.precio)}
+      </Txt>
+    </View>
+  );
+}
+
+export function LocalAvatar({ local, size = 40 }: { local: Local; size?: number }) {
+  return (
+    <View style={[styles.avatar, { width: size, height: size, borderRadius: size * 0.28 }]}>
+      <Txt variant="h2" color={colors.blanco} style={{ fontSize: size * 0.42, lineHeight: size * 0.5 }}>
+        {local.inicial}
+      </Txt>
+    </View>
+  );
+}
+
+export function NumberBullet({ n, background = colors.marron, color = colors.blanco }: { n: number; background?: string; color?: string }) {
+  return (
+    <View style={[styles.bullet, { backgroundColor: background }]}>
+      <Txt variant="h3" color={color} style={styles.bulletText}>
+        {n}
+      </Txt>
+    </View>
+  );
+}
+
+export function SectionHeader({
+  title,
+  subtitle,
+  action,
+  onAction,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionText}>
+        <Txt variant="h2">{title}</Txt>
+        {subtitle ? <Txt variant="muted">{subtitle}</Txt> : null}
+      </View>
+      {action ? (
+        <Pressable onPress={onAction} hitSlop={8}>
+          <Txt variant="link">{action}</Txt>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function BottomBar({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>{children}</View>
+  );
+}
+
+export const scrollDefaults: ScrollViewProps = {
+  showsVerticalScrollIndicator: false,
+  keyboardShouldPersistTaps: 'handled',
+};
+
+const styles = StyleSheet.create({
+  btn: {
+    minHeight: 52,
+    borderRadius: radius.button,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  btnSplit: { justifyContent: 'space-between' },
+  primary: { backgroundColor: colors.coral },
+  dark: { backgroundColor: colors.marron },
+  black: { backgroundColor: colors.negro },
+  outline: { backgroundColor: colors.blanco, borderWidth: 1, borderColor: colors.borde },
+  circle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.blanco,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  card: {
+    backgroundColor: colors.blanco,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.borde,
+    padding: 16,
+  },
+  foto: { justifyContent: 'flex-end', overflow: 'hidden' },
+  fotoLabel: { color: 'rgba(74,42,32,0.55)', padding: 10 },
+  pill: {
+    alignSelf: 'flex-start',
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  pillText: { fontSize: 12, lineHeight: 16 },
+  prices: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tachado: { textDecorationLine: 'line-through' },
+  avatar: { backgroundColor: colors.marron, alignItems: 'center', justifyContent: 'center' },
+  bullet: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bulletText: { fontSize: 12, lineHeight: 16 },
+  section: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: screenPadding,
+    marginBottom: 12,
+  },
+  sectionText: { flex: 1 },
+  bottomBar: {
+    backgroundColor: colors.blanco,
+    borderTopWidth: 1,
+    borderTopColor: colors.borde,
+    paddingHorizontal: screenPadding,
+    paddingTop: 12,
+  },
+});
