@@ -30,8 +30,14 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# local env files (no subir secretos)
+.env
+.env.*
+!.env.example
 .env*.local
+
+# Claude Code (ajustes locales)
+.claude/settings.local.json
 
 # typescript
 *.tsbuildinfo

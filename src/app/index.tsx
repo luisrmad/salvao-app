@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppleIcon, GoogleIcon } from '@/components/brand-icons';
-import { Btn, proximamente, scrollDefaults, Txt } from '@/components/ui';
+import { Btn, scrollDefaults, Txt } from '@/components/ui';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 const puntos = ['Comida buena del día a precio de rescate', 'Pagas al local y retiras tú mismo'];
@@ -73,7 +73,7 @@ export default function Bienvenida() {
 
       <Txt style={styles.center}>
         ¿Tienes una panadería o restaurante?{' '}
-        <Txt variant="link" style={styles.underline} onPress={proximamente}>
+        <Txt variant="link" style={styles.underline} onPress={() => router.push('/aliado')}>
           Únete como aliado
         </Txt>
       </Txt>

@@ -5,7 +5,7 @@ export const colors = {
   borde: '#EDE3D6',
   blanco: '#FFFFFF',
   coral: '#C93A46',
-  coralLogo: '#E8505B',
+  coralLogo: '#9C2C28',
   rojoPrecio: '#AE2A38',
   rosa: '#FCE6E4',
   mango: '#FFB400',

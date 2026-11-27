@@ -1,4 +1,5 @@
-import { Bell, ChevronRight, FileText, Flame, LucideIcon, MessageCircle, Pencil, Store, User } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Bell, ChevronRight, FileText, Flame, LayoutDashboard, LucideIcon, MessageCircle, Pencil, Store, User } from 'lucide-react-native';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,7 +9,7 @@ import { colors, fonts, radius, screenPadding } from '@/theme';
 
 const CODIGO = 'MARIANA-SALVAO';
 
-type Ajuste = { titulo: string; detalle: string; icon: LucideIcon };
+type Ajuste = { titulo: string; detalle: string; icon: LucideIcon; onPress?: () => void };
 
 const cuenta: Ajuste[] = [
   { titulo: 'Información de cuenta', detalle: 'Nombre, teléfono y correo', icon: User },
@@ -17,7 +18,8 @@ const cuenta: Ajuste[] = [
 
 const soporte: Ajuste[] = [
   { titulo: 'Ayuda de Salvao por WhatsApp', detalle: 'Soporte de la app: pagos, tickets y reportes', icon: MessageCircle },
-  { titulo: 'Registra tu negocio', detalle: 'Vende tu excedente del día en Salvao', icon: Store },
+  { titulo: 'Registra tu negocio', detalle: 'Vende tu excedente del día en Salvao', icon: Store, onPress: () => router.push('/aliado') },
+  { titulo: 'Entrar al panel de mi local', detalle: 'Si ya eres aliado de Salvao', icon: LayoutDashboard, onPress: () => router.push('/aliado/acceso') },
   { titulo: 'Términos y privacidad', detalle: 'Cómo funciona Salvao y tus datos', icon: FileText },
 ];
 
@@ -26,10 +28,10 @@ function Grupo({ titulo, items }: { titulo: string; items: Ajuste[] }) {
     <View style={styles.grupo}>
       <Txt variant="label">{titulo}</Txt>
       <View style={styles.lista}>
-        {items.map(({ titulo: nombre, detalle, icon: Icon }, index) => (
+        {items.map(({ titulo: nombre, detalle, icon: Icon, onPress }, index) => (
           <Pressable
             key={nombre}
-            onPress={proximamente}
+            onPress={onPress ?? proximamente}
             style={[styles.item, index > 0 && styles.itemBorde]}>
             <View style={styles.itemIcon}>
               <Icon size={18} color={colors.marron} />

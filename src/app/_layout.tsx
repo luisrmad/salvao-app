@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AppStateProvider } from '@/app-state';
+import { ComercioProvider } from '@/comercio-state';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -35,13 +36,15 @@ export default function RootLayout() {
 
   return (
     <AppStateProvider>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.crema },
-        }}
-      />
+      <ComercioProvider>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.crema },
+          }}
+        />
+      </ComercioProvider>
     </AppStateProvider>
   );
 }
