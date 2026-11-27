@@ -8,7 +8,7 @@ Cada cambio que se haga en la app se anota aquí: fecha, qué cambió, en qué a
 
 - **Qué cambió:** se reforzó el `.gitignore` para que nunca se suban archivos `.env` ni `.env.*` (salvo un `.env.example`) ni los ajustes locales de Claude Code (`.claude/settings.local.json`). Se hizo commit en la rama `dev` de todo el trabajo pendiente (modo comercio, aliado, tema, este registro). Se instaló la herramienta `gh` de GitHub en la Mac para crear el repositorio remoto.
 - **Archivos modificados:** `.gitignore`, `CAMBIOS.md`.
-- **Repositorio:** creado privado en https://github.com/luisrmad/salvao, con remoto `origin`; se subieron las ramas `main` (por defecto) y `dev`.
+- **Repositorio:** creado privado en https://github.com/luisrmad/salvao-app (al principio se llamó `salvao` y se renombró a pedido de Luis), con remoto `origin`; se subieron las ramas `main` (por defecto) y `dev`.
 - **Por qué:** Luis pidió crear un repositorio en GitHub para la app. Antes de subir el código se revisó que no hubiera secretos: no hay archivos `.env` ni claves en el proyecto.
 
 ---
