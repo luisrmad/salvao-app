@@ -295,7 +295,7 @@ export default function Publicar() {
               </Txt>
             </View>
             <Txt variant="small" color={colors.marron}>
-              El cliente te paga directo. La comisión va en tu estado de cuenta de la quincena.
+              El cliente te paga directo. La comisión va en tu próximo estado de cuenta.
             </Txt>
           </View>
 

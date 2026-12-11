@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 
-export type Metodo = 'Pago Móvil' | 'Zelle' | 'Zinli';
+export type Metodo = 'Pago Móvil' | 'Zelle';
 
 export type Orden = {
   id: string;

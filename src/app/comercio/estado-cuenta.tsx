@@ -5,6 +5,7 @@ import { COMISION, quincenas } from '@/comercio-data';
 import { Filas, VolverHeader } from '@/components/comercio-ui';
 import { Btn, Pill, proximamente, scrollDefaults, Txt } from '@/components/ui';
 import { usd } from '@/data';
+import { DIAS_PARA_PAGAR } from '@/plan';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 type MetodoSalvao = 'Pago Móvil' | 'Zelle';
@@ -33,8 +34,8 @@ export default function EstadoCuenta() {
   ];
   if (quincena.mensualidad > 0) {
     filas.push({
-      label: `Mensualidad de ${quincena.mesMensualidad}`,
-      detalle: 'Plan aliado',
+      label: `Membresía de ${quincena.mesMensualidad}`,
+      detalle: 'Plan aliado mensual',
       valor: usd(quincena.mensualidad),
     });
   }
@@ -100,7 +101,7 @@ export default function EstadoCuenta() {
         </View>
 
         {quincena.enCurso ? (
-          <Txt variant="muted">Podrás pagar cuando cierre la quincena.</Txt>
+          <Txt variant="muted">Podrás pagar cuando cierre este período.</Txt>
         ) : (
           <>
             <Txt variant="h3">Págale a Salvao por</Txt>
@@ -121,7 +122,7 @@ export default function EstadoCuenta() {
           <Txt variant="link">Descargar lista de las {quincena.cajas} ventas (PDF)</Txt>
         </Pressable>
         <Txt variant="small" style={styles.centro}>
-          Si no pagas antes del vencimiento, tus cajas se pausan hasta que te pongas al día.
+          Tienes {DIAS_PARA_PAGAR} días para pagar desde que cierra el período. Si no pagas, tu local deja de aparecer en la app hasta que te pongas al día.
         </Txt>
       </ScrollView>
     </View>

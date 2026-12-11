@@ -2,17 +2,15 @@
 
 import { Metodo } from '@/app-state';
 import { getLocal } from '@/data';
+import { MEMBRESIA } from '@/plan';
+
+export { COMISION } from '@/plan';
 
 export const miLocal = getLocal('panaderia');
-
-// Plan aliado propuesto en los bocetos (K01). Pendiente de confirmar entre los socios.
-export const COMISION = 0.15;
-export const MENSUALIDAD = 7;
 
 export const datosDePago: Record<Metodo, string> = {
   'Pago Móvil': '0102 BDV · J-00000000-0',
   Zelle: 'pagos@ejemplo.com',
-  Zinli: '@panaderiaejemplo',
 };
 
 export type Plantilla = {
@@ -100,8 +98,8 @@ export const ordenesIniciales: OrdenComercio[] = [
     plantillaId: 'dulce',
     cantidad: 1,
     total: 2.99,
-    metodo: 'Zinli',
-    desde: '@analopez',
+    metodo: 'Zelle',
+    desde: 'ana@ejemplo.com',
     reportado: '3:55 PM',
     llega: '6:30 PM',
     estado: 'pagada',
@@ -212,8 +210,7 @@ export const ventas: Record<Periodo, Ventas> = {
     ],
     metodos: [
       { metodo: 'Pago Móvil', monto: 7.98, cajas: 2 },
-      { metodo: 'Zelle', monto: 3.99, cajas: 1 },
-      { metodo: 'Zinli', monto: 2.99, cajas: 1 },
+      { metodo: 'Zelle', monto: 6.98, cajas: 2 },
     ],
     porCaja: [
       { nombre: 'Caja de panadería', vendidas: 3, publicadas: 5 },
@@ -237,8 +234,7 @@ export const ventas: Record<Periodo, Ventas> = {
     ],
     metodos: [
       { metodo: 'Pago Móvil', monto: 36.9, cajas: 10 },
-      { metodo: 'Zelle', monto: 19.95, cajas: 5 },
-      { metodo: 'Zinli', monto: 9.97, cajas: 3 },
+      { metodo: 'Zelle', monto: 29.92, cajas: 8 },
     ],
     porCaja: [
       { nombre: 'Caja de panadería', vendidas: 13, publicadas: 14 },
@@ -259,8 +255,7 @@ export const ventas: Record<Periodo, Ventas> = {
     ],
     metodos: [
       { metodo: 'Pago Móvil', monto: 147.63, cajas: 40 },
-      { metodo: 'Zelle', monto: 75.81, cajas: 19 },
-      { metodo: 'Zinli', monto: 40.03, cajas: 12 },
+      { metodo: 'Zelle', monto: 115.84, cajas: 31 },
     ],
     porCaja: [
       { nombre: 'Caja de panadería', vendidas: 50, publicadas: 56 },
@@ -290,7 +285,7 @@ export const quincenas: Quincena[] = [
     vence: '30/10',
     cajas: 36,
     vendido: 143.64,
-    mensualidad: MENSUALIDAD,
+    mensualidad: MEMBRESIA.mensual.precio,
     mesMensualidad: 'octubre',
     creditos: 2,
   },

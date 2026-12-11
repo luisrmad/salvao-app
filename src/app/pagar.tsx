@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Clock, Landmark, LucideIcon, Smartphone, Store, Wallet } from 'lucide-react-native';
+import { Clock, Landmark, LucideIcon, Smartphone, Store } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -22,7 +22,6 @@ import { colors, fonts, radius, screenPadding } from '@/theme';
 const metodos: { nombre: Metodo; icon: LucideIcon }[] = [
   { nombre: 'Pago Móvil', icon: Smartphone },
   { nombre: 'Zelle', icon: Landmark },
-  { nombre: 'Zinli', icon: Wallet },
 ];
 
 const SEGUNDOS_APARTADO = 10 * 60;

@@ -143,7 +143,7 @@ export default function Ventas() {
           <Card style={styles.cuenta}>
             <View style={styles.flex}>
               <Txt variant="h3">Estado de cuenta con Salvao</Txt>
-              <Txt variant="muted">Comisiones y mensualidad · {cerrada?.label}</Txt>
+              <Txt variant="muted">Comisiones y membresía · {cerrada?.label}</Txt>
             </View>
             <ChevronRight size={20} color={colors.rojoPrecio} />
           </Card>

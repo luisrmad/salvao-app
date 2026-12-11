@@ -146,7 +146,7 @@ export default function CajaScreen() {
             <Txt variant="h3">Cómo funciona</Txt>
             <View style={styles.paso}>
               <NumberBullet n={1} />
-              <Txt style={styles.flex}>Reservas y le pagas directo al local por Pago Móvil, Zelle o Zinli.</Txt>
+              <Txt style={styles.flex}>Reservas y le pagas directo al local por Pago Móvil o Zelle.</Txt>
             </View>
             <View style={styles.paso}>
               <NumberBullet n={2} />

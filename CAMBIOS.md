@@ -4,6 +4,21 @@ Cada cambio que se haga en la app se anota aquí: fecha, qué cambió, en qué a
 
 ---
 
+## 2026-12-11: Sin Zinli, nuevo Plan aliado y código de retiro sin QR
+
+- **Qué cambió:**
+  - **Zinli fuera:** los métodos de pago son solo Pago Móvil y Zelle (pagar, detalle de caja, Únete como aliado y datos de ejemplo del panel).
+  - **Plan aliado:** 15% de comisión por caja vendida + membresía de $4,99 al mes o $49 al año. El local elige si recibe el estado de cuenta cada 15 días o cada mes, tiene 3 días para pagar y, si no paga, su local deja de aparecer en la app (antes decía que se pausaban las cajas). En "Únete como aliado" el local elige membresía y ciclo de cobro.
+  - **Todos los números del plan están en un solo archivo nuevo, `src/plan.ts`** (comisión, membresías, ciclos, días para pagar).
+  - **Ticket sin QR:** el ticket del cliente muestra los 4 números del código de retiro en grande. Se quitó la dependencia `react-native-qrcode-svg`.
+- **Archivos nuevos:** `src/plan.ts`.
+- **Archivos modificados:** `src/app-state.tsx`, `src/comercio-data.ts`, `src/app/pagar.tsx`, `src/app/caja/[id].tsx`, `src/app/aliado/index.tsx`, `src/app/comercio/estado-cuenta.tsx`, `src/app/comercio/(tabs)/ventas.tsx`, `src/app/comercio/(tabs)/publicar.tsx`, `src/app/(tabs)/ticket.tsx`, `package.json`, `package-lock.json`.
+- **Por qué:** decisiones de Andrea del 11/12: Zinli se descartó en noviembre; el precio final del plan es $4,99/mes o $49/año; los comercios trabajan en computadora, así que no tienen cómo escanear un QR y la entrega se valida con los 4 números.
+- **Pendiente:** el código de retiro hoy reutiliza los 4 últimos dígitos de la referencia de pago. Con el backend pasa a ser un código aleatorio propio de cada orden, único entre las órdenes abiertas del local, con bloqueo tras 5 intentos fallidos.
+- **Verificación:** `npx tsc --noEmit` y `npx expo lint` sin errores.
+
+---
+
 ## 2026-11-26: Preparar el repositorio para subirlo a GitHub
 
 - **Qué cambió:** se reforzó el `.gitignore` para que nunca se suban archivos `.env` ni `.env.*` (salvo un `.env.example`) ni los ajustes locales de Claude Code (`.claude/settings.local.json`). Se hizo commit en la rama `dev` de todo el trabajo pendiente (modo comercio, aliado, tema, este registro). Se instaló la herramienta `gh` de GitHub en la Mac para crear el repositorio remoto.

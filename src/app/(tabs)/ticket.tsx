@@ -2,7 +2,6 @@ import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Check, Flag, MessageCircle, Navigation } from 'lucide-react-native';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
-import QRCode from 'react-native-qrcode-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppState } from '@/app-state';
@@ -18,7 +17,8 @@ export default function Ticket() {
   const orden = ordenes.find((item) => item.id === ordenId) ?? ordenes[ordenes.length - 1];
   const caja = getCaja(orden.cajaId);
   const local = getLocal(caja.localId);
-  const codigo = `#SLV-${orden.referencia}`;
+  // Los 4 números que el cliente le dice al local para retirar.
+  const digitos = orden.referencia;
   const dia = caja.dia === 'hoy' ? 'hoy' : 'mañana';
 
   return (
@@ -47,13 +47,19 @@ export default function Ticket() {
           </Txt>
         </View>
 
-        <View style={styles.qr}>
-          <QRCode value={codigo} size={170} color={colors.marron} backgroundColor={colors.blanco} />
-        </View>
-        <Txt variant="muted" style={styles.centro}>
+        <Txt variant="muted" style={[styles.centro, styles.codigoLabel]}>
           Código de retiro
         </Txt>
-        <Txt style={styles.codigo}>{codigo}</Txt>
+        <View
+          style={styles.digitos}
+          accessible
+          accessibilityLabel={`Código de retiro ${digitos.split('').join(' ')}`}>
+          {digitos.split('').map((digito, i) => (
+            <View key={i} style={styles.digito}>
+              <Txt style={styles.digitoTexto}>{digito}</Txt>
+            </View>
+          ))}
+        </View>
 
         <View style={styles.retiro}>
           <Txt variant="small" color={colors.marron}>
@@ -91,7 +97,7 @@ export default function Ticket() {
         <View style={styles.paso}>
           <NumberBullet n={2} background={colors.mango} color={colors.marron} />
           <Txt style={styles.flex}>
-            Muestra este QR o di tu código <Txt variant="bodyBold">{codigo}</Txt>.
+            Dile tu código de retiro: <Txt variant="bodyBold">{digitos}</Txt>.
           </Txt>
         </View>
         <View style={styles.paso}>
@@ -152,23 +158,20 @@ const styles = StyleSheet.create({
   },
   ticketHeader: { flexDirection: 'row', gap: 8 },
   precio: { fontFamily: fonts.black },
-  qr: {
-    alignSelf: 'center',
-    padding: 14,
-    marginTop: 6,
-    borderRadius: 18,
+  centro: { textAlign: 'center' },
+  codigoLabel: { marginTop: 10 },
+  digitos: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginBottom: 6 },
+  digito: {
+    width: 58,
+    height: 72,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: colors.marron,
+    backgroundColor: colors.cremaOscura,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  centro: { textAlign: 'center' },
-  codigo: {
-    textAlign: 'center',
-    fontFamily: fonts.black,
-    fontSize: 28,
-    lineHeight: 34,
-    letterSpacing: 1,
-    color: colors.marron,
-  },
+  digitoTexto: { fontFamily: fonts.black, fontSize: 36, lineHeight: 42, color: colors.marron },
   retiro: { padding: 12, borderRadius: 12, backgroundColor: colors.cremaOscura },
   botones: { flexDirection: 'row', gap: 8 },
   pasos: { gap: 12, paddingHorizontal: screenPadding, marginTop: 22 },
