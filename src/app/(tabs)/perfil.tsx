@@ -57,7 +57,7 @@ function Grupo({ titulo, items }: { titulo: string; items: Ajuste[] }) {
 
 export default function Perfil() {
   const insets = useSafeAreaInsets();
-  const { perfil, salir } = useAuth();
+  const { perfil, salir, referidosActivos } = useAuth();
   const { data: resumen, refetch } = useMiResumen();
   const codigo = perfil?.codigo_referido ?? '';
   const cajas = resumen?.cajas ?? 0;
@@ -168,38 +168,56 @@ export default function Perfil() {
         </View>
       </View>
 
-      <View style={styles.pana}>
-        <Txt variant="h3">¡Pana invita pana!</Txt>
-        <Txt>Cuando un pana haga su primer rescate con tu código, tú ganas $1 de descuento para tu próxima caja.</Txt>
-        <View style={styles.codigo}>
-          <Txt variant="h3" style={styles.codigoText} numberOfLines={1}>
-            {codigo}
+      {referidosActivos ? (
+        <View style={styles.pana}>
+          <Txt variant="h3">¡Pana invita pana!</Txt>
+          <Txt>Cuando un pana haga su primer rescate con tu código, tú ganas $1 de descuento para tu próxima caja.</Txt>
+          <View style={styles.codigo}>
+            <Txt variant="h3" style={styles.codigoText} numberOfLines={1}>
+              {codigo}
+            </Txt>
+            <Pressable
+              style={styles.compartir}
+              disabled={!codigo}
+              onPress={() =>
+                Share.share({
+                  message: `Rescata comida rica a mitad de precio en Salvao. Usa mi código ${codigo} en tu primera caja.`,
+                })
+              }>
+              <Txt variant="h3" color={colors.blanco} style={styles.compartirText}>
+                Compartir
+              </Txt>
+            </Pressable>
+          </View>
+          <Txt variant="small" color={colors.marron}>
+            Has invitado a{' '}
+            <Txt variant="small" color={colors.marron} style={styles.negrita}>
+              {resumen?.panas ?? 0} {resumen?.panas === 1 ? 'pana' : 'panas'}
+            </Txt>{' '}
+            · Tienes{' '}
+            <Txt variant="small" color={colors.marron} style={styles.negrita}>
+              {usd(resumen?.credito_disponible ?? 0)}
+            </Txt>{' '}
+            de descuento
           </Txt>
+        </View>
+      ) : (
+        <View style={styles.pana}>
+          <Txt variant="h3">Invita a tus panas</Txt>
+          <Txt>Mientras más gente rescate comida, más locales se suman y más cajas hay cerca de ti.</Txt>
           <Pressable
-            style={styles.compartir}
-            disabled={!codigo}
+            style={[styles.compartir, styles.compartirSolo]}
             onPress={() =>
               Share.share({
-                message: `Rescata comida rica a mitad de precio en Salvao. Usa mi código ${codigo} en tu primera caja.`,
+                message: 'Estoy rescatando comida rica a mitad de precio con Salvao. ¡Bájate la app y rescata tú también!',
               })
             }>
             <Txt variant="h3" color={colors.blanco} style={styles.compartirText}>
-              Compartir
+              Compartir Salvao
             </Txt>
           </Pressable>
         </View>
-        <Txt variant="small" color={colors.marron}>
-          Has invitado a{' '}
-          <Txt variant="small" color={colors.marron} style={styles.negrita}>
-            {resumen?.panas ?? 0} {resumen?.panas === 1 ? 'pana' : 'panas'}
-          </Txt>{' '}
-          · Tienes{' '}
-          <Txt variant="small" color={colors.marron} style={styles.negrita}>
-            {usd(resumen?.credito_disponible ?? 0)}
-          </Txt>{' '}
-          de descuento
-        </Txt>
-      </View>
+      )}
 
       <Grupo titulo="AJUSTES DE CUENTA" items={cuenta} />
       <Grupo titulo="SOPORTE Y COMUNIDAD" items={soporte} />
@@ -264,6 +282,7 @@ const styles = StyleSheet.create({
   codigoText: { flex: 1, letterSpacing: 0.8 },
   compartir: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, backgroundColor: colors.marron },
   compartirText: { fontSize: 13 },
+  compartirSolo: { alignSelf: 'flex-start' },
   negrita: { fontFamily: fonts.bodyBold },
   grupo: { gap: 8, marginTop: 8 },
   lista: {

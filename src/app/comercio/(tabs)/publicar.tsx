@@ -5,35 +5,117 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { COMISION, miLocal, parsePrecio, Plantilla } from '@/comercio-data';
-import { useComercio } from '@/comercio-state';
-import { Segmentado } from '@/components/comercio-ui';
+import { useEsEscritorio } from '@/components/comercio-tab-bar';
+import { anchoPanel, parsePrecio, Segmentado } from '@/components/comercio-ui';
+import { Cargando } from '@/components/estado';
 import { Btn, Card, Pill, scrollDefaults, Txt } from '@/components/ui';
-import { usd } from '@/data';
+import { fechaCaracas, usd } from '@/data';
+import { useAuth } from '@/lib/auth';
+import {
+  Plantilla,
+  useArchivarPlantilla,
+  useCancelarPublicacion,
+  useComercio,
+  useGuardarPlantilla,
+  usePlantillas,
+  usePublicacionesLocal,
+  usePublicar,
+} from '@/lib/comercio';
+import { avisar, confirmar } from '@/lib/dialogo';
+import { mensajeDeError } from '@/lib/supabase';
+import { COMISION } from '@/plan';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
-type Borrador = Omit<Plantilla, 'precio' | 'precioVitrina'> & { precio: string; precioVitrina: string };
+type Borrador = {
+  id: string | null; // null = caja nueva
+  nombre: string;
+  descripcion: string;
+  precio: string;
+  precioVitrina: string;
+  dia: 'hoy' | 'manana';
+  inicio: string; // "6:00 PM"
+  fin: string;
+  cantidad: number;
+};
 
-function aBorrador(plantilla: Plantilla): Borrador {
-  return { ...plantilla, precio: plantilla.precio.toFixed(2), precioVitrina: plantilla.precioVitrina.toFixed(2) };
+const NUEVA: Borrador = {
+  id: null,
+  nombre: 'Caja sorpresa',
+  descripcion: '',
+  precio: '3.00',
+  precioVitrina: '9.00',
+  dia: 'hoy',
+  inicio: '6:00 PM',
+  fin: '7:30 PM',
+  cantidad: 3,
+};
+
+// "18:00:00" → "6:00 PM"
+function hora12(hora: string): string {
+  const [h, m] = hora.split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
-function menuDeCuenta() {
-  Alert.alert(miLocal.nombre, 'Panel de aliado', [
-    { text: 'Estado de cuenta', onPress: () => router.push('/comercio/estado-cuenta') },
-    { text: 'Salir del panel', style: 'destructive', onPress: () => router.replace('/') },
-    { text: 'Cancelar', style: 'cancel' },
-  ]);
+// "6:00 PM", "6 pm", "18:00" → "18:00" (o null si no se entiende)
+function hora24(texto: string): string | null {
+  const t = texto.trim().toLowerCase().replace(/\./g, '');
+  const m = t.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);
+  if (!m) return null;
+  let h = Number(m[1]);
+  const min = Number(m[2] ?? '0');
+  if (min > 59) return null;
+  if (m[3]) {
+    if (h < 1 || h > 12) return null;
+    if (m[3] === 'pm' && h !== 12) h += 12;
+    if (m[3] === 'am' && h === 12) h = 0;
+  } else if (h > 23) return null;
+  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
 }
 
+function aBorrador(p: Plantilla, dia: Borrador['dia'], cantidad: number): Borrador {
+  return {
+    id: p.id,
+    nombre: p.nombre,
+    descripcion: p.descripcion,
+    precio: Number(p.precio).toFixed(2),
+    precioVitrina: Number(p.precio_vitrina).toFixed(2),
+    dia,
+    inicio: hora12(p.inicio),
+    fin: hora12(p.fin),
+    cantidad,
+  };
+}
+
+function manana() {
+  return fechaCaracas(new Date(Date.now() + 86_400_000));
+}
+
+// K02 · Publicar las cajas del día desde una plantilla.
 export default function Publicar() {
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
-  const { plantillas, publicadas, publicar, crearPlantilla, ordenes } = useComercio();
-  const [borrador, setBorrador] = useState<Borrador>(() => aBorrador(plantillas[0]));
+  const escritorio = useEsEscritorio();
+  const { local } = useComercio();
+  const { salir } = useAuth();
+  const plantillas = usePlantillas();
+  const publicaciones = usePublicacionesLocal();
+  const guardar = useGuardarPlantilla();
+  const publicar = usePublicar();
+  const cancelar = useCancelarPublicacion();
+  const archivar = useArchivarPlantilla();
+  const [elegida, setElegida] = useState<Borrador | null>(null);
 
-  const cambiar = (cambios: Partial<Borrador>) => setBorrador((actual) => ({ ...actual, ...cambios }));
-  const elegir = (plantilla: Plantilla) => setBorrador(aBorrador(plantilla));
+  if (plantillas.isLoading || publicaciones.isLoading) return <Cargando />;
+
+  const hoy = fechaCaracas();
+  const pubs = (publicaciones.data ?? []).filter((p) => !p.cancelada);
+  const publicacionDe = (plantillaId: string | null, dia: Borrador['dia']) =>
+    pubs.find((p) => p.plantilla_id === plantillaId && p.fecha === (dia === 'hoy' ? hoy : manana()));
+  const primera = plantillas.data?.[0];
+  const borrador = elegida ?? (primera ? aBorrador(primera, 'hoy', publicacionDe(primera.id, 'hoy')?.cantidad ?? 3) : NUEVA);
+
+  const cambiar = (cambios: Partial<Borrador>) => setElegida({ ...borrador, ...cambios });
+  const elegir = (p: Plantilla) => setElegida(aBorrador(p, 'hoy', publicacionDe(p.id, 'hoy')?.cantidad ?? 3));
 
   const precio = parsePrecio(borrador.precio);
   const vitrina = parsePrecio(borrador.precioVitrina);
@@ -42,42 +124,94 @@ export default function Publicar() {
   const comision = ventasTotal * COMISION;
   const preciosValidos = precio > 0 && vitrina > precio;
 
-  const totalPublicadas = Object.values(publicadas).reduce((suma, n) => suma + n, 0);
-  const vendidasHoy = ordenes.filter((orden) => orden.estado !== 'rechazada').length;
-  const porEntregar = ordenes.filter((orden) => orden.estado === 'pagada').length;
-  const yaPublicada = publicadas[borrador.id];
+  const deHoy = pubs.filter((p) => p.fecha === hoy);
+  const totalPublicadas = deHoy.reduce((suma, p) => suma + p.cantidad, 0);
+  const reservadasHoy = deHoy.reduce((suma, p) => suma + p.reservadas, 0);
+  const yaPublicada = publicacionDe(borrador.id, borrador.dia);
+  const minimo = Math.max(1, yaPublicada?.reservadas ?? 0);
+  const ocupado = guardar.isPending || publicar.isPending;
+  const oculto = local && local.estado !== 'activo';
 
-  const onPublicar = () => {
+  const menuDeCuenta = () =>
+    Alert.alert(local?.nombre ?? 'Mi local', 'Panel de aliado', [
+      { text: 'Estado de cuenta', onPress: () => router.push('/comercio/estado-cuenta') },
+      { text: 'Datos del local', onPress: () => router.push('/comercio/ajustes') },
+      { text: 'Cerrar sesión', style: 'destructive', onPress: () => void salir() },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+
+  const onPublicar = async () => {
     if (!preciosValidos) {
-      Alert.alert('Revisa los precios', 'El precio Salvao tiene que ser mayor que cero y menor que el valor en vitrina.');
+      avisar('Revisa los precios', 'El precio Salvao tiene que ser mayor que cero y menor que el valor en vitrina.');
       return;
     }
-    if (borrador.nombre.trim().length === 0) {
-      Alert.alert('Ponle nombre a la caja', 'Así la verán los clientes en la app.');
+    if (borrador.nombre.trim().length < 2) {
+      avisar('Ponle nombre a la caja', 'Así la verán los clientes en la app.');
       return;
     }
-    publicar({ ...borrador, nombre: borrador.nombre.trim(), precio, precioVitrina: vitrina });
-    Alert.alert(
-      '¡Listo!',
-      `${borrador.cantidad} ${borrador.cantidad === 1 ? 'caja publicada' : 'cajas publicadas'} para retirar ${
-        borrador.dia === 'hoy' ? 'hoy' : 'mañana'
-      } de ${borrador.inicio} a ${borrador.fin}.`
-    );
+    const inicio = hora24(borrador.inicio);
+    const fin = hora24(borrador.fin);
+    if (!inicio || !fin) {
+      avisar('Revisa el horario', 'Escribe las horas así: 6:00 PM.');
+      return;
+    }
+    try {
+      const plantilla = await guardar.mutateAsync({
+        id: borrador.id,
+        nombre: borrador.nombre.trim(),
+        descripcion: borrador.descripcion.trim(),
+        precio,
+        precioVitrina: vitrina,
+        inicio,
+        fin,
+      });
+      await publicar.mutateAsync({
+        plantilla: plantilla.id,
+        fecha: borrador.dia === 'hoy' ? hoy : manana(),
+        cantidad: borrador.cantidad,
+      });
+      setElegida({ ...borrador, id: plantilla.id });
+      avisar(
+        '¡Listo!',
+        `${borrador.cantidad} ${borrador.cantidad === 1 ? 'caja publicada' : 'cajas publicadas'} para retirar ${
+          borrador.dia === 'hoy' ? 'hoy' : 'mañana'
+        } de ${hora12(inicio)} a ${hora12(fin)}.`
+      );
+    } catch (e) {
+      avisar('No pudimos publicar', mensajeDeError(e));
+    }
   };
 
-  const onNueva = () => {
-    const id = crearPlantilla();
-    setBorrador({
-      id,
-      nombre: 'Caja nueva',
-      precio: '3.00',
-      precioVitrina: '9.00',
-      dia: 'hoy',
-      inicio: '6:00 PM',
-      fin: '7:30 PM',
-      descripcion: '',
-      cantidad: 3,
-    });
+  const onCancelar = async () => {
+    if (!yaPublicada) return;
+    const pagadas = yaPublicada.reservadas;
+    const ok = await confirmar(
+      'Quitar esta publicación',
+      pagadas
+        ? `Ya hay ${pagadas} ${pagadas === 1 ? 'caja reservada' : 'cajas reservadas'}. Si la quitas, tendrás que devolverles el dinero a esos clientes.`
+        : 'La caja deja de verse en la app.',
+      'Quitar',
+      true
+    );
+    if (!ok) return;
+    try {
+      const afectadas = await cancelar.mutateAsync(yaPublicada.id);
+      if (afectadas) avisar('Publicación quitada', `Devuelve el dinero a ${afectadas} ${afectadas === 1 ? 'cliente' : 'clientes'}.`);
+    } catch (e) {
+      avisar('No pudimos quitarla', mensajeDeError(e));
+    }
+  };
+
+  const onArchivar = async () => {
+    if (!borrador.id) return;
+    if (!(await confirmar('Borrar esta plantilla', 'Ya no aparecerá en tu lista. Lo que ya publicaste sigue igual.', 'Borrar', true)))
+      return;
+    try {
+      await archivar.mutateAsync(borrador.id);
+      setElegida(null);
+    } catch (e) {
+      avisar('No pudimos borrarla', mensajeDeError(e));
+    }
   };
 
   return (
@@ -85,50 +219,74 @@ export default function Publicar() {
       {focused ? <StatusBar style="light" /> : null}
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
         <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
+          <View style={[styles.heroInterno, anchoPanel]}>
           <View style={styles.heroRow}>
             <View style={styles.logo}>
-              <Txt variant="h2">{miLocal.inicial}</Txt>
+              <Txt variant="h2">{local?.nombre.trim()[0]?.toUpperCase() ?? 'S'}</Txt>
             </View>
             <View style={styles.flex}>
               <Txt variant="h2" color={colors.blanco} numberOfLines={1}>
-                {miLocal.nombre}
+                {local?.nombre ?? ''}
               </Txt>
               <View style={styles.abierto}>
-                <View style={styles.punto} />
-                <Txt color={colors.cremaOscura}>Abierto en Salvao</Txt>
+                <View style={[styles.punto, oculto && styles.puntoRojo]} />
+                <Txt color={colors.cremaOscura}>
+                  {oculto
+                    ? local?.estado === 'oculto_por_pago'
+                      ? 'Oculto: tienes un pago pendiente'
+                      : 'Suspendido: escríbenos'
+                    : 'Abierto en Salvao'}
+                </Txt>
               </View>
             </View>
-            <Pressable accessibilityLabel="Cuenta del local" style={styles.cuenta} onPress={menuDeCuenta}>
-              <User size={20} color={colors.blanco} />
-            </Pressable>
+            {!escritorio ? (
+              <Pressable accessibilityLabel="Cuenta del local" style={styles.cuenta} onPress={menuDeCuenta}>
+                <User size={20} color={colors.blanco} />
+              </Pressable>
+            ) : null}
           </View>
           <View style={styles.stats}>
             <View style={[styles.stat, styles.statOscura]}>
-              <Txt color={colors.cremaOscura}>Vendidas hoy</Txt>
+              <Txt color={colors.cremaOscura}>Reservadas hoy</Txt>
               <Txt style={[styles.statValor, { color: colors.blanco }]}>
-                {vendidasHoy} de {totalPublicadas}
+                {reservadasHoy} de {totalPublicadas}
               </Txt>
             </View>
             <Pressable style={[styles.stat, styles.statMango]} onPress={() => router.navigate('/comercio/ordenes')}>
-              <Txt>Por entregar</Txt>
-              <Txt style={styles.statValor}>
-                {porEntregar} {porEntregar === 1 ? 'caja' : 'cajas'}
-              </Txt>
+              <Txt>Órdenes</Txt>
+              <Txt style={styles.statValor}>Ver</Txt>
             </Pressable>
+          </View>
           </View>
         </View>
 
-        <View style={styles.body}>
+        <View style={[styles.body, anchoPanel]}>
+          {oculto ? (
+            <View style={styles.alerta}>
+              <Txt variant="h3" color={colors.rojoPrecio}>
+                Tus cajas no se ven en la app
+              </Txt>
+              <Txt>
+                {local?.estado === 'oculto_por_pago'
+                  ? 'Tienes un estado de cuenta vencido. Apenas lo pagues y lo confirmemos, tu local vuelve a aparecer.'
+                  : 'Tu local está suspendido. Escríbele al equipo de Salvao.'}
+              </Txt>
+              {local?.estado === 'oculto_por_pago' ? (
+                <Btn title="Ver estado de cuenta" kind="dark" onPress={() => router.push('/comercio/estado-cuenta')} />
+              ) : null}
+            </View>
+          ) : null}
           <View>
             <Txt variant="display">Publicar cajas de hoy</Txt>
-            <Txt variant="muted">Usa una plantilla y ajusta lo que sobró.</Txt>
+            <Txt variant="muted">Elige una de tus cajas y ajusta cuántas te sobraron.</Txt>
           </View>
 
           <Card style={styles.gap}>
-            <Txt variant="h3">Plantilla</Txt>
+            <Txt variant="h3">Tus cajas</Txt>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.plantillas}>
-              {plantillas.map((plantilla) => {
+              {(plantillas.data ?? []).map((plantilla) => {
                 const activa = plantilla.id === borrador.id;
+                const pubHoy = publicacionDe(plantilla.id, 'hoy');
                 return (
                   <Pressable
                     key={plantilla.id}
@@ -136,27 +294,39 @@ export default function Publicar() {
                     style={[styles.plantilla, activa && styles.plantillaActiva]}>
                     <Txt variant="h3">{plantilla.nombre}</Txt>
                     <Txt variant="small">
-                      {usd(plantilla.precio)} · {plantilla.inicio.replace(' PM', '')}–{plantilla.fin}
+                      {usd(Number(plantilla.precio))} · {hora12(plantilla.inicio)}–{hora12(plantilla.fin)}
                     </Txt>
-                    {publicadas[plantilla.id] ? (
+                    {pubHoy ? (
                       <Txt variant="small" color={colors.verde}>
-                        Publicada hoy: {publicadas[plantilla.id]}
+                        Hoy: {pubHoy.reservadas} de {pubHoy.cantidad} reservadas
                       </Txt>
                     ) : null}
                   </Pressable>
                 );
               })}
             </ScrollView>
-            <Pressable onPress={onNueva} hitSlop={8}>
-              <Txt variant="link">+ Crear plantilla nueva</Txt>
-            </Pressable>
+            {borrador.id === null && (plantillas.data?.length ?? 0) > 0 ? (
+              <Txt variant="small" color={colors.coral}>
+                Caja nueva: se guarda al publicarla.
+              </Txt>
+            ) : null}
+            <View style={styles.acciones}>
+              <Pressable onPress={() => setElegida({ ...NUEVA })} hitSlop={8}>
+                <Txt variant="link">+ Crear otro tipo de caja</Txt>
+              </Pressable>
+              {borrador.id ? (
+                <Pressable onPress={() => void onArchivar()} hitSlop={8}>
+                  <Txt variant="small">Borrar esta caja</Txt>
+                </Pressable>
+              ) : null}
+            </View>
             <View style={styles.campo}>
               <Txt variant="small">Nombre de la caja</Txt>
               <TextInput
                 value={borrador.nombre}
                 onChangeText={(nombre) => cambiar({ nombre })}
                 style={styles.inputLinea}
-                maxLength={40}
+                maxLength={60}
               />
             </View>
           </Card>
@@ -164,12 +334,14 @@ export default function Publicar() {
           <Card style={styles.cantidadCard}>
             <View style={styles.flex}>
               <Txt variant="h3">¿Cuántas cajas tienes?</Txt>
-              <Txt variant="muted">Las que te sobraron hoy</Txt>
+              <Txt variant="muted">
+                {yaPublicada?.reservadas ? `Ya hay ${yaPublicada.reservadas} reservadas` : 'Las que te sobraron hoy'}
+              </Txt>
             </View>
             <Pressable
               accessibilityLabel="Menos cajas"
               style={[styles.paso, styles.pasoMenos]}
-              onPress={() => cambiar({ cantidad: Math.max(1, borrador.cantidad - 1) })}>
+              onPress={() => cambiar({ cantidad: Math.max(minimo, borrador.cantidad - 1) })}>
               <Minus size={20} color={colors.marron} />
             </Pressable>
             <Txt variant="h1" style={styles.cantidad}>
@@ -178,7 +350,7 @@ export default function Publicar() {
             <Pressable
               accessibilityLabel="Más cajas"
               style={[styles.paso, styles.pasoMas]}
-              onPress={() => cambiar({ cantidad: Math.min(50, borrador.cantidad + 1) })}>
+              onPress={() => cambiar({ cantidad: Math.min(200, borrador.cantidad + 1) })}>
               <Plus size={20} color={colors.blanco} />
             </Pressable>
           </Card>
@@ -225,7 +397,7 @@ export default function Publicar() {
           <Card style={styles.gap}>
             <View>
               <Txt variant="h3">Horario de retiro de esta caja</Txt>
-              <Txt variant="muted">Queda guardado en la plantilla. Cada tipo de caja puede tener el suyo.</Txt>
+              <Txt variant="muted">Queda guardado en esta caja. Cada tipo de caja puede tener el suyo.</Txt>
             </View>
             <Segmentado
               opciones={[
@@ -233,7 +405,7 @@ export default function Publicar() {
                 { valor: 'manana', label: 'Mañana' },
               ]}
               valor={borrador.dia}
-              onChange={(dia) => cambiar({ dia })}
+              onChange={(dia) => cambiar({ dia, cantidad: publicacionDe(borrador.id, dia)?.cantidad ?? borrador.cantidad })}
             />
             <View style={styles.dosColumnas}>
               <View style={[styles.caja, styles.flex]}>
@@ -243,6 +415,7 @@ export default function Publicar() {
                   onChangeText={(inicio) => cambiar({ inicio })}
                   style={styles.horaTexto}
                   maxLength={8}
+                  placeholder="6:00 PM"
                 />
               </View>
               <View style={[styles.caja, styles.flex]}>
@@ -299,14 +472,25 @@ export default function Publicar() {
             </Txt>
           </View>
 
+          {yaPublicada?.reservadas ? (
+            <Txt variant="small">
+              Como ya hay reservas, el precio y el horario de hoy no cambian para esas personas.
+            </Txt>
+          ) : null}
           <Btn
             title={
-              yaPublicada
-                ? `Actualizar a ${borrador.cantidad} ${borrador.cantidad === 1 ? 'caja' : 'cajas'}`
-                : `Publicar ${borrador.cantidad} ${borrador.cantidad === 1 ? 'caja' : 'cajas'}`
+              ocupado
+                ? 'Publicando…'
+                : yaPublicada
+                  ? `Actualizar a ${borrador.cantidad} ${borrador.cantidad === 1 ? 'caja' : 'cajas'}`
+                  : `Publicar ${borrador.cantidad} ${borrador.cantidad === 1 ? 'caja' : 'cajas'}`
             }
-            onPress={onPublicar}
+            disabled={ocupado}
+            onPress={() => void onPublicar()}
           />
+          {yaPublicada ? (
+            <Btn title="Quitar de la app" kind="outline" disabled={cancelar.isPending} onPress={() => void onCancelar()} />
+          ) : null}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -320,8 +504,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.marron,
     paddingHorizontal: screenPadding,
     paddingBottom: 22,
-    gap: 18,
   },
+  heroInterno: { gap: 18 },
+  puntoRojo: { backgroundColor: colors.coral },
+  acciones: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  alerta: { gap: 8, padding: 16, borderRadius: radius.card, backgroundColor: colors.rosa },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   logo: {
     width: 48,

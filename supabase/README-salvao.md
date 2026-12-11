@@ -46,10 +46,30 @@ node --experimental-strip-types supabase/functions/tasa-bcv/parse.test.ts
    ```sql
    update public.perfiles set es_admin = true where id = (select id from auth.users where email = 'correo@salvao...');
    ```
-6. Autenticación (Authentication → Providers): dejar **Email** activo con código de 6 dígitos (plantilla con `{{ .Token }}`), y activar **Google** y **Apple** cuando estén las credenciales. Configurar un SMTP propio (por ejemplo Resend) antes de lanzar: el correo que trae Supabase de fábrica solo manda unos pocos mensajes por hora.
-7. Poner las claves públicas en la app (`EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` en `.env`). **Nunca** pongas la `service_role` en la app ni en la web.
+6. Autenticación (Authentication → Providers): dejar **Email** activo con código de 6 dígitos y activar **Google** y **Apple** cuando estén las credenciales. En Authentication → Email Templates, pegar el contenido de `supabase/templates/codigo.html` en las plantillas **Magic Link** y **Confirm signup** (si no, el correo llega con un enlace en vez del código). Configurar un SMTP propio (por ejemplo Resend o Brevo; el Gmail de Salvao sirve para empezar) antes de lanzar: el correo que trae Supabase de fábrica solo manda unos pocos mensajes por hora.
+7. Cargar los datos de cobro de Salvao (los ven solo los locales aliados, en su estado de cuenta) y el WhatsApp de soporte:
+   ```sql
+   update public.config set
+     salvao_pago_movil_banco = '<banco>', salvao_pago_movil_telefono = '<teléfono>',
+     salvao_pago_movil_rif = '<RIF>', salvao_zelle_correo = '<correo zelle>',
+     salvao_titular = '<titular>', soporte_whatsapp = '<+58...>';
+   ```
+   Dejar `referidos_activos = false` mientras no haya beneficio por invitar panas.
+8. Poner las claves públicas en la app (`EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` en `.env`). **Nunca** pongas la `service_role` en la app ni en la web.
+
+## Publicar el panel web de los comercios
+
+El panel vive en la misma app, en las rutas `/comercio` (y `/aliado` para pedir unirse). Se exporta como sitio estático:
+
+```bash
+npx expo export --platform web   # genera la carpeta dist/
+```
+
+`dist/` se sube a cualquier hosting estático (Vercel, Netlify, Cloudflare Pages). Hay que configurarlo como SPA: toda ruta que no sea un archivo debe servir `index.html`. Las variables `EXPO_PUBLIC_*` se ponen en el hosting antes de exportar. El dominio no hace falta para desarrollar; se conecta cuando se vaya a lanzar.
 
 ## Pendiente a propósito
 
-- **Verificación del teléfono por WhatsApp:** apagada para el lanzamiento. Mientras esté apagada, Pana invita pana no paga créditos (`config.referidos_requieren_telefono = true`), para que nadie haga trampa creando cuentas con correos nuevos.
+- **Verificación del teléfono por WhatsApp:** no se usa al lanzar (cada código cuesta). El acceso es con código al correo.
+- **Pana invita pana:** al lanzar es solo un botón para compartir la app, sin beneficio. El crédito por referidos está apagado con `config.referidos_activos = false`; si algún día se activa, conviene encenderlo junto con la verificación del teléfono para evitar trampas con correos nuevos.
+- **Aviso por WhatsApp al comercio cuando entra un pago:** no está hecho. El panel avisa con sonido, notificación del navegador y contador en la pestaña.
 - **Panel de administración:** las funciones existen (`aprobar_solicitud`, `confirmar_pago_estado_cuenta`, `cambiar_estado_local`, `registrar_tasa_manual`); falta la pantalla.

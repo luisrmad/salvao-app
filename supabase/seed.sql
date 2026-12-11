@@ -2,8 +2,16 @@
 -- Nunca se cargan en el proyecto real.
 insert into public.tasas_bcv (fecha, valor, fuente) values (public.hoy_caracas(), 939.5581, 'ejemplo');
 
-insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at, aud, role) values
-  ('11111111-1111-1111-1111-111111111111', 'local@ejemplo.com', '{"full_name":"Dueña Panadería Ejemplo"}', now(), 'authenticated', 'authenticated');
+-- Usuario de ejemplo con las columnas que Supabase Auth necesita para poder entrar con código.
+insert into auth.users (instance_id, id, email, raw_user_meta_data, raw_app_meta_data, email_confirmed_at, aud, role,
+  confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current,
+  phone_change, phone_change_token, reauthentication_token, created_at, updated_at) values
+  ('00000000-0000-0000-0000-000000000000', '11111111-1111-1111-1111-111111111111', 'local@ejemplo.com',
+   '{"full_name":"Dueña Panadería Ejemplo"}', '{"provider":"email","providers":["email"]}', now(), 'authenticated', 'authenticated',
+   '', '', '', '', '', '', '', '', now(), now());
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at) values
+  ('11111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111',
+   '{"sub":"11111111-1111-1111-1111-111111111111","email":"local@ejemplo.com","email_verified":true}', 'email', now(), now(), now());
 
 insert into public.locales (id, nombre, tipo, categoria, zona, direccion, lat, lng, horario, whatsapp,
   pago_movil_banco, pago_movil_telefono, pago_movil_rif, zelle_correo, titular, creado_en) values

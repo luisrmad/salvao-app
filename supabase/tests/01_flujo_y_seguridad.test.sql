@@ -2,7 +2,7 @@
 -- Se corren con: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(50);
+select plan(55);
 
 -- ---------- Datos de prueba (como superusuario) ----------
 -- Se parte de cero, sin los datos de ejemplo de seed.sql (todo se deshace al final).
@@ -82,7 +82,7 @@ select throws_ok($$ select pago_movil_telefono from public.locales $$, '42501', 
   'un cliente tampoco puede leer los datos bancarios directamente');
 select throws_ok($$ select public.reservar((select v from t where k='pub'), 1) $$, 'P0001',
   'Antes de reservar tienes que aceptar los términos.', 'sin aceptar términos no se reserva');
-select lives_ok($$ select public.aceptar_terminos((public.cfg()).terminos_version) $$, 'el cliente acepta los términos');
+select lives_ok($$ select public.aceptar_terminos((select terminos_version from public.config)) $$, 'el cliente acepta los términos');
 select throws_ok($$ select public.reservar((select v from t where k='pub'), 3) $$, 'P0001', 'Solo quedan 2.',
   'no se puede apartar más de lo publicado');
 select lives_ok($$ insert into t select 'orden', (public.reservar((select v from t where k='pub'), 1)).id $$, 'el cliente aparta 1 caja');
@@ -148,7 +148,7 @@ select is((select autor from public.resenas limit 1), 'Mariana S.', 'la reseña 
 
 -- ---------- Apartado que vence ----------
 select pg_temp.como('00000000-0000-0000-0000-00000000000d');
-select public.aceptar_terminos((public.cfg()).terminos_version);
+select public.aceptar_terminos((select terminos_version from public.config));
 insert into t select 'orden2', (public.reservar((select v from t where k='pub'), 1)).id;
 select pg_temp.sistema();
 update public.ordenes set apartada_hasta = now() - interval '1 minute' where id = (select v from t where k='orden2');
@@ -178,6 +178,24 @@ select throws_ok($$ select public.guardar_tasa_bcv(public.hoy_caracas() + 1, 100
   'una tasa que salta más de 30% se rechaza');
 select lives_ok($$ select public.guardar_tasa_bcv(public.hoy_caracas() + 1, 42.1, 'prueba') $$,
   'una tasa razonable se guarda (fecha valor de mañana)');
+
+-- ---------- Pana invita pana (apagado al lanzar) ----------
+select pg_temp.como('00000000-0000-0000-0000-00000000000d');
+select throws_ok($$ select public.usar_codigo_referido((select codigo_referido from public.perfiles where id = auth.uid())) $$,
+  'P0001', 'Los códigos de pana no están activos por ahora.', 'los códigos de pana están apagados');
+
+-- ---------- Panel del comercio ----------
+select pg_temp.como('00000000-0000-0000-0000-00000000000b');
+select ok((select count(*) from public.ordenes_del_local((select v from t where k='local'), now() - interval '60 days')) >= 2,
+  'el local ve sus órdenes en el panel');
+select is((select cliente from public.ordenes_del_local((select v from t where k='local'), now() - interval '60 days')
+            where cliente <> 'Cliente' limit 1), 'Mariana S.',
+  'el local ve solo el nombre corto del cliente');
+select pg_temp.como('00000000-0000-0000-0000-00000000000e');
+select throws_ok($$ select * from public.ordenes_del_local((select v from t where k='local'), now() - interval '60 days') $$,
+  'P0001', 'No tienes acceso a este local.', 'otro local no ve las órdenes ajenas');
+select throws_ok($$ select public.datos_pago_salvao() $$, 'P0001', null,
+  'quien no maneja un local no ve los datos de pago de Salvao');
 
 -- ---------- Borrar la cuenta ----------
 select pg_temp.como('00000000-0000-0000-0000-00000000000b');

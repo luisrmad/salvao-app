@@ -11,7 +11,6 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { ComercioProvider } from '@/comercio-state';
 import { SinConexion } from '@/components/sin-conexion';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { UbicacionProvider } from '@/lib/ubicacion';
@@ -97,11 +96,9 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <UbicacionProvider>
-          <ComercioProvider>
             <StatusBar style="dark" />
             <Rutas />
             <SinConexion />
-          </ComercioProvider>
         </UbicacionProvider>
       </AuthProvider>
     </QueryClientProvider>

@@ -4,6 +4,21 @@ Cada cambio que se haga en la app se anota aquí: fecha, qué cambió, en qué a
 
 ---
 
+## 2026-12-11: Backend en Supabase, app del cliente conectada y panel web de los comercios
+
+- **Qué cambió:**
+  - **Backend (carpeta `supabase/`):** base de datos con reglas de seguridad por fila, funciones del servidor para todo lo que mueve dinero o estados, 55 pruebas automáticas y la función `tasa-bcv` que trae la tasa oficial varias veces al día. Detalles en `supabase/README-salvao.md`.
+  - **App del cliente:** acceso con código de 6 dígitos al correo, reservas, pago, ticket con los 4 números, reseñas, reportes con foto, borrar cuenta y las pantallas que faltaban, todo con datos reales.
+  - **Panel web de los comercios (`/comercio`):** órdenes en tiempo real (con sonido y notificación del navegador cuando entra un pago), confirmar o rechazar pagos, validar el código de 4 dígitos, publicar cajas, ventas, reseñas, reportes, estado de cuenta con los datos para pagarle a Salvao y "Mi local". En computadora usa barra lateral; en el teléfono, barra de abajo.
+  - **Pana invita pana sin beneficio:** queda solo el botón para compartir la app. El código de pana se esconde mientras `config.referidos_activos` esté apagado.
+  - Se borraron los datos de prueba en memoria (`src/app-state.tsx`, `src/comercio-data.ts`, `src/comercio-state.tsx`); todo viene ahora de la base de datos (`src/lib/`).
+  - `app.json`: la web se exporta como sitio estático (`"output": "single"`), para poder alojar el panel en cualquier hosting.
+- **Por qué:** Andrea pidió una app real y segura para comercios y clientes reales, con tasa BCV al día y panel web para los comercios. Al lanzar no habrá verificación por WhatsApp ni beneficio por referidos.
+- **Pendiente:** pantalla de administración (aprobar locales, confirmar pagos de estados de cuenta, cargar la tasa a mano); crear el proyecto real de Supabase con la cuenta de Salvao; color del logo por confirmar.
+- **Verificación:** `npx tsc --noEmit` y `npx expo lint` sin errores; `npx supabase test db` 55/55; prueba en navegador del panel completo, incluida la entrega con el código de 4 dígitos.
+
+---
+
 ## 2026-12-11: Sin Zinli, nuevo Plan aliado y código de retiro sin QR
 
 - **Qué cambió:**

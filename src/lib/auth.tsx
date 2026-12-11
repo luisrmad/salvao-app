@@ -18,6 +18,7 @@ type Auth = {
   perfil: Perfil | null;
   terminosVigentes: string | null;
   debeAceptarTerminos: boolean;
+  referidosActivos: boolean; // crédito de "pana invita pana" (apagado al lanzar)
   enviarCodigo: (correo: string) => Promise<void>;
   verificarCodigo: (correo: string, codigo: string) => Promise<void>;
   entrarCon: (proveedor: 'google' | 'apple') => Promise<boolean>;
@@ -59,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const configQuery = useQuery({
     queryKey: ['config'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('config').select('terminos_version').single();
+      const { data, error } = await supabase.from('config').select('terminos_version, referidos_activos').single();
       if (error) throw error;
       return data;
     },
@@ -74,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       perfil,
       terminosVigentes,
       debeAceptarTerminos: !!perfil && !!terminosVigentes && perfil.terminos_version !== terminosVigentes,
+      referidosActivos: configQuery.data?.referidos_activos ?? false,
 
       enviarCodigo: async (correo) => {
         const { error } = await supabase.auth.signInWithOtp({

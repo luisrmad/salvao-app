@@ -4,18 +4,18 @@ import { Check, CircleAlert } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { plantillasIniciales } from '@/comercio-data';
-import { useComercio } from '@/comercio-state';
 import { comercioStyles, Filas, Sello } from '@/components/comercio-ui';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
+import { horaCaracas } from '@/data';
+import { useOrdenesLocal } from '@/lib/comercio';
+import { NOMBRE_METODO } from '@/lib/ordenes';
 import { colors, screenPadding } from '@/theme';
 
 export default function EntregaLista() {
   const insets = useSafeAreaInsets();
-  const { codigo } = useLocalSearchParams<{ codigo: string }>();
-  const { getOrden, plantillas } = useComercio();
-  const orden = getOrden(codigo);
-  const caja = [...plantillas, ...plantillasIniciales].find((plantilla) => plantilla.id === orden?.plantillaId);
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { data } = useOrdenesLocal();
+  const orden = data?.find((o) => o.id === id);
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 40, paddingBottom: Math.max(insets.bottom, 16) }]}>
@@ -40,10 +40,10 @@ export default function EntregaLista() {
           <Filas
             oscuro
             filas={[
-              { label: 'Orden', valor: `#SLV-${orden.codigo}` },
-              { label: 'Caja', valor: caja?.nombre ?? 'Caja sorpresa' },
-              { label: 'Pago', valor: `${orden.metodo} · confirmado` },
-              { label: 'Hora', valor: orden.entregadaA ?? '' },
+              { label: 'Orden', valor: `#${orden.numero}` },
+              { label: 'Caja', valor: orden.caja },
+              { label: 'Pago', valor: `${orden.metodo ? NOMBRE_METODO[orden.metodo] : ''} · confirmado` },
+              { label: 'Hora', valor: orden.entregada_en ? horaCaracas(orden.entregada_en) : '' },
             ]}
           />
         ) : null}

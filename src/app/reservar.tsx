@@ -20,7 +20,7 @@ export default function Reservar() {
   const [usarCredito, setUsarCredito] = useState(false);
   const [codigoPana, setCodigoPana] = useState('');
   const [panaAplicado, setPanaAplicado] = useState(false);
-  const { perfil } = useAuth();
+  const { perfil, referidosActivos } = useAuth();
   const { getCaja, getLocal, cargando } = useCatalogo();
   const { data: resumen } = useMiResumen();
   const reservar = useReservar();
@@ -35,7 +35,7 @@ export default function Reservar() {
   const credito = Math.min(resumen?.credito_disponible ?? 0, 1);
   const subtotal = caja.precio * unidades;
   const total = subtotal - (usarCredito ? Math.min(credito, subtotal) : 0);
-  const puedeUsarPana = !perfil?.referido_por && (resumen?.cajas ?? 0) === 0;
+  const puedeUsarPana = referidosActivos && !perfil?.referido_por && (resumen?.cajas ?? 0) === 0;
 
   const aplicarPana = async () => {
     const { error } = await supabase.rpc('usar_codigo_referido', { p_codigo: codigoPana });

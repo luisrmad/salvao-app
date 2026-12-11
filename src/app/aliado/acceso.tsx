@@ -1,31 +1,56 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Store } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MarcaComercios } from '@/components/comercio-ui';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
+import { avisar } from '@/lib/dialogo';
+import { mensajeDeError } from '@/lib/supabase';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 // Acceso al panel con el correo del local y un código de 6 dígitos (sin contraseña).
-// En la versión de prueba cualquier código de 6 números sirve.
 export default function AccesoPanel() {
   const insets = useSafeAreaInsets();
-  const [correo, setCorreo] = useState('panaderia@ejemplo.com');
+  const { volver } = useLocalSearchParams<{ volver?: string }>();
+  const { enviarCodigo, verificarCodigo } = useAuth();
+  const [correo, setCorreo] = useState('');
   const [enviado, setEnviado] = useState(false);
   const [codigo, setCodigo] = useState('');
+  const [ocupado, setOcupado] = useState(false);
 
-  const pedirCodigo = () => {
+  const pedirCodigo = async () => {
     if (!/^\S+@\S+\.\S+$/.test(correo.trim())) {
-      Alert.alert('Revisa el correo', 'Escribe el correo con el que registraste el local.');
+      avisar('Revisa el correo', 'Escribe el correo con el que registraste el local.');
       return;
     }
-    setEnviado(true);
+    setOcupado(true);
+    try {
+      await enviarCodigo(correo);
+      setEnviado(true);
+    } catch (e) {
+      avisar('No pudimos enviar el código', mensajeDeError(e));
+    } finally {
+      setOcupado(false);
+    }
   };
 
-  const entrar = () => router.replace('/comercio/publicar');
+  const entrar = async () => {
+    setOcupado(true);
+    try {
+      await verificarCodigo(correo, codigo);
+      if (volver && router.canGoBack()) router.back();
+      else router.replace('/comercio/ordenes');
+    } catch (e) {
+      setCodigo('');
+      avisar('Código incorrecto o vencido', mensajeDeError(e));
+    } finally {
+      setOcupado(false);
+    }
+  };
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior="padding">
@@ -56,7 +81,11 @@ export default function AccesoPanel() {
                   style={styles.input}
                 />
               </View>
-              <Btn title="Enviarme un código de acceso" onPress={pedirCodigo} />
+              <Btn
+                title={ocupado ? 'Enviando…' : 'Enviarme un código de acceso'}
+                disabled={ocupado}
+                onPress={() => void pedirCodigo()}
+              />
               <Txt variant="muted" style={styles.centro}>
                 Sin contraseñas. Cualquiera del equipo con acceso al correo del local puede entrar.
               </Txt>
@@ -73,9 +102,13 @@ export default function AccesoPanel() {
                 placeholderTextColor={colors.borde}
                 style={styles.codigo}
               />
-              <Btn title="Entrar al panel" disabled={codigo.length < 6} onPress={entrar} />
+              <Btn
+                title={ocupado ? 'Entrando…' : volver ? 'Continuar' : 'Entrar al panel'}
+                disabled={codigo.length < 6 || ocupado}
+                onPress={() => void entrar()}
+              />
               <Txt variant="muted" style={styles.centro}>
-                Versión de prueba: cualquier código de 6 números sirve.
+                El código vence en 10 minutos. Revisa también la carpeta de spam.
               </Txt>
               <Pressable style={styles.link} onPress={() => setEnviado(false)}>
                 <Txt variant="link">Usar otro correo</Txt>

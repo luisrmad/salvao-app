@@ -5,6 +5,9 @@
 -- comprando la última caja al mismo tiempo, por ejemplo).
 -- =====================================================================
 
+-- Pana invita pana con crédito de $1: apagado al lanzar (decisión 11/12/2026).
+-- Se enciende con: update public.config set referidos_activos = true;
+alter table public.config add column referidos_activos boolean not null default false;
 alter table public.config add column referidos_requieren_telefono boolean not null default true;
 
 -- Errores con mensajes en español que la app puede mostrar tal cual.
@@ -116,6 +119,9 @@ declare
   v_user uuid := public._requiere_usuario();
   v_padrino uuid;
 begin
+  if not (public.cfg()).referidos_activos then
+    perform public._error('Los códigos de pana no están activos por ahora.');
+  end if;
   select id into v_padrino from public.perfiles where codigo_referido = upper(trim(p_codigo));
   if v_padrino is null then
     perform public._error('Ese código no existe. Revísalo con tu pana.');
@@ -774,7 +780,8 @@ begin
 
   -- Pana invita pana: el primer rescate de un referido le da crédito a quien lo invitó.
   select * into v_perfil from public.perfiles where id = v_orden.cliente_id;
-  if v_perfil.referido_por is not null
+  if v_cfg.referidos_activos
+     and v_perfil.referido_por is not null
      and (v_perfil.telefono_verificado or not v_cfg.referidos_requieren_telefono)
      and not exists (select 1 from public.ordenes
                       where cliente_id = v_orden.cliente_id and estado = 'entregada' and id <> v_orden.id) then
@@ -907,7 +914,9 @@ begin
     join public.publicaciones p on p.id = o.publicacion_id
    where o.local_id = p_local
      and o.estado in ('entregada', 'no_retirada')
-     and p.fecha between p_desde and p_hasta;
+     and p.fecha between p_desde and p_hasta
+     -- Si el local le devolvió el dinero al cliente por un reporte, esa venta no cuenta.
+     and not exists (select 1 from public.reportes r where r.orden_id = o.id and r.estado = 'reembolsada');
 
   comision := round(vendido * v_cfg.comision, 2);
 

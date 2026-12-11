@@ -45,7 +45,14 @@ export type Database = {
           membresia_anual: number;
           membresia_mensual: number;
           minutos_apartado: number;
+          referidos_activos: boolean;
           referidos_requieren_telefono: boolean;
+          salvao_pago_movil_banco: string | null;
+          salvao_pago_movil_rif: string | null;
+          salvao_pago_movil_telefono: string | null;
+          salvao_titular: string | null;
+          salvao_zelle_correo: string | null;
+          soporte_whatsapp: string | null;
           terminos_version: string;
         };
         ComputedFields: never;
@@ -59,7 +66,14 @@ export type Database = {
           membresia_anual?: number;
           membresia_mensual?: number;
           minutos_apartado?: number;
+          referidos_activos?: boolean;
           referidos_requieren_telefono?: boolean;
+          salvao_pago_movil_banco?: string | null;
+          salvao_pago_movil_rif?: string | null;
+          salvao_pago_movil_telefono?: string | null;
+          salvao_titular?: string | null;
+          salvao_zelle_correo?: string | null;
+          soporte_whatsapp?: string | null;
           terminos_version?: string;
         };
         Update: {
@@ -72,7 +86,14 @@ export type Database = {
           membresia_anual?: number;
           membresia_mensual?: number;
           minutos_apartado?: number;
+          referidos_activos?: boolean;
           referidos_requieren_telefono?: boolean;
+          salvao_pago_movil_banco?: string | null;
+          salvao_pago_movil_rif?: string | null;
+          salvao_pago_movil_telefono?: string | null;
+          salvao_titular?: string | null;
+          salvao_zelle_correo?: string | null;
+          soporte_whatsapp?: string | null;
           terminos_version?: string;
         };
         Relationships: [];
@@ -923,6 +944,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      _nombre_corto: { Args: { p_user: string }; Returns: string };
       _nuevo_codigo: { Args: { p_local: string }; Returns: string };
       _requiere_admin: { Args: Record<PropertyKey, never>; Returns: string };
       _requiere_miembro: { Args: { p_local: string }; Returns: string };
@@ -1046,7 +1068,14 @@ export type Database = {
           membresia_anual: number;
           membresia_mensual: number;
           minutos_apartado: number;
+          referidos_activos: boolean;
           referidos_requieren_telefono: boolean;
+          salvao_pago_movil_banco: string | null;
+          salvao_pago_movil_rif: string | null;
+          salvao_pago_movil_telefono: string | null;
+          salvao_titular: string | null;
+          salvao_zelle_correo: string | null;
+          soporte_whatsapp: string | null;
           terminos_version: string;
         };
         SetofOptions: {
@@ -1095,6 +1124,7 @@ export type Database = {
         Returns: undefined;
       };
       datos_pago_de_orden: { Args: { p_orden: string }; Returns: Json };
+      datos_pago_salvao: { Args: Record<PropertyKey, never>; Returns: Json };
       entregar: {
         Args: { p_orden: string };
         Returns: {
@@ -1244,6 +1274,61 @@ export type Database = {
         };
       };
       mi_resumen: { Args: Record<PropertyKey, never>; Returns: Json };
+      mi_solicitud: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          ciclo_cobro: Database["public"]["Enums"]["ciclo_cobro"];
+          creado_en: string;
+          estado: Database["public"]["Enums"]["estado_solicitud"];
+          id: string;
+          local_id: string | null;
+          membresia: Database["public"]["Enums"]["membresia"];
+          nombre: string;
+          tipo: string;
+          user_id: string;
+          whatsapp: string;
+          zona: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "solicitudes_aliado";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      mis_locales: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          estado: Database["public"]["Enums"]["estado_local"];
+          id: string;
+          nombre: string;
+          rol: Database["public"]["Enums"]["rol_local"];
+        }[];
+      };
+      ordenes_del_local: {
+        Args: { p_desde: string; p_local: string };
+        Returns: {
+          apartada_hasta: string;
+          caja: string;
+          cantidad: number;
+          cliente: string;
+          creado_en: string;
+          entregada_en: string;
+          estado: Database["public"]["Enums"]["estado_orden"];
+          id: string;
+          metodo: Database["public"]["Enums"]["metodo_pago"];
+          numero: number;
+          pagada_en: string;
+          pago_reportado_en: string;
+          referencia: string;
+          retiro_fin: string;
+          retiro_inicio: string;
+          tasa_bcv: number;
+          tasa_fecha: string;
+          total: number;
+          total_bs: number;
+        }[];
+      };
       periodo_actual: { Args: { p_local: string }; Returns: Json };
       programar_tasa_bcv: {
         Args: Record<PropertyKey, never>;
@@ -1420,6 +1505,25 @@ export type Database = {
         };
       };
       reportar_resena: { Args: { p_resena: string }; Returns: undefined };
+      reportes_del_local: {
+        Args: { p_local: string };
+        Returns: {
+          caja: string;
+          cliente: string;
+          creado_en: string;
+          estado: Database["public"]["Enums"]["estado_reporte"];
+          foto_path: string;
+          id: string;
+          metodo: Database["public"]["Enums"]["metodo_pago"];
+          motivo: string;
+          numero: number;
+          orden_id: string;
+          resuelto_en: string;
+          texto: string;
+          total: number;
+          total_bs: number;
+        }[];
+      };
       reservar: {
         Args: {
           p_cantidad: number;

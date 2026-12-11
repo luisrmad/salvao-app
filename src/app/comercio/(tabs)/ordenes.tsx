@@ -2,15 +2,25 @@ import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ChevronRight, Hash } from 'lucide-react-native';
 import { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { OrdenComercio, plantillasIniciales } from '@/comercio-data';
-import { useComercio } from '@/comercio-state';
-import { Contador, Iniciales, Nota } from '@/components/comercio-ui';
+import { useEsEscritorio } from '@/components/comercio-tab-bar';
+import { anchoPanel, Contador, Iniciales, Nota } from '@/components/comercio-ui';
+import { Cargando, ErrorCarga } from '@/components/estado';
 import { Pill, scrollDefaults, Txt } from '@/components/ui';
-import { usd } from '@/data';
+import { fechaCaracas, formatoBs, horaCaracas, usd } from '@/data';
+import { OrdenLocal, useOrdenesLocal, useReportesDelLocal } from '@/lib/comercio';
+import { NOMBRE_METODO } from '@/lib/ordenes';
 import { colors, fonts, radius, screenPadding } from '@/theme';
+
+const MOTIVOS: Record<string, string> = {
+  danada: 'Comida en mal estado',
+  vencida: 'Productos vencidos',
+  no_entregada: 'No le entregaron la caja',
+  incompleta: 'Caja incompleta',
+  otro: 'Otro problema',
+};
 
 function Seccion({
   titulo,
@@ -38,8 +48,9 @@ function Seccion({
   );
 }
 
-function detalle(orden: OrdenComercio) {
-  return `#SLV-${orden.codigo} · ${orden.cantidad} ${orden.cantidad === 1 ? 'caja' : 'cajas'} · ${orden.metodo}`;
+function detalle(orden: OrdenLocal) {
+  const metodo = orden.metodo ? ` · ${NOMBRE_METODO[orden.metodo]}` : '';
+  return `#${orden.numero} · ${orden.cantidad} × ${orden.caja}${metodo}`;
 }
 
 function FilaOrden({
@@ -49,7 +60,7 @@ function FilaOrden({
   estilo,
   onPress,
 }: {
-  orden: OrdenComercio;
+  orden: OrdenLocal;
   derecha: ReactNode;
   linea?: string;
   estilo?: object;
@@ -61,47 +72,72 @@ function FilaOrden({
       <View style={styles.flex}>
         <Txt variant="h3">{orden.cliente}</Txt>
         <Txt variant="muted">{detalle(orden)}</Txt>
-        <Txt variant="muted">{linea ?? `Llega a las ${orden.llega}`}</Txt>
+        <Txt variant="muted">
+          {linea ?? `Retira ${diaDe(orden.retiro_inicio)} de ${horaCaracas(orden.retiro_inicio)} a ${horaCaracas(orden.retiro_fin)}`}
+        </Txt>
       </View>
       {derecha}
     </Pressable>
   );
 }
 
+function diaDe(iso: string) {
+  return fechaCaracas(new Date(iso)) === fechaCaracas() ? 'hoy' : 'mañana';
+}
+
+// K04 · Órdenes del día, en tiempo real.
 export default function Ordenes() {
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
-  const { ordenes, reportes } = useComercio();
+  const escritorio = useEsEscritorio();
+  const { data, isLoading, error, refetch } = useOrdenesLocal();
+  const { data: reportes } = useReportesDelLocal();
 
-  const pendientesReporte = reportes.filter((reporte) => !reporte.resuelto);
-  const porConfirmar = ordenes.filter((orden) => orden.estado === 'por-confirmar');
-  const pagadas = ordenes.filter((orden) => orden.estado === 'pagada');
-  const entregadas = ordenes.filter((orden) => orden.estado === 'entregada');
-  const rechazadas = ordenes.filter((orden) => orden.estado === 'rechazada');
-  const cierre = plantillasIniciales[0].fin;
+  if (isLoading) return <Cargando />;
+  if (error) return <ErrorCarga error={error} reintentar={() => void refetch()} />;
+
+  const ordenes = data ?? [];
+  const hoy = fechaCaracas();
+  const pendientesReporte = (reportes ?? []).filter((r) => r.estado === 'abierto');
+  const porConfirmar = ordenes
+    .filter((o) => o.estado === 'por_confirmar')
+    .sort((a, b) => (a.pago_reportado_en ?? '').localeCompare(b.pago_reportado_en ?? ''));
+  const apartadas = ordenes.filter((o) => o.estado === 'apartada');
+  const pagadas = ordenes
+    .filter((o) => o.estado === 'pagada')
+    .sort((a, b) => a.retiro_inicio.localeCompare(b.retiro_inicio));
+  const entregadas = ordenes.filter((o) => o.estado === 'entregada' && o.entregada_en && fechaCaracas(new Date(o.entregada_en)) === hoy);
+  const rechazadas = ordenes.filter((o) => o.estado === 'rechazada');
 
   return (
-    <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
+    <ScrollView
+      {...scrollDefaults}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={() => void refetch()} />}
+      contentContainerStyle={styles.content}>
       {focused ? <StatusBar style="light" /> : null}
       <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
-        <View style={styles.heroRow}>
-          <Txt style={styles.titulo}>Órdenes de hoy</Txt>
-          <Txt color={colors.cremaOscura}>
-            Retiro {plantillasIniciales[0].inicio.replace(' PM', '')} – {cierre}
-          </Txt>
+        <View style={[styles.heroInterno, anchoPanel]}>
+          <View style={styles.heroRow}>
+            <Txt style={styles.titulo}>Órdenes de hoy</Txt>
+            {apartadas.length > 0 ? (
+              <Txt color={colors.cremaOscura}>
+                {apartadas.length} {apartadas.length === 1 ? 'cliente está pagando' : 'clientes están pagando'}
+              </Txt>
+            ) : null}
+          </View>
+          <Pressable style={styles.validar} onPress={() => router.push('/comercio/codigo')}>
+            <View style={styles.validarIcono}>
+              <Hash size={30} color={colors.mango} />
+            </View>
+            <View style={styles.flex}>
+              <Txt variant="h2">Validar entrega</Txt>
+              <Txt>Escribe los 4 números que te dice el cliente</Txt>
+            </View>
+          </Pressable>
         </View>
-        <Pressable style={styles.validar} onPress={() => router.push('/comercio/codigo')}>
-          <View style={styles.validarIcono}>
-            <Hash size={30} color={colors.mango} />
-          </View>
-          <View style={styles.flex}>
-            <Txt variant="h2">Validar entrega</Txt>
-            <Txt>Escribe los 4 números del ticket del cliente</Txt>
-          </View>
-        </Pressable>
       </View>
 
-      <View style={styles.body}>
+      <View style={[styles.body, anchoPanel, escritorio && styles.bodyEscritorio]}>
         {pendientesReporte.length > 0 ? (
           <Seccion titulo="Reportes de clientes" n={pendientesReporte.length} color={colors.rojoPrecio} fondo={colors.rosa}>
             {pendientesReporte.map((reporte) => (
@@ -113,7 +149,7 @@ export default function Ordenes() {
                 <View style={styles.flex}>
                   <Txt variant="h3">{reporte.cliente}</Txt>
                   <Txt variant="muted">
-                    #SLV-{reporte.codigo} · {reporte.motivo}
+                    #{reporte.numero} · {MOTIVOS[reporte.motivo] ?? reporte.motivo}
                   </Txt>
                 </View>
                 <View style={styles.accion}>
@@ -131,14 +167,15 @@ export default function Ordenes() {
           ) : (
             porConfirmar.map((orden) => (
               <FilaOrden
-                key={orden.codigo}
+                key={orden.id}
                 orden={orden}
                 estilo={styles.ordenPago}
-                onPress={() => router.push({ pathname: '/comercio/pago/[codigo]', params: { codigo: orden.codigo } })}
+                linea={`Reportó el pago a las ${horaCaracas(orden.pago_reportado_en ?? orden.creado_en)} · ref. ${orden.referencia}`}
+                onPress={() => router.push({ pathname: '/comercio/pago/[id]', params: { id: orden.id } })}
                 derecha={
                   <View style={styles.derecha}>
                     <Txt variant="h2" style={styles.monto}>
-                      {usd(orden.total)}
+                      {orden.metodo === 'zelle' ? usd(orden.total) : formatoBs(orden.total_bs)}
                     </Txt>
                     <View style={styles.accion}>
                       <Txt variant="link">Revisar</Txt>
@@ -149,14 +186,14 @@ export default function Ordenes() {
               />
             ))
           )}
-          <Txt variant="muted">Revisa tu banco y confirma. El cliente ve su ticket cuando lo apruebas.</Txt>
+          <Txt variant="muted">Revisa tu banco y confirma. El cliente recibe su código de retiro cuando lo apruebas.</Txt>
         </Seccion>
 
         <Seccion titulo="Pagadas · por entregar" n={pagadas.length} color={colors.verde} fondo={colors.verdeClaro}>
           {pagadas.length === 0 ? <Txt variant="muted">No hay cajas esperando retiro.</Txt> : null}
           {pagadas.map((orden) => (
             <FilaOrden
-              key={orden.codigo}
+              key={orden.id}
               orden={orden}
               derecha={
                 <Pill background={colors.verdeClaro} color={colors.verde}>
@@ -167,34 +204,39 @@ export default function Ordenes() {
           ))}
         </Seccion>
 
-        <Seccion titulo="Entregadas" n={entregadas.length}>
-          {entregadas.map((orden) => (
-            <FilaOrden
-              key={orden.codigo}
-              orden={orden}
-              estilo={styles.ordenEntregada}
-              linea={`Entregada a las ${orden.entregadaA}`}
-              derecha={<Pill background={colors.arena}>Entregada</Pill>}
-            />
-          ))}
-        </Seccion>
-
         {rechazadas.length > 0 ? (
           <Seccion titulo="Pago no encontrado" n={rechazadas.length}>
             {rechazadas.map((orden) => (
               <FilaOrden
-                key={orden.codigo}
+                key={orden.id}
                 orden={orden}
                 estilo={styles.ordenEntregada}
-                linea="Le pedimos al cliente revisar su comprobante"
-                derecha={<Pill background={colors.rosa} color={colors.rojoPrecio}>En revisión</Pill>}
+                linea={`El cliente tiene hasta las ${horaCaracas(orden.apartada_hasta)} para corregir la referencia`}
+                derecha={
+                  <Pill background={colors.rosa} color={colors.rojoPrecio}>
+                    En revisión
+                  </Pill>
+                }
               />
             ))}
           </Seccion>
         ) : null}
 
+        <Seccion titulo="Entregadas hoy" n={entregadas.length}>
+          {entregadas.length === 0 ? <Txt variant="muted">Todavía no has entregado cajas hoy.</Txt> : null}
+          {entregadas.map((orden) => (
+            <FilaOrden
+              key={orden.id}
+              orden={orden}
+              estilo={styles.ordenEntregada}
+              linea={`Entregada a las ${horaCaracas(orden.entregada_en!)}`}
+              derecha={<Pill background={colors.arena}>Entregada</Pill>}
+            />
+          ))}
+        </Seccion>
+
         <Nota>
-          Si un cliente no llega antes de las {cierre}, la caja queda como{' '}
+          Si un cliente no llega antes de que termine el horario de retiro, la caja queda como{' '}
           <Txt variant="bodyBold">no retirada</Txt>. Como ya te pagó, puedes guardarla hasta mañana o donarla.
         </Nota>
       </View>
@@ -205,7 +247,9 @@ export default function Ordenes() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingBottom: 24 },
-  hero: { backgroundColor: colors.marron, paddingHorizontal: screenPadding, paddingBottom: 20, gap: 16 },
+  hero: { backgroundColor: colors.marron, paddingHorizontal: screenPadding, paddingBottom: 20 },
+  heroInterno: { gap: 16 },
+  bodyEscritorio: { paddingHorizontal: 32 },
   heroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   titulo: { fontFamily: fonts.black, fontSize: 27, lineHeight: 33, color: colors.blanco },
   validar: {

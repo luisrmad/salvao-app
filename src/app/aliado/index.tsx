@@ -2,12 +2,16 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ChevronLeft, Clock, DollarSign, LucideIcon, Users } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CICLOS_COBRO, CicloCobro, COMISION, DIAS_PARA_PAGAR, Membresia, MEMBRESIA, precioMembresia } from '@/plan';
 import { MarcaComercios } from '@/components/comercio-ui';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
+import { telefonoE164 } from '@/data';
+import { useAuth } from '@/lib/auth';
+import { avisar } from '@/lib/dialogo';
+import { mensajeDeError, supabase } from '@/lib/supabase';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 const beneficios: { titulo: string; texto: string; icon: LucideIcon }[] = [
@@ -99,14 +103,36 @@ export default function UneteComoAliado() {
   const [membresia, setMembresia] = useState<Membresia>('mensual');
   const [ciclo, setCiclo] = useState<CicloCobro>('quincenal');
 
-  const enviar = () => {
-    const digitos = whatsapp.replace(/\D/g, '');
+  const { session } = useAuth();
+  const [enviando, setEnviando] = useState(false);
+
+  const enviar = async () => {
+    const numero = telefonoE164(whatsapp);
     if (nombre.trim().length < 2 || zona.trim().length < 2) {
-      Alert.alert('Faltan datos', 'Escribe el nombre del local y la zona donde está.');
+      avisar('Faltan datos', 'Escribe el nombre del local y la zona donde está.');
       return;
     }
-    if (digitos.length < 10) {
-      Alert.alert('Revisa el WhatsApp', 'Escribe el número completo, por ejemplo 0414 000 0000.');
+    if (!numero) {
+      avisar('Revisa el WhatsApp', 'Escribe el número completo, por ejemplo 0414 000 0000.');
+      return;
+    }
+    if (!session) {
+      // La solicitud queda a nombre de una cuenta: primero se entra con el correo del local.
+      router.push({ pathname: '/aliado/acceso', params: { volver: '/aliado' } });
+      return;
+    }
+    setEnviando(true);
+    const { error } = await supabase.rpc('enviar_solicitud', {
+      p_nombre: nombre.trim(),
+      p_tipo: tipo,
+      p_zona: zona.trim(),
+      p_whatsapp: numero,
+      p_membresia: membresia,
+      p_ciclo: ciclo,
+    });
+    setEnviando(false);
+    if (error) {
+      avisar('No pudimos enviar la solicitud', mensajeDeError(error));
       return;
     }
     router.push({ pathname: '/aliado/enviada', params: { nombre: nombre.trim(), membresia, ciclo } });
@@ -207,7 +233,16 @@ export default function UneteComoAliado() {
               valor={ciclo}
               onChange={setCiclo}
             />
-            <Btn title="Enviar solicitud" onPress={enviar} />
+            <Btn
+              title={enviando ? 'Enviando…' : session ? 'Enviar solicitud' : 'Continuar con el correo del local'}
+              disabled={enviando}
+              onPress={() => void enviar()}
+            />
+            {!session ? (
+              <Txt variant="small" style={styles.centroTexto}>
+                Te enviamos un código al correo para crear la cuenta del local. Tus datos se mantienen al volver.
+              </Txt>
+            ) : null}
           </View>
 
           <Txt style={styles.centro}>
@@ -223,6 +258,7 @@ export default function UneteComoAliado() {
 }
 
 const styles = StyleSheet.create({
+  centroTexto: { textAlign: 'center' },
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.crema },
   hero: { backgroundColor: colors.marron, paddingHorizontal: screenPadding, paddingBottom: 26, gap: 14 },
