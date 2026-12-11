@@ -2,9 +2,12 @@
 -- Se corren con: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(50);
 
 -- ---------- Datos de prueba (como superusuario) ----------
+-- Se parte de cero, sin los datos de ejemplo de seed.sql (todo se deshace al final).
+truncate public.ordenes, public.publicaciones, public.plantillas, public.local_miembros, public.locales,
+  public.tasas_bcv, public.solicitudes_aliado cascade;
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'admin@salvao.test', '{"full_name":"Admin Salvao"}'),
   ('00000000-0000-0000-0000-00000000000b', 'dueno@local.test', '{"full_name":"Dueño Panadería"}'),
@@ -175,6 +178,20 @@ select throws_ok($$ select public.guardar_tasa_bcv(public.hoy_caracas() + 1, 100
   'una tasa que salta más de 30% se rechaza');
 select lives_ok($$ select public.guardar_tasa_bcv(public.hoy_caracas() + 1, 42.1, 'prueba') $$,
   'una tasa razonable se guarda (fecha valor de mañana)');
+
+-- ---------- Borrar la cuenta ----------
+select pg_temp.como('00000000-0000-0000-0000-00000000000b');
+select throws_ok($$ select public.borrar_mi_cuenta() $$, 'P0001', null,
+  'quien maneja un local no puede borrar su cuenta sin cerrar el local');
+select pg_temp.como('00000000-0000-0000-0000-00000000000c');
+select lives_ok($$ select public.borrar_mi_cuenta() $$, 'un cliente puede borrar su cuenta');
+select pg_temp.sistema();
+select is((select count(*)::int from auth.users where id = '00000000-0000-0000-0000-00000000000c'), 0,
+  'la cuenta y el perfil desaparecen');
+select ok((select count(*) from public.ordenes where cliente_id is null) >= 1,
+  'las ventas quedan para el local, sin datos de la persona');
+select pg_temp.anonimo();
+select throws_ok($$ select public.borrar_mi_cuenta() $$, '42501', null, 'sin cuenta no se puede llamar');
 
 select * from finish();
 rollback;

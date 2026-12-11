@@ -3,11 +3,11 @@ import { Check } from 'lucide-react-native';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { datosDePago, plantillasIniciales } from '@/comercio-data';
+import { datosDePago, plantillasIniciales, TASA_EJEMPLO } from '@/comercio-data';
 import { useComercio } from '@/comercio-state';
 import { Filas, VolverHeader } from '@/components/comercio-ui';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
-import { bolivares, TASA_BCV, usd } from '@/data';
+import { bolivares, usd } from '@/data';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 export default function ConfirmarPago() {
@@ -57,10 +57,10 @@ export default function ConfirmarPago() {
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
         <View style={styles.monto}>
           <Txt style={styles.centro}>Busca en tu {enBolivares ? 'banco' : 'cuenta'} un {orden.metodo} de</Txt>
-          <Txt style={styles.cifra}>{enBolivares ? bolivares(orden.total) : usd(orden.total)}</Txt>
+          <Txt style={styles.cifra}>{enBolivares ? bolivares(orden.total, TASA_EJEMPLO) : usd(orden.total)}</Txt>
           {enBolivares ? (
             <Txt variant="muted" style={styles.centro}>
-              {usd(orden.total)} · Tasa BCV del {TASA_BCV.fecha} Bs. {TASA_BCV.valor.toFixed(2).replace('.', ',')}
+              {usd(orden.total)} · Tasa BCV del {TASA_EJEMPLO.fecha} Bs. {TASA_EJEMPLO.valor.toFixed(2).replace('.', ',')}
             </Txt>
           ) : (
             <Txt variant="muted" style={styles.centro}>

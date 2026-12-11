@@ -21,3 +21,9 @@ export function precioMembresia(membresia: Membresia): string {
   const { precio } = MEMBRESIA[membresia];
   return `$${Number.isInteger(precio) ? precio : precio.toFixed(2).replace('.', ',')}`;
 }
+
+// Contacto de soporte de Salvao. Mientras no haya un número oficial queda vacío y la app no muestra el botón.
+export const SOPORTE = {
+  whatsapp: process.env.EXPO_PUBLIC_SOPORTE_WHATSAPP ?? '', // ej. +584141234567
+  correo: process.env.EXPO_PUBLIC_SOPORTE_CORREO ?? '',
+};

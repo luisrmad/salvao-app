@@ -232,7 +232,7 @@ declare
   v_local public.locales;
 begin
   select * into v_orden from public.ordenes where id = p_orden and cliente_id = v_user;
-  if v_orden.id is null or v_orden.estado not in ('apartada', 'por_confirmar') then
+  if v_orden.id is null or v_orden.estado not in ('apartada', 'por_confirmar', 'rechazada') then
     perform public._error('Esta orden ya no está esperando pago.');
   end if;
   select * into v_local from public.locales where id = v_orden.local_id;

@@ -279,7 +279,7 @@ create table public.ordenes (
   numero bigint generated always as identity unique,
   publicacion_id uuid not null references public.publicaciones (id),
   local_id uuid not null references public.locales (id),
-  cliente_id uuid not null references auth.users (id),
+  cliente_id uuid references auth.users (id) on delete set null, -- null si la persona borró su cuenta (la venta queda para el local)
   cantidad int not null check (cantidad between 1 and 5),
   precio_unitario numeric(10,2) not null,
   subtotal numeric(10,2) not null,

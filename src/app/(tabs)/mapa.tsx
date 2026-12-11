@@ -1,33 +1,51 @@
 import { router } from 'expo-router';
 import { List, Search } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cargando } from '@/components/estado';
 import { Foto, Txt } from '@/components/ui';
-import { Caja, cajasDeLocal, locales, usd, ventana } from '@/data';
+import { Caja, usd, ventana } from '@/data';
+import { useCatalogo } from '@/lib/catalogo';
+import { useUbicacion } from '@/lib/ubicacion';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
-const region = { latitude: 10.4935, longitude: -66.854, latitudeDelta: 0.035, longitudeDelta: 0.035 };
+const DELTA = { latitudeDelta: 0.035, longitudeDelta: 0.035 };
 
 export default function Mapa() {
   const insets = useSafeAreaInsets();
   const [dia, setDia] = useState<Caja['dia']>('hoy');
-  const [seleccion, setSeleccion] = useState('panaderia');
+  const [seleccion, setSeleccion] = useState<string | null>(null);
+  const { locales, cajasDeLocal, cargando } = useCatalogo();
+  const { ubicacion, fuente } = useUbicacion();
 
-  const pines = locales.map((local) => ({ local, cajas: cajasDeLocal(local.id, dia) }));
-  const conCajas = pines.filter((pin) => pin.cajas.length > 0);
+  if (cargando) return <Cargando />;
+
+  const pines = locales.flatMap((local) =>
+    local.lat != null && local.lng != null
+      ? [{ local, lat: local.lat, lng: local.lng, cajas: cajasDeLocal(local.id, dia).filter((c) => c.quedan > 0) }]
+      : []
+  );
+  const conCajas = pines
+    .filter((pin) => pin.cajas.length > 0)
+    .sort((a, b) => (a.local.distanciaM ?? 0) - (b.local.distanciaM ?? 0));
+  const centro = ubicacion ?? { lat: 10.4935, lng: -66.854 };
 
   return (
     <View style={styles.screen}>
-      <MapView style={StyleSheet.absoluteFill} initialRegion={region} showsPointsOfInterests={false}>
-        {pines.map(({ local, cajas }) => {
+      <MapView
+        style={StyleSheet.absoluteFill}
+        initialRegion={{ latitude: centro.lat, longitude: centro.lng, ...DELTA }}
+        showsUserLocation={fuente === 'gps'}
+        showsPointsOfInterests={false}>
+        {pines.map(({ local, lat, lng, cajas }) => {
           const activo = local.id === seleccion && cajas.length > 0;
           return (
             <Marker
               key={`${local.id}-${dia}-${activo}`}
-              coordinate={{ latitude: local.lat, longitude: local.lng }}
+              coordinate={{ latitude: lat, longitude: lng }}
               tracksViewChanges={false}
               zIndex={activo ? 2 : 1}
               onPress={() => setSeleccion(local.id)}>
@@ -57,14 +75,12 @@ export default function Mapa() {
 
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
         <View style={styles.topRow}>
-          <View style={styles.search}>
+          <Pressable style={styles.search} onPress={() => router.push('/buscar')}>
             <Search size={18} color={colors.marronSuave} />
-            <TextInput
-              placeholder="Buscar en el mapa"
-              placeholderTextColor={colors.marronSuave}
-              style={styles.searchText}
-            />
-          </View>
+            <Txt color={colors.marronSuave} style={styles.searchText}>
+              Buscar locales o comida
+            </Txt>
+          </Pressable>
           <Pressable style={styles.lista} onPress={() => router.navigate('/explorar')}>
             <List size={18} color={colors.blanco} />
             <Txt variant="h3" color={colors.blanco}>
@@ -89,7 +105,11 @@ export default function Mapa() {
       <View style={styles.sheet}>
         <View style={styles.handle} />
         <View style={styles.sheetHeader}>
-          <Txt variant="h3">{conCajas.length} locales con cajas aquí</Txt>
+          <Txt variant="h3">
+            {conCajas.length === 0
+              ? `Sin cajas para ${dia === 'hoy' ? 'hoy' : 'mañana'} por ahora`
+              : `${conCajas.length} ${conCajas.length === 1 ? 'local' : 'locales'} con cajas`}
+          </Txt>
           <Txt variant="small">Desliza o toca un precio</Txt>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carousel}>
@@ -106,7 +126,9 @@ export default function Mapa() {
                     {local.nombre}
                   </Txt>
                   <Txt variant="small" numberOfLines={1}>
-                    {local.rating} · {local.distancia} · {ventana(caja)}
+                    {[local.resenas > 0 ? `★ ${local.rating.toFixed(1)}` : null, local.distancia, ventana(caja)]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </Txt>
                   <View style={styles.tarjetaPrecio}>
                     <Txt variant="h3" color={colors.rojoPrecio}>

@@ -1,12 +1,34 @@
 // Datos de ejemplo del modo comercio. Se reemplazan cuando exista el backend.
 
 import { Metodo } from '@/app-state';
-import { getLocal } from '@/data';
+import { Local } from '@/data';
 import { MEMBRESIA } from '@/plan';
 
 export { COMISION } from '@/plan';
 
-export const miLocal = getLocal('panaderia');
+export const miLocal: Local = {
+  id: 'panaderia',
+  nombre: 'Panadería La Esquina',
+  inicial: 'P',
+  tipo: 'Panadería',
+  categoria: 'Panaderías',
+  zona: 'Chacao',
+  direccion: 'Av. Francisco de Miranda',
+  distancia: '',
+  distanciaM: null,
+  rating: 4.7,
+  resenas: 26,
+  horario: '7:00 AM – 7:00 PM',
+  puestoTop: 1,
+  color: '#EFD6AC',
+  fotoUrl: null,
+  whatsapp: null,
+  lat: null,
+  lng: null,
+};
+
+// Tasa de ejemplo para las pantallas de prueba del comercio.
+export const TASA_EJEMPLO = { valor: 939.5581, fecha: '2026-12-15' };
 
 export const datosDePago: Record<Metodo, string> = {
   'Pago Móvil': '0102 BDV · J-00000000-0',

@@ -5,6 +5,7 @@ import { useComercio } from '@/comercio-state';
 import { Nota, VolverHeader } from '@/components/comercio-ui';
 import { Btn, Card, Foto, scrollDefaults, Txt } from '@/components/ui';
 import { bolivares } from '@/data';
+import { TASA_EJEMPLO } from '@/comercio-data';
 import { colors, radius, screenPadding } from '@/theme';
 
 export default function ReporteCliente() {
@@ -71,12 +72,12 @@ export default function ReporteCliente() {
               }
             />
             <Btn
-              title={`Devolver el dinero (${bolivares(reporte.total)})`}
+              title={`Devolver el dinero (${bolivares(reporte.total, TASA_EJEMPLO)})`}
               kind="dark"
               onPress={() =>
                 resolver(
                   'Devolver el dinero',
-                  `Haz la devolución de ${bolivares(reporte.total)} a ${nombre} por el mismo método con que pagó. Esta venta no contará en tu estado de cuenta.`,
+                  `Haz la devolución de ${bolivares(reporte.total, TASA_EJEMPLO)} a ${nombre} por el mismo método con que pagó. Esta venta no contará en tu estado de cuenta.`,
                   'devolviste el dinero'
                 )
               }

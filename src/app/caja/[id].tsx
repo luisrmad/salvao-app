@@ -1,3 +1,4 @@
+import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   AlertTriangle,
@@ -15,7 +16,8 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAppState } from '@/app-state';
+import { CajaAgotada } from '@/components/caja-agotada';
+import { Cargando } from '@/components/estado';
 import {
   BottomBar,
   Btn,
@@ -28,16 +30,24 @@ import {
   scrollDefaults,
   Txt,
 } from '@/components/ui';
-import { bolivares, descuento, getCaja, getLocal, TASA_BCV, usd } from '@/data';
+import { bolivares, descuento, textoTasa, usd } from '@/data';
+import { useCatalogo, useTasa } from '@/lib/catalogo';
+import { useFavoritos } from '@/lib/ordenes';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 export default function CajaScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { esFavorito, alternarFavorito } = useAppState();
+  const { esFavorito, alternarFavorito } = useFavoritos();
+  const { getCaja, getLocal, cargando } = useCatalogo();
+  const { tasa } = useTasa();
   const [cantidad, setCantidad] = useState(1);
   const caja = getCaja(id);
-  const local = getLocal(caja.localId);
+  const local = caja ? getLocal(caja.localId) : undefined;
+
+  if (cargando) return <Cargando />;
+  if (!caja || !local || caja.quedan <= 0) return <CajaAgotada localId={local?.id} />;
+
   const favorito = esFavorito(local.id);
   const diaTexto = caja.dia === 'hoy' ? 'hoy' : 'mañana';
 
@@ -51,7 +61,11 @@ export default function CajaScreen() {
               <CircleBtn
                 icon={ShareIcon}
                 label="Compartir"
-                onPress={() => Share.share({ message: `Mira esta caja de ${local.nombre} en Salvao` })}
+                onPress={() =>
+                  Share.share({
+                    message: `Mira esta caja de ${local.nombre} en Salvao: ${caja.nombre} a ${usd(caja.precio)}. ${Linking.createURL(`/caja/${caja.id}`)}`,
+                  })
+                }
               />
               <CircleBtn
                 icon={Heart}
@@ -78,7 +92,9 @@ export default function CajaScreen() {
             <View style={styles.flex}>
               <Txt variant="h3">{local.nombre}</Txt>
               <Txt variant="muted">
-                {local.rating} · {local.resenas} reseñas · {local.zona} · {local.distancia}
+                {local.resenas > 0 ? `${local.rating} · ${local.resenas} reseñas · ` : 'Nuevo en Salvao · '}
+                {local.zona}
+                {local.distancia ? ` · ${local.distancia}` : ''}
               </Txt>
             </View>
             <ChevronRight size={20} color={colors.marronSuave} />
@@ -90,11 +106,9 @@ export default function CajaScreen() {
             <Txt variant="muted" style={styles.tachado}>
               {usd(caja.precioVitrina)}
             </Txt>
-            <Txt variant="muted">{bolivares(caja.precio)}</Txt>
+            {tasa ? <Txt variant="muted">{bolivares(caja.precio, tasa)}</Txt> : null}
           </View>
-          <Txt variant="small">
-            Tasa BCV del {TASA_BCV.fecha}: Bs. {TASA_BCV.valor.toFixed(2).replace('.', ',')} por dólar
-          </Txt>
+          {tasa ? <Txt variant="small">{textoTasa(tasa)}</Txt> : null}
 
           <Card style={styles.retiro}>
             <View style={styles.reloj}>
@@ -125,7 +139,7 @@ export default function CajaScreen() {
               <Txt variant="h3">Lo que dice el local</Txt>
             </View>
             <View style={styles.cita}>
-              <Txt>“Armamos la caja con lo que quede del día: {caja.descripcion.toLowerCase()}. Todo hecho hoy.”</Txt>
+              <Txt>{caja.descripcion ? `“${caja.descripcion}”` : 'El local no agregó una descripción.'}</Txt>
             </View>
           </Card>
 
