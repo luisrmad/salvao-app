@@ -2,7 +2,7 @@
 -- Se corren con: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(68);
+select plan(72);
 
 -- ---------- Datos de prueba (como superusuario) ----------
 -- Se parte de cero, sin los datos de ejemplo de seed.sql (todo se deshace al final).
@@ -252,6 +252,21 @@ select ok(public.cron_secreto_valido((select decrypted_secret from vault.decrypt
   'la función de la tasa acepta el secreto del Vault');
 select ok(not public.cron_secreto_valido(repeat('b', 64)), 'un secreto inventado no sirve');
 reset role;
+
+-- ---------- Tasa BCV vigente ----------
+delete from public.tasas_bcv;
+insert into public.tasas_bcv (fecha, valor, fuente) values (public.hoy_caracas() + 3, 50, 'prueba');
+select is((public.tasa_vigente()).valor, 50::numeric(14,4),
+  'si solo hay una tasa con fecha valor futura, se usa esa (nunca falta tasa)');
+insert into public.tasas_bcv (fecha, valor, fuente) values (public.hoy_caracas() - 2, 45, 'prueba');
+select is((public.tasa_vigente()).valor, 45::numeric(14,4),
+  'si hay una tasa de hoy o anterior, se usa la más reciente de esas y no la futura');
+insert into public.tasas_bcv (fecha, valor, fuente) values (public.hoy_caracas(), 47, 'prueba');
+select is((public.tasa_vigente()).valor, 47::numeric(14,4), 'la tasa de hoy gana sobre la de días anteriores');
+
+-- ---------- Precio de la membresía ----------
+select results_eq($$ select membresia_mensual, membresia_anual from public.config $$,
+  $$ values (6.99::numeric(10,2), 69.00::numeric(10,2)) $$, 'membresía de $6,99 al mes o $69 al año');
 
 select * from finish();
 rollback;
