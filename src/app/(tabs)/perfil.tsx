@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   LucideIcon,
+  Mail,
   MessageCircle,
   Pencil,
   Store,
@@ -86,6 +87,16 @@ export default function Perfil() {
             detalle: 'Soporte de la app: pagos, tickets y reportes',
             icon: MessageCircle,
             onPress: () => Linking.openURL(`https://wa.me/${SOPORTE.whatsapp.replace(/\D/g, '')}`),
+          },
+        ]
+      : []),
+    ...(SOPORTE.correo
+      ? [
+          {
+            titulo: 'Escríbenos por correo',
+            detalle: SOPORTE.correo,
+            icon: Mail,
+            onPress: () => Linking.openURL(`mailto:${SOPORTE.correo}?subject=${encodeURIComponent('Ayuda con Salvao')}`),
           },
         ]
       : []),

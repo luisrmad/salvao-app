@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { AlertCircle, Check, ChevronRight, Flag, LucideIcon, MessageCircle, ShoppingBag } from 'lucide-react-native';
+import { AlertCircle, Check, ChevronRight, Flag, LucideIcon, Mail, MessageCircle, ShoppingBag } from 'lucide-react-native';
 import { useState } from 'react';
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -156,6 +156,12 @@ export default function MisCajas() {
       label: 'Ayuda de Salvao por WhatsApp',
       icon: AlertCircle,
       onPress: () => Linking.openURL(`https://wa.me/${SOPORTE.whatsapp.replace(/\D/g, '')}`),
+    });
+  } else if (SOPORTE.correo) {
+    ayudas.push({
+      label: 'Ayuda de Salvao por correo',
+      icon: Mail,
+      onPress: () => Linking.openURL(`mailto:${SOPORTE.correo}?subject=${encodeURIComponent('Ayuda con mi caja')}`),
     });
   }
 
