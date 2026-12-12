@@ -248,9 +248,9 @@ export function LandingWeb() {
           </p>
           <Tiendas />
           <ul className="chips">
-            <li>💸 Pago Móvil o Zelle</li>
-            <li>🔢 Retiras con un código</li>
-            <li>🌱 Menos desperdicio</li>
+            <li>Pago Móvil o Zelle</li>
+            <li>Retiras con un código</li>
+            <li>Menos desperdicio</li>
           </ul>
         </div>
         <Telefono />
@@ -438,7 +438,8 @@ const CSS = `
 .tienda small { font-family: var(--sans); font-size: 11px; opacity: .75; letter-spacing: .3px; }
 .tiendas.claro .tienda { background: #fff; color: var(--marron); }
 .chips { list-style: none; padding: 0; margin: 26px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.chips li { font-family: var(--sans-b); font-size: 14px; background: rgba(255,255,255,.7); border: 1px dashed #D9C6B0; padding: 8px 14px; border-radius: 999px; }
+.chips li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
+.chips li { display: inline-flex; align-items: center; gap: 8px; font-family: var(--sans-b); font-size: 14px; background: rgba(255,255,255,.7); border: 1px dashed #D9C6B0; padding: 8px 14px; border-radius: 999px; }
 
 .telefono-escena { position: relative; height: 620px; display: flex; align-items: center; justify-content: center; }
 .telefono { width: 300px; height: 600px; border-radius: 48px; background: #1B1210; padding: 12px; box-shadow: 0 50px 80px -30px rgba(74,42,32,.55), inset 0 0 0 2px #3A2A25; transform: rotate(4deg); animation: flota 6s ease-in-out infinite; }

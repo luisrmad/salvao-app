@@ -248,7 +248,8 @@ export default function UneteComoAliado() {
   if (escritorio) {
     return (
       <PantallaDividida
-        titulo={titulo}
+        titulo="Lo que no vendiste hoy,"
+        acento="véndelo en Salvao"
         lead={lead}
         lateral={<View style={styles.lateral}>{listaBeneficios(true)}</View>}>
         {contenido}

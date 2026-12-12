@@ -28,8 +28,7 @@ export default function SolicitudEnviada() {
             ¡Recibimos tu solicitud!
           </Txt>
           <Txt style={comercioStyles.centro}>
-            Nuestro equipo ya está revisando los datos de{' '}
-            <Txt variant="bodyBold">{nombre || 'tu local'}</Txt>.
+            Nuestro equipo ya está revisando los datos de <Txt variant="bodyBold">{nombre || 'tu local'}</Txt>.
           </Txt>
         </View>
 
