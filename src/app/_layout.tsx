@@ -1,6 +1,8 @@
 import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular';
 import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
+import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold';
 import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
+import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold';
 import { Rubik_700Bold } from '@expo-google-fonts/rubik/700Bold';
 import { Rubik_900Black } from '@expo-google-fonts/rubik/900Black';
 import NetInfo from '@react-native-community/netinfo';
@@ -14,6 +16,7 @@ import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ANCHO_ESCRITORIO } from '@/components/aliado-web';
 import { SinConexion } from '@/components/sin-conexion';
+import { TipografiaPanel } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { UbicacionProvider } from '@/lib/ubicacion';
 import { colors } from '@/theme';
@@ -21,9 +24,7 @@ import { colors } from '@/theme';
 SplashScreen.preventAutoHideAsync();
 
 // Con conexión inestable, react-query espera a que vuelva el internet en vez de fallar.
-onlineManager.setEventListener((setOnline) =>
-  NetInfo.addEventListener((estado) => setOnline(!!estado.isConnected))
-);
+onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((estado) => setOnline(!!estado.isConnected)));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,10 +42,13 @@ function MarcoWeb({ children }: { children: React.ReactNode }) {
     pathname === '/' ||
     /^\/(comercio|admin)(\/|$)/.test(pathname) ||
     (width >= ANCHO_ESCRITORIO && /^\/aliado(\/|$)/.test(pathname));
-  if (Platform.OS !== 'web' || esPanel || width < 600) return <>{children}</>;
+  // Comercio, admin y registro de locales usan una tipografía más sobria (ver TipografiaPanel).
+  const tipografiaPanel = /^\/(comercio|admin|aliado)(\/|$)/.test(pathname);
+  const contenido = <TipografiaPanel.Provider value={tipografiaPanel}>{children}</TipografiaPanel.Provider>;
+  if (Platform.OS !== 'web' || esPanel || width < 600) return contenido;
   return (
     <View style={marco.fondo}>
-      <View style={marco.telefono}>{children}</View>
+      <View style={marco.telefono}>{contenido}</View>
     </View>
   );
 }
@@ -123,7 +127,9 @@ export default function RootLayout() {
     Rubik_900Black,
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,
+    PlusJakartaSans_800ExtraBold,
   });
 
   if (!fuentes && !errorFuentes) return null;
@@ -132,11 +138,11 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <UbicacionProvider>
-            <StatusBar style="dark" />
-            <MarcoWeb>
-              <Rutas />
-            </MarcoWeb>
-            <SinConexion />
+          <StatusBar style="dark" />
+          <MarcoWeb>
+            <Rutas />
+          </MarcoWeb>
+          <SinConexion />
         </UbicacionProvider>
       </AuthProvider>
     </QueryClientProvider>

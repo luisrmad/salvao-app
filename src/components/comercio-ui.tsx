@@ -34,7 +34,9 @@ export function parsePrecio(texto: string): number {
 export function MarcaComercios({ etiqueta = 'COMERCIOS' }: { etiqueta?: string }) {
   return (
     <View style={styles.marca}>
-      <Txt style={styles.logo}>salvao</Txt>
+      <Txt variant="logo" style={styles.logo}>
+        salvao
+      </Txt>
       <View style={styles.badge}>
         <Txt variant="label" color={colors.marron}>
           {etiqueta}
@@ -88,9 +90,7 @@ export function Filas({
   return (
     <View style={[styles.filas, oscuro ? styles.filasOscuras : null, style]}>
       {filas.map(({ label, valor, detalle, color }, index) => (
-        <View
-          key={label}
-          style={[styles.fila, index > 0 && (oscuro ? styles.filaBordeOscuro : styles.filaBorde)]}>
+        <View key={label} style={[styles.fila, index > 0 && (oscuro ? styles.filaBordeOscuro : styles.filaBorde)]}>
           <View style={styles.flex}>
             <Txt color={textoSuave}>{label}</Txt>
             {detalle ? <Txt variant="small">{detalle}</Txt> : null}
@@ -151,7 +151,15 @@ export function Estrellas({ n, size = 15 }: { n: number; size?: number }) {
   );
 }
 
-export function Contador({ n, color = colors.marron, background = colors.arena }: { n: number; color?: string; background?: string }) {
+export function Contador({
+  n,
+  color = colors.marron,
+  background = colors.arena,
+}: {
+  n: number;
+  color?: string;
+  background?: string;
+}) {
   return (
     <View style={[styles.contador, { backgroundColor: background }]}>
       <Txt variant="h3" color={color} style={styles.contadorTexto}>
