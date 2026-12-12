@@ -79,3 +79,10 @@ npx expo export --platform web   # genera la carpeta dist/
 - **Verificación del teléfono por WhatsApp:** no se usa al lanzar (cada código cuesta). El acceso es con código al correo.
 - **Pana invita pana:** al lanzar es solo un botón para compartir la app, sin beneficio. El crédito por referidos está apagado con `config.referidos_activos = false`; si algún día se activa, conviene encenderlo junto con la verificación del teléfono para evitar trampas con correos nuevos.
 - **Aviso por WhatsApp al comercio cuando entra un pago:** no está hecho. El panel avisa con sonido, notificación del navegador y contador en la pestaña.
+
+## Web publicada (panel de comercios y de administración)
+
+- Se publica en Cloudflare Pages (proyecto `salvao`, cuenta con el Gmail de Salvao): https://salvao.pages.dev
+- Comando de build: `npx expo export -p web`, carpeta de salida `dist`. Toma los valores públicos de `.env.production`.
+- `public/_redirects` hace que rutas como `/comercio` o `/admin` funcionen al recargar la página.
+- Cada commit en la rama de producción configurada en Cloudflare se publica solo.
