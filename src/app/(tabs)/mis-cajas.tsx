@@ -11,7 +11,7 @@ import { useCatalogo } from '@/lib/catalogo';
 import { comoLlegar, escribirAlLocal } from '@/lib/contacto';
 import { NOMBRE_METODO, OrdenConCaja, useMisOrdenes, useMisResenas } from '@/lib/ordenes';
 import { SOPORTE } from '@/plan';
-import { colors, fonts, radius, screenPadding } from '@/theme';
+import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
 
 const ACTIVAS = ['apartada', 'por_confirmar', 'rechazada', 'pagada'] as const;
 
@@ -315,8 +315,7 @@ const styles = StyleSheet.create({
   estadoText: { fontSize: 12 },
   confirmada: {
     borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
     backgroundColor: colors.blanco,
     overflow: 'hidden',
   },
@@ -351,8 +350,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
   calificar: {
     paddingHorizontal: 14,

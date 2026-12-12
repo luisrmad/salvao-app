@@ -5,7 +5,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Header } from '@/components/header';
 import { scrollDefaults, Txt } from '@/components/ui';
 import { useUbicacion, ZONAS } from '@/lib/ubicacion';
-import { colors, radius, screenPadding } from '@/theme';
+import { colors, radius, screenPadding, sombra } from '@/theme';
 
 // C06 · Elegir ubicación: la actual o una de las zonas donde está Salvao.
 export default function ElegirUbicacion() {
@@ -63,8 +63,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 16,
     borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
     backgroundColor: colors.blanco,
   },
 });

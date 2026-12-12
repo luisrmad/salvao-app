@@ -6,7 +6,7 @@ import { Header } from '@/components/header';
 import { Estrellas, ResenaItem } from '@/components/resena-item';
 import { Txt } from '@/components/ui';
 import { useCatalogo, useResenasLocal } from '@/lib/catalogo';
-import { colors, fonts, radius, screenPadding } from '@/theme';
+import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
 
 // C33 · Todas las reseñas de un local.
 export default function ResenasLocal() {
@@ -71,8 +71,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
   promedio: { alignItems: 'center', gap: 4 },
   numero: { fontFamily: fonts.black, fontSize: 40, lineHeight: 46, color: colors.marron },

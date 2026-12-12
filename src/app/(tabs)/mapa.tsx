@@ -10,7 +10,7 @@ import { Foto, PrecioBs, Txt } from '@/components/ui';
 import { Caja, usd, ventana } from '@/data';
 import { useCatalogo } from '@/lib/catalogo';
 import { useUbicacion } from '@/lib/ubicacion';
-import { colors, fonts, radius, screenPadding } from '@/theme';
+import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
 
 const DELTA = { latitudeDelta: 0.035, longitudeDelta: 0.035 };
 
@@ -241,8 +241,7 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
   tarjetaActiva: { borderColor: colors.coral, borderWidth: 2 },
   tarjetaFoto: { width: 70, height: 70, borderRadius: 12 },

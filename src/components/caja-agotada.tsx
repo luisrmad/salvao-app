@@ -6,7 +6,7 @@ import { Header } from '@/components/header';
 import { Prices, scrollDefaults, Txt } from '@/components/ui';
 import { ventana } from '@/data';
 import { useCatalogo } from '@/lib/catalogo';
-import { colors, radius, screenPadding } from '@/theme';
+import { colors, radius, screenPadding, sombra } from '@/theme';
 
 // C13 · Caja agotada: aviso y alternativas cercanas.
 export function CajaAgotada({ localId }: { localId?: string }) {
@@ -59,8 +59,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
     borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
     backgroundColor: colors.blanco,
   },
 });

@@ -6,7 +6,7 @@ import { Cargando, ErrorCarga } from '@/components/estado';
 import { Header } from '@/components/header';
 import { LocalAvatar, scrollDefaults, Txt } from '@/components/ui';
 import { useCatalogo } from '@/lib/catalogo';
-import { colors, fonts, radius, screenPadding } from '@/theme';
+import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
 
 // C10 · Top 10 del mes: los locales mejor calificados con al menos 3 reseñas este mes.
 export default function Top() {
@@ -79,8 +79,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
   puesto: {
     width: 34,

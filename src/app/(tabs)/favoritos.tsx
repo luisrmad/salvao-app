@@ -8,7 +8,7 @@ import { CircleBtn, Foto, Pill, PrecioBs, scrollDefaults, Txt } from '@/componen
 import { Caja, Local, usd, ventana } from '@/data';
 import { useCatalogo } from '@/lib/catalogo';
 import { useFavoritos } from '@/lib/ordenes';
-import { colors, radius, screenPadding } from '@/theme';
+import { colors, radius, screenPadding, sombra } from '@/theme';
 
 function FavoritoCard({ local, cajas, onQuitar }: { local: Local; cajas: Caja[]; onQuitar: () => void }) {
   const caja = cajas[0];
@@ -102,8 +102,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
     overflow: 'hidden',
   },
   cardTop: {
