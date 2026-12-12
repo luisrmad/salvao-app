@@ -2,7 +2,7 @@
 -- Se corren con: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(64);
+select plan(68);
 
 -- ---------- Datos de prueba (como superusuario) ----------
 -- Se parte de cero, sin los datos de ejemplo de seed.sql (todo se deshace al final).
@@ -237,6 +237,21 @@ select throws_ok($$ select * from public.admin_resumen() $$, 'P0001',
   'Solo el equipo de Salvao puede hacer esto.', 'un cliente con segundo factor no es admin');
 select throws_ok($$ select * from public.admin_locales() $$, 'P0001',
   'Solo el equipo de Salvao puede hacer esto.', 'un cliente no ve la lista de locales');
+
+-- Secreto de la tarea programada de la tasa BCV
+reset role;
+select public.preparar_secretos_cron('http://localhost:54321');
+select pg_temp.como('00000000-0000-0000-0000-00000000000c');
+select throws_ok($$ select public.cron_secreto_valido('x') $$, '42501', null,
+  'un cliente no puede probar secretos del cron');
+set local role anon;
+select throws_ok($$ select public.cron_secreto_valido('x') $$, '42501', null,
+  'un visitante no puede probar secretos del cron');
+set local role service_role;
+select ok(public.cron_secreto_valido((select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')),
+  'la función de la tasa acepta el secreto del Vault');
+select ok(not public.cron_secreto_valido(repeat('b', 64)), 'un secreto inventado no sirve');
+reset role;
 
 select * from finish();
 rollback;
