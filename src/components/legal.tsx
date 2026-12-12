@@ -45,8 +45,9 @@ const PRIVACIDAD = [
     texto: 'Solo mientras usas la app, para mostrarte los locales cercanos. No la guardamos en nuestros servidores.',
   },
   {
-    titulo: 'Mensajes',
-    texto: 'Te escribimos solo para tus reservas y, si lo aceptas, para avisos de cajas nuevas. Puedes desactivarlos cuando quieras.',
+    titulo: 'Notificaciones y correos',
+    texto:
+      'Por correo solo te enviamos el código para entrar a tu cuenta. En la sección Avisos de la app te notificamos cuando el local confirma tu pago o no lo encuentra, cuando te pedimos calificar una caja que retiraste y cuando un local que guardaste en favoritos publica cajas nuevas. No compartimos tu correo con nadie.',
   },
   {
     titulo: 'Tus derechos',
