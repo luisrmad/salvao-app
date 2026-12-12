@@ -31,15 +31,13 @@ node --experimental-strip-types supabase/functions/tasa-bcv/parse.test.ts
    npx supabase link --project-ref <ref-del-proyecto>
    npx supabase db push
    ```
-3. Subir la función de la tasa y su secreto (inventa una clave larga al azar):
+3. Subir la función de la tasa (sin verificación JWT: la protege el secreto del Vault):
    ```bash
-   npx supabase secrets set CRON_SECRET=<clave-larga-al-azar>
    npx supabase functions deploy tasa-bcv --no-verify-jwt
    ```
-4. En el SQL Editor del proyecto, guardar en Vault la URL y el mismo secreto, y programar la tarea:
+4. En el SQL Editor del proyecto, crear los secretos del Vault (el `cron_secret` se genera al azar dentro de la base, nadie tiene que copiarlo) y programar la tarea:
    ```sql
-   select vault.create_secret('https://<ref-del-proyecto>.supabase.co', 'project_url');
-   select vault.create_secret('<clave-larga-al-azar>', 'cron_secret');
+   select public.preparar_secretos_cron('https://<ref-del-proyecto>.supabase.co');
    select public.programar_tasa_bcv();
    ```
 5. Hacer admin a las personas del equipo (después de que entren una vez a la app o al panel). Se hace a mano a propósito, para que nadie pueda volverse admin desde la web:
