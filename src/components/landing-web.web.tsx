@@ -11,7 +11,7 @@ import { router } from 'expo-router';
 import { useFonts } from 'expo-font';
 import { useRef } from 'react';
 
-import { COMISION, DIAS_PARA_PAGAR, MEMBRESIA, precioMembresia, SOPORTE } from '@/plan';
+import { COMISION, DIAS_PARA_PAGAR, MEMBRESIA, precioMembresia, RIF, SOPORTE } from '@/plan';
 
 const ANTOJOS = [
   'Cachitos',
@@ -367,7 +367,9 @@ export function LandingWeb() {
           <button onClick={() => router.push('/legal')}>Términos y privacidad</button>
           <button onClick={() => router.push('/aliado')}>Registra tu local</button>
         </div>
-        <small>© {new Date().getFullYear()} Salvao · Caracas, Venezuela</small>
+        <small>
+          © {new Date().getFullYear()} Salvao · Caracas, Venezuela{RIF ? ` · RIF ${RIF}` : ''}
+        </small>
       </footer>
     </div>
   );
