@@ -27,3 +27,7 @@ export const SOPORTE = {
   whatsapp: process.env.EXPO_PUBLIC_SOPORTE_WHATSAPP ?? '', // ej. +584141234567
   correo: process.env.EXPO_PUBLIC_SOPORTE_CORREO ?? '',
 };
+
+// Google y Apple se muestran solo cuando estén configurados en Supabase (Authentication → Providers).
+export const LOGIN_GOOGLE = process.env.EXPO_PUBLIC_LOGIN_GOOGLE === 'si';
+export const LOGIN_APPLE = process.env.EXPO_PUBLIC_LOGIN_APPLE === 'si';

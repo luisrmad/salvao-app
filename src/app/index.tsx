@@ -4,6 +4,7 @@ import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppleIcon, GoogleIcon } from '@/components/brand-icons';
+import { LOGIN_APPLE, LOGIN_GOOGLE } from '@/plan';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { mensajeDeError } from '@/lib/supabase';
@@ -71,8 +72,12 @@ export default function Bienvenida() {
       </View>
 
       <View style={styles.botones}>
-        <Btn title="Continuar con Google" kind="outline" icon={<GoogleIcon />} onPress={() => entrar('google')} />
-        <Btn title="Continuar con Apple" kind="black" icon={<AppleIcon />} onPress={() => entrar('apple')} />
+        {LOGIN_GOOGLE ? (
+          <Btn title="Continuar con Google" kind="outline" icon={<GoogleIcon />} onPress={() => entrar('google')} />
+        ) : null}
+        {LOGIN_APPLE ? (
+          <Btn title="Continuar con Apple" kind="black" icon={<AppleIcon />} onPress={() => entrar('apple')} />
+        ) : null}
         <Btn
           title="Continuar con correo"
           icon={<Mail size={20} color={colors.blanco} />}

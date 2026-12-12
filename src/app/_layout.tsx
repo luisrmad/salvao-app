@@ -6,10 +6,11 @@ import { Rubik_900Black } from '@expo-google-fonts/rubik/900Black';
 import NetInfo from '@react-native-community/netinfo';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { SinConexion } from '@/components/sin-conexion';
 import { AuthProvider, useAuth } from '@/lib/auth';
@@ -27,6 +28,32 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: 2, staleTime: 30_000 },
     mutations: { retry: 0 },
+  },
+});
+
+// En la web con pantalla ancha, la app del cliente se muestra con ancho de teléfono.
+// Los paneles de comercio y de admin tienen su propio diseño de escritorio.
+function MarcoWeb({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { width } = useWindowDimensions();
+  const esPanel = /^\/(comercio|admin)(\/|$)/.test(pathname);
+  if (Platform.OS !== 'web' || esPanel || width < 600) return <>{children}</>;
+  return (
+    <View style={marco.fondo}>
+      <View style={marco.telefono}>{children}</View>
+    </View>
+  );
+}
+
+const marco = StyleSheet.create({
+  fondo: { flex: 1, alignItems: 'center', backgroundColor: colors.arena },
+  telefono: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 480,
+    overflow: 'hidden',
+    backgroundColor: colors.crema,
+    boxShadow: '0 0 40px rgba(74, 42, 32, 0.12)',
   },
 });
 
@@ -98,7 +125,9 @@ export default function RootLayout() {
       <AuthProvider>
         <UbicacionProvider>
             <StatusBar style="dark" />
-            <Rutas />
+            <MarcoWeb>
+              <Rutas />
+            </MarcoWeb>
             <SinConexion />
         </UbicacionProvider>
       </AuthProvider>
