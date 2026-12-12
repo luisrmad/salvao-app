@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { Check, Mail } from 'lucide-react-native';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppleIcon, GoogleIcon } from '@/components/brand-icons';
+import { LandingWeb } from '@/components/landing-web';
 import { LOGIN_APPLE, LOGIN_GOOGLE } from '@/plan';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -12,7 +13,13 @@ import { colors, fonts, radius, screenPadding } from '@/theme';
 
 const puntos = ['Comida buena del día a precio de rescate', 'Pagas al local y retiras tú mismo'];
 
-export default function Bienvenida() {
+export default function Inicio() {
+  // En la web no se compra: la página principal es informativa (la compra es solo por la app).
+  if (Platform.OS === 'web') return <LandingWeb />;
+  return <Bienvenida />;
+}
+
+function Bienvenida() {
   const insets = useSafeAreaInsets();
   const { entrarCon } = useAuth();
   const entrar = async (proveedor: 'google' | 'apple') => {

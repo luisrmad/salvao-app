@@ -36,7 +36,7 @@ const queryClient = new QueryClient({
 function MarcoWeb({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { width } = useWindowDimensions();
-  const esPanel = /^\/(comercio|admin)(\/|$)/.test(pathname);
+  const esPanel = pathname === '/' || /^\/(comercio|admin)(\/|$)/.test(pathname);
   if (Platform.OS !== 'web' || esPanel || width < 600) return <>{children}</>;
   return (
     <View style={marco.fondo}>
@@ -67,21 +67,25 @@ function Rutas() {
   if (cargando) return null;
 
   const conCuenta = !!session;
+  // En la web solo hay página informativa, panel de comercios y admin: la app del cliente es solo móvil.
+  const web = Platform.OS === 'web';
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.crema } }}>
       {/* Sin cuenta: bienvenida y acceso */}
-      <Stack.Protected guard={!conCuenta}>
+      <Stack.Protected guard={!conCuenta || web}>
         <Stack.Screen name="index" />
+      </Stack.Protected>
+      <Stack.Protected guard={!conCuenta && !web}>
         <Stack.Screen name="entrar" />
       </Stack.Protected>
 
       {/* Con cuenta pero sin aceptar los términos vigentes */}
-      <Stack.Protected guard={conCuenta && debeAceptarTerminos}>
+      <Stack.Protected guard={conCuenta && debeAceptarTerminos && !web}>
         <Stack.Screen name="terminos" />
       </Stack.Protected>
 
       {/* La app */}
-      <Stack.Protected guard={conCuenta && !debeAceptarTerminos}>
+      <Stack.Protected guard={conCuenta && !debeAceptarTerminos && !web}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="permisos" />
         <Stack.Screen name="ubicacion" />
