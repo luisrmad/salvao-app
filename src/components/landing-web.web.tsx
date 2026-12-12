@@ -32,7 +32,8 @@ const PASOS = [
   {
     n: '01',
     titulo: 'Elige tu caja',
-    texto: 'Panaderías, cafés y restaurantes cerca de ti publican lo bueno que les sobró del día en cajas sorpresa.',
+    texto:
+      'Panaderías, cafés y restaurantes cerca de ti publican sus cajas sorpresa con el precio y la hora de retiro. Antes de comprar ya sabes cuándo pasar.',
     emoji: '🥐',
   },
   {
@@ -44,7 +45,7 @@ const PASOS = [
   {
     n: '03',
     titulo: 'Retira y disfruta',
-    texto: 'Vas en el horario indicado, dices tu código de 4 dígitos y te llevas tu caja.',
+    texto: 'Vas al local en la hora de retiro que viste al elegir, dices tu código de 4 dígitos y te llevas tu caja.',
     emoji: '🛍️',
   },
 ];
@@ -52,7 +53,7 @@ const PASOS = [
 const CAJAS = [
   {
     local: 'Panadería La Esquina',
-    zona: 'Chacao · 650 m',
+    zona: 'Retiro hoy 6:00 a 7:00 pm',
     caja: 'Caja de panadería',
     precio: '$3.99',
     antes: '$12.00',
@@ -61,7 +62,7 @@ const CAJAS = [
   },
   {
     local: 'Café del Ávila',
-    zona: 'Altamira · 1,2 km',
+    zona: 'Retiro hoy 5:30 a 6:30 pm',
     caja: 'Caja dulce',
     precio: '$4.50',
     antes: '$13.00',
@@ -70,7 +71,7 @@ const CAJAS = [
   },
   {
     local: 'Cocina Criolla',
-    zona: 'Las Mercedes · 2 km',
+    zona: 'Retiro hoy 3:00 a 4:00 pm',
     caja: 'Caja de almuerzo',
     precio: '$5.99',
     antes: '$16.00',
@@ -82,7 +83,7 @@ const CAJAS = [
 const PREGUNTAS = [
   {
     p: '¿Qué trae una caja?',
-    r: 'Es una sorpresa: lo que el local no vendió ese día y sigue estando bueno. Sabes el tipo de local, el valor aproximado y la hora de retiro.',
+    r: 'Es una sorpresa: lo que el local no vendió ese día y sigue estando bueno. Antes de comprar ya ves el local, el precio y la hora de retiro.',
   },
   {
     p: '¿Cómo pago?',
