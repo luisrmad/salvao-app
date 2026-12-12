@@ -77,6 +77,7 @@ function Rutas() {
       <Stack.Screen name="legal" />
       <Stack.Screen name="aliado" />
       <Stack.Screen name="comercio" />
+      <Stack.Screen name="admin" />
     </Stack>
   );
 }

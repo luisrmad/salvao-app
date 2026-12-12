@@ -2,7 +2,7 @@
 -- Se corren con: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(55);
+select plan(64);
 
 -- ---------- Datos de prueba (como superusuario) ----------
 -- Se parte de cero, sin los datos de ejemplo de seed.sql (todo se deshace al final).
@@ -18,9 +18,10 @@ update public.perfiles set es_admin = true where id = '00000000-0000-0000-0000-0
 insert into public.tasas_bcv (fecha, valor, fuente) values (public.hoy_caracas(), 41.5, 'prueba');
 
 -- Atajo para actuar como un usuario.
-create function pg_temp.como(p uuid) returns void language plpgsql as $$
+-- aal2 = la sesión ya pasó el segundo factor (app de autenticación).
+create function pg_temp.como(p uuid, aal text default 'aal1') returns void language plpgsql as $$
 begin
-  perform set_config('request.jwt.claims', json_build_object('sub', p, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', p, 'role', 'authenticated', 'aal', aal)::text, true);
   perform set_config('role', 'authenticated', true);
 end $$;
 create function pg_temp.anonimo() returns void language plpgsql as $$
@@ -42,6 +43,10 @@ select throws_ok($$ select public.aprobar_solicitud((select id from public.solic
   'P0001', 'Solo el equipo de Salvao puede hacer esto.', 'un usuario normal no puede aprobar solicitudes');
 
 select pg_temp.como('00000000-0000-0000-0000-00000000000a');
+select throws_ok($$ select public.aprobar_solicitud((select id from public.solicitudes_aliado limit 1), 'Panaderías', 'Calle 1, Chacao') $$,
+  'P0001', 'Confirma el código de tu app de autenticación para continuar.',
+  'un admin sin segundo factor no puede aprobar');
+select pg_temp.como('00000000-0000-0000-0000-00000000000a', 'aal2');
 select lives_ok($$ select public.aprobar_solicitud((select id from public.solicitudes_aliado limit 1), 'Panaderías', 'Calle 1, Chacao') $$,
   'el admin aprueba la solicitud');
 
@@ -210,6 +215,28 @@ select ok((select count(*) from public.ordenes where cliente_id is null) >= 1,
   'las ventas quedan para el local, sin datos de la persona');
 select pg_temp.anonimo();
 select throws_ok($$ select public.borrar_mi_cuenta() $$, '42501', null, 'sin cuenta no se puede llamar');
+
+-- ---------- Panel de administración ----------
+select pg_temp.como('00000000-0000-0000-0000-00000000000a');
+select is((select count(*)::int from public.perfiles where id <> auth.uid()), 0,
+  'un admin sin segundo factor no lee perfiles ajenos');
+select pg_temp.como('00000000-0000-0000-0000-00000000000a', 'aal2');
+select ok((select count(*) from public.perfiles where id <> auth.uid()) > 0,
+  'un admin con segundo factor sí los lee');
+select lives_ok($$ select * from public.admin_resumen() $$, 'el admin ve el resumen');
+select lives_ok($$
+  select (select count(*) from public.admin_solicitudes()) + (select count(*) from public.admin_estados_cuenta())
+       + (select count(*) from public.admin_reportes()) + (select count(*) from public.admin_resenas_reportadas())
+       + (select count(*) from public.admin_equipo())
+$$, 'las listas del panel de admin cargan');
+select ok((select count(*) from public.admin_locales()) >= 1, 'el admin ve la lista de locales');
+select throws_ok($$ select public.admin_reiniciar_segundo_factor(auth.uid()) $$, 'P0001',
+  'Pídele a otra persona del equipo que reinicie el tuyo.', 'nadie reinicia su propio segundo factor');
+select pg_temp.como('00000000-0000-0000-0000-00000000000c', 'aal2');
+select throws_ok($$ select * from public.admin_resumen() $$, 'P0001',
+  'Solo el equipo de Salvao puede hacer esto.', 'un cliente con segundo factor no es admin');
+select throws_ok($$ select * from public.admin_locales() $$, 'P0001',
+  'Solo el equipo de Salvao puede hacer esto.', 'un cliente no ve la lista de locales');
 
 select * from finish();
 rollback;

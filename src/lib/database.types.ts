@@ -920,6 +920,10 @@ export type Database = {
           vendido: number;
         }[];
       };
+      _con_segundo_factor: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       _error: { Args: { p_mensaje: string }; Returns: undefined };
       _fin_periodo: {
         Args: {
@@ -980,6 +984,128 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      admin_equipo: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          con_segundo_factor: boolean;
+          correo: string;
+          id: string;
+          nombre: string;
+          soy_yo: boolean;
+        }[];
+      };
+      admin_estados_cuenta: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          cajas: number;
+          comision: number;
+          creditos: number;
+          desde: string;
+          estado: Database["public"]["Enums"]["estado_cuenta_estado"];
+          hasta: string;
+          id: string;
+          local_estado: Database["public"]["Enums"]["estado_local"];
+          local_id: string;
+          local_nombre: string;
+          membresia: number;
+          pago_metodo: Database["public"]["Enums"]["metodo_pago"];
+          pago_referencia: string;
+          pago_reportado_en: string;
+          total: number;
+          vence: string;
+        }[];
+      };
+      admin_locales: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          categoria: string;
+          ciclo_cobro: Database["public"]["Enums"]["ciclo_cobro"];
+          correo_dueno: string;
+          creado_en: string;
+          deuda: number;
+          estado: Database["public"]["Enums"]["estado_local"];
+          id: string;
+          membresia: Database["public"]["Enums"]["membresia"];
+          nombre: string;
+          tipo: string;
+          ventas_30d: number;
+          whatsapp: string;
+          zona: string;
+        }[];
+      };
+      admin_moderar_resena: {
+        Args: { p_ocultar: boolean; p_resena: string };
+        Returns: undefined;
+      };
+      admin_reiniciar_segundo_factor: {
+        Args: { p_admin: string };
+        Returns: undefined;
+      };
+      admin_reportes: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          cliente: string;
+          correo_cliente: string;
+          creado_en: string;
+          estado: Database["public"]["Enums"]["estado_reporte"];
+          foto_path: string;
+          id: string;
+          local_id: string;
+          local_nombre: string;
+          motivo: string;
+          orden_id: string;
+          texto: string;
+          total_usd: number;
+        }[];
+      };
+      admin_resenas_reportadas: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          autor: string;
+          creado_en: string;
+          estrellas: number;
+          id: string;
+          local_nombre: string;
+          respuesta: string;
+          texto: string;
+        }[];
+      };
+      admin_resolver_reporte: {
+        Args: {
+          p_reporte: string;
+          p_solucion: Database["public"]["Enums"]["estado_reporte"];
+        };
+        Returns: undefined;
+      };
+      admin_resumen: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          estados_vencidos: number;
+          locales_ocultos: number;
+          pagos_reportados: number;
+          reportes_en_revision: number;
+          resenas_reportadas: number;
+          solicitudes_pendientes: number;
+          tasa_fecha: string;
+          tasa_fuente: string;
+          tasa_valor: number;
+        }[];
+      };
+      admin_solicitudes: {
+        Args: { p_estado?: Database["public"]["Enums"]["estado_solicitud"] };
+        Returns: {
+          ciclo_cobro: Database["public"]["Enums"]["ciclo_cobro"];
+          correo: string;
+          creado_en: string;
+          estado: Database["public"]["Enums"]["estado_solicitud"];
+          id: string;
+          membresia: Database["public"]["Enums"]["membresia"];
+          nombre: string;
+          tipo: string;
+          whatsapp: string;
+          zona: string;
+        }[];
       };
       aprobar_solicitud: {
         Args: { p_categoria: string; p_direccion: string; p_solicitud: string };

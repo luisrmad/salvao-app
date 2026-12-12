@@ -16,6 +16,7 @@ import { colors, fonts, radius, screenPadding } from '@/theme';
 export default function AccesoPanel() {
   const insets = useSafeAreaInsets();
   const { volver } = useLocalSearchParams<{ volver?: string }>();
+  const equipo = volver === '/admin'; // acceso del equipo de Salvao al panel de administración
   const { enviarCodigo, verificarCodigo } = useAuth();
   const [correo, setCorreo] = useState('');
   const [enviado, setEnviado] = useState(false);
@@ -42,7 +43,8 @@ export default function AccesoPanel() {
     setOcupado(true);
     try {
       await verificarCodigo(correo, codigo);
-      if (volver && router.canGoBack()) router.back();
+      if (volver === '/admin') router.replace('/admin');
+      else if (volver && router.canGoBack()) router.back();
       else router.replace('/comercio/ordenes');
     } catch (e) {
       setCodigo('');
@@ -57,17 +59,19 @@ export default function AccesoPanel() {
       <StatusBar style="light" />
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.scroll}>
         <View style={[styles.hero, { paddingTop: insets.top + 40 }]}>
-          <MarcaComercios />
-          <Txt style={styles.titulo}>Tu panel de aliado</Txt>
+          <MarcaComercios etiqueta={equipo ? 'ADMIN' : 'COMERCIOS'} />
+          <Txt style={styles.titulo}>{equipo ? 'Panel del equipo' : 'Tu panel de aliado'}</Txt>
           <Txt color={colors.cremaOscura} style={styles.lead}>
-            Publica tus cajas, confirma pagos y entrega en mostrador.
+            {equipo
+              ? 'Aprueba locales, confirma sus pagos y revisa reportes.'
+              : 'Publica tus cajas, confirma pagos y entrega en mostrador.'}
           </Txt>
         </View>
 
         <View style={styles.body}>
           {!enviado ? (
             <>
-              <Txt variant="h3">Correo del local</Txt>
+              <Txt variant="h3">{equipo ? 'Tu correo' : 'Correo del local'}</Txt>
               <View style={styles.inputWrap}>
                 <Store size={20} color={colors.marronSuave} />
                 <TextInput
@@ -87,7 +91,9 @@ export default function AccesoPanel() {
                 onPress={() => void pedirCodigo()}
               />
               <Txt variant="muted" style={styles.centro}>
-                Sin contraseñas. Cualquiera del equipo con acceso al correo del local puede entrar.
+                {equipo
+                  ? 'Sin contraseñas. Después del código del correo te pedimos el de tu app de autenticación.'
+                  : 'Sin contraseñas. Cualquiera del equipo con acceso al correo del local puede entrar.'}
               </Txt>
             </>
           ) : (
@@ -103,7 +109,7 @@ export default function AccesoPanel() {
                 style={styles.codigo}
               />
               <Btn
-                title={ocupado ? 'Entrando…' : volver ? 'Continuar' : 'Entrar al panel'}
+                title={ocupado ? 'Entrando…' : volver && !equipo ? 'Continuar' : 'Entrar al panel'}
                 disabled={codigo.length < 6 || ocupado}
                 onPress={() => void entrar()}
               />

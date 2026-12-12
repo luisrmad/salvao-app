@@ -31,13 +31,13 @@ export function parsePrecio(texto: string): number {
 }
 
 // Logo "salvao" con la etiqueta COMERCIOS (K01, K03).
-export function MarcaComercios() {
+export function MarcaComercios({ etiqueta = 'COMERCIOS' }: { etiqueta?: string }) {
   return (
     <View style={styles.marca}>
       <Txt style={styles.logo}>salvao</Txt>
       <View style={styles.badge}>
         <Txt variant="label" color={colors.marron}>
-          COMERCIOS
+          {etiqueta}
         </Txt>
       </View>
     </View>

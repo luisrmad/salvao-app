@@ -41,5 +41,13 @@ export function mensajeDeError(error: unknown): string {
   if (e?.message?.includes('Network request failed') || e?.message?.includes('Failed to fetch')) {
     return 'No hay conexión. Revisa tu internet e intenta de nuevo.';
   }
+  // Errores de inicio de sesión (Supabase Auth).
+  const espera = e?.message?.match(/after (\d+) seconds?/);
+  if (espera) return `Por seguridad, espera ${espera[1]} segundos antes de pedir otro código.`;
+  if (e?.code === 'over_email_send_rate_limit' || e?.code === 'over_request_rate_limit') {
+    return 'Pediste muchos códigos seguidos. Espera unos minutos e intenta de nuevo.';
+  }
+  if (e?.code === 'otp_expired') return 'El código venció o no es correcto. Pide uno nuevo.';
+  if (e?.code === 'mfa_verification_failed') return 'Ese código no es correcto.';
   return 'Algo salió mal. Intenta de nuevo en un momento.';
 }

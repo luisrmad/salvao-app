@@ -42,7 +42,7 @@ node --experimental-strip-types supabase/functions/tasa-bcv/parse.test.ts
    select vault.create_secret('<clave-larga-al-azar>', 'cron_secret');
    select public.programar_tasa_bcv();
    ```
-5. Hacer admin a las personas del equipo (después de que entren una vez a la app):
+5. Hacer admin a las personas del equipo (después de que entren una vez a la app o al panel). Se hace a mano a propósito, para que nadie pueda volverse admin desde la web:
    ```sql
    update public.perfiles set es_admin = true where id = (select id from auth.users where email = 'correo@salvao...');
    ```
@@ -56,6 +56,15 @@ node --experimental-strip-types supabase/functions/tasa-bcv/parse.test.ts
    ```
    Dejar `referidos_activos = false` mientras no haya beneficio por invitar panas.
 8. Poner las claves públicas en la app (`EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` en `.env`). **Nunca** pongas la `service_role` en la app ni en la web.
+
+## Panel de administración (`/admin`)
+
+Es parte de la misma web del panel. Sirve para aprobar solicitudes de locales, confirmar los pagos de sus estados de cuenta, suspender o reactivar locales, cargar la tasa BCV a mano, decidir reportes que un local mandó a revisión, moderar reseñas denunciadas y reiniciar el segundo factor de otra persona del equipo.
+
+- **Segundo factor obligatorio:** además del código del correo, cada admin usa una app de autenticación (Google Authenticator u otra). La primera vez que entra, la web le muestra un QR para configurarla. El servidor exige ese segundo factor (sesión `aal2`) en todo lo de admin, incluidas las reglas de lectura: sin él, un admin ve lo mismo que cualquier usuario.
+- En el proyecto real, revisar en Authentication → Multi-Factor que **Authenticator app (TOTP)** esté activado.
+- Conviene que haya al menos dos admins, para que uno pueda reiniciar el segundo factor del otro si pierde el teléfono.
+- En desarrollo local, `seed.sql` crea `admin@ejemplo.com`.
 
 ## Publicar el panel web de los comercios
 
@@ -72,4 +81,3 @@ npx expo export --platform web   # genera la carpeta dist/
 - **Verificación del teléfono por WhatsApp:** no se usa al lanzar (cada código cuesta). El acceso es con código al correo.
 - **Pana invita pana:** al lanzar es solo un botón para compartir la app, sin beneficio. El crédito por referidos está apagado con `config.referidos_activos = false`; si algún día se activa, conviene encenderlo junto con la verificación del teléfono para evitar trampas con correos nuevos.
 - **Aviso por WhatsApp al comercio cuando entra un pago:** no está hecho. El panel avisa con sonido, notificación del navegador y contador en la pestaña.
-- **Panel de administración:** las funciones existen (`aprobar_solicitud`, `confirmar_pago_estado_cuenta`, `cambiar_estado_local`, `registrar_tasa_manual`); falta la pantalla.

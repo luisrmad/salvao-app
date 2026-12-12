@@ -4,6 +4,21 @@ Cada cambio que se haga en la app se anota aquí: fecha, qué cambió, en qué a
 
 ---
 
+## 2026-12-12: Panel de administración para el equipo de Salvao
+
+- **Qué cambió:**
+  - **Nueva sección web `/admin`:** inicio con lo pendiente y la tasa BCV (con carga a mano), solicitudes de locales (aprobar con categoría y dirección, o rechazar), pagos de locales (confirmar pagos reportados o marcar como pagado), locales (suspender o reactivar, deuda y entregas de 30 días), reportes y reseñas que un local mandó a revisión, y equipo.
+  - **Segundo factor obligatorio para admins:** además del código del correo, una app de autenticación (Google Authenticator). El servidor lo exige en todo lo de admin, también en las reglas de lectura.
+  - Un admin puede reiniciar el segundo factor de otro (por si pierde el teléfono), nunca el suyo.
+  - La tasa cargada a mano ya no se rechaza si cambia más de 30% (ese control queda solo para la lectura automática).
+  - Mensajes más claros cuando se piden códigos muy seguidos o el código es incorrecto.
+- **Archivos nuevos:** `supabase/migrations/20261211000009_admin.sql`, `src/lib/admin.ts`, `src/app/admin/*`, `src/components/admin-menu.tsx`, `src/components/admin-ui.tsx`, `src/components/segundo-factor.tsx`.
+- **Archivos modificados:** `src/app/_layout.tsx`, `src/app/aliado/acceso.tsx`, `src/components/comercio-ui.tsx`, `src/lib/supabase.ts`, `src/lib/database.types.ts`, `supabase/config.jsonc` (TOTP activado), `supabase/seed.sql` (admin de ejemplo), pruebas y README.
+- **Por qué:** Andrea eligió hacer la administración en la web, con segundo factor, en vez de dentro de la app del cliente.
+- **Verificación:** `npx tsc --noEmit` y `npx expo lint` sin errores; `npx supabase test db` 64/64; prueba en navegador de todo el flujo de admin, en computadora y teléfono.
+
+---
+
 ## 2026-12-11: Backend en Supabase, app del cliente conectada y panel web de los comercios
 
 - **Qué cambió:**

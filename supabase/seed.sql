@@ -13,6 +13,18 @@ insert into auth.identities (provider_id, user_id, identity_data, provider, last
   ('11111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111',
    '{"sub":"11111111-1111-1111-1111-111111111111","email":"local@ejemplo.com","email_verified":true}', 'email', now(), now(), now());
 
+-- Admin de ejemplo (equipo de Salvao). Al entrar a /admin pide configurar el segundo factor.
+insert into auth.users (instance_id, id, email, raw_user_meta_data, raw_app_meta_data, email_confirmed_at, aud, role,
+  confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current,
+  phone_change, phone_change_token, reauthentication_token, created_at, updated_at) values
+  ('00000000-0000-0000-0000-000000000000', '22222222-2222-2222-2222-222222222222', 'admin@ejemplo.com',
+   '{"full_name":"Equipo Salvao"}', '{"provider":"email","providers":["email"]}', now(), 'authenticated', 'authenticated',
+   '', '', '', '', '', '', '', '', now(), now());
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at) values
+  ('22222222-2222-2222-2222-222222222222', '22222222-2222-2222-2222-222222222222',
+   '{"sub":"22222222-2222-2222-2222-222222222222","email":"admin@ejemplo.com","email_verified":true}', 'email', now(), now(), now());
+update public.perfiles set es_admin = true where id = '22222222-2222-2222-2222-222222222222';
+
 insert into public.locales (id, nombre, tipo, categoria, zona, direccion, lat, lng, horario, whatsapp,
   pago_movil_banco, pago_movil_telefono, pago_movil_rif, zelle_correo, titular, creado_en) values
   ('a0000000-0000-0000-0000-000000000001', 'Panadería Ejemplo', 'Panadería y repostería', 'Panaderías', 'Chacao', 'Calle Ejemplo, Chacao', 10.496, -66.853, 'De 8:00 AM a 7:30 PM', '+584140000001', '0102 Banco de Venezuela', '+584140000001', 'J-00000000-1', 'pagos@panaderia.ejemplo', 'Panadería Ejemplo C.A.', now() - interval '60 days'),
