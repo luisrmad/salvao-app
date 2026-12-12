@@ -40,7 +40,7 @@ function MarcoWeb({ children }: { children: React.ReactNode }) {
   const { width } = useWindowDimensions();
   const esPanel =
     pathname === '/' ||
-    /^\/(comercio|admin)(\/|$)/.test(pathname) ||
+    /^\/(comercio|admin|legal)(\/|$)/.test(pathname) ||
     (width >= ANCHO_ESCRITORIO && /^\/aliado(\/|$)/.test(pathname));
   // Comercio, admin y registro de locales usan una tipografía más sobria (ver TipografiaPanel).
   const tipografiaPanel = /^\/(comercio|admin|aliado)(\/|$)/.test(pathname);
