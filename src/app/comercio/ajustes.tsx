@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { LocalPropio, useActualizarLocal, useComercio, useMisLocales } from '@/lib/comercio';
 import { avisar } from '@/lib/dialogo';
 import { mensajeDeError } from '@/lib/supabase';
-import { CICLOS_COBRO, MEMBRESIA, precioMembresia } from '@/plan';
+import { MEMBRESIA, precioMembresia } from '@/plan';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 type Form = {
@@ -139,7 +139,7 @@ export default function AjustesLocal() {
         pago_movil_rif: f.pago_movil_rif.trim().toUpperCase() || null,
         zelle_correo: f.zelle_correo.trim().toLowerCase() || null,
         titular: f.titular.trim() || null,
-        ciclo_cobro: f.ciclo_cobro,
+        ciclo_cobro: 'mensual',
         membresia: f.membresia,
       });
       setForm(null);
@@ -224,15 +224,7 @@ export default function AjustesLocal() {
             valor={f.membresia}
             onChange={(membresia) => cambiar({ membresia })}
           />
-          <Txt variant="small">Cada cuánto te cobramos la comisión</Txt>
-          <Opciones
-            opciones={[
-              { valor: 'quincenal', label: CICLOS_COBRO.quincenal },
-              { valor: 'mensual', label: CICLOS_COBRO.mensual },
-            ]}
-            valor={f.ciclo_cobro}
-            onChange={(ciclo_cobro) => cambiar({ ciclo_cobro })}
-          />
+          <Txt variant="small">Te enviamos el estado de cuenta cada mes.</Txt>
           <Txt variant="small">Los cambios de plan aplican desde el próximo período.</Txt>
         </Card>
 

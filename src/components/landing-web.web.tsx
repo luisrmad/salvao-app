@@ -329,8 +329,8 @@ export function LandingWeb() {
               <b>+ {comision}</b> por cada caja vendida
             </div>
             <p className="plan-nota">
-              Tus clientes te pagan directo a ti. Te enviamos el estado de cuenta cada 15 días o cada mes, como
-              prefieras, y tienes {DIAS_PARA_PAGAR} días para pagarlo.
+              Tus clientes te pagan directo a ti. Te enviamos el estado de cuenta cada mes y tienes{' '}
+              {DIAS_PARA_PAGAR} días para pagarlo.
             </p>
           </div>
         </div>
