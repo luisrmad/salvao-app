@@ -7,7 +7,7 @@ Todo el backend vive en esta carpeta: la base de datos (`migrations/`), las prue
 - **La app y la web solo leen** a través de reglas de seguridad de la base de datos (Row Level Security). Cada cliente ve solo sus órdenes; cada local ve solo lo suyo; nadie sin cuenta ve datos bancarios.
 - **Todo lo que mueve dinero, inventario o estados pasa por funciones del servidor** (`reservar`, `reportar_pago`, `confirmar_pago`, `validar_codigo`, `entregar`, `publicar`...). Los precios, el crédito de referidos y el monto en bolívares los calcula siempre el servidor; la app no puede mandar un precio.
 - **Código de retiro:** 4 números aleatorios, únicos entre las órdenes pagadas del local. Tras 5 intentos fallidos seguidos, la validación del local se bloquea 10 minutos.
-- **Plan aliado:** los números (15%, $4,99/mes, $49/año, 3 días para pagar, 10 minutos de apartado) están en la tabla `config`. Se cambian ahí, sin tocar código.
+- **Plan aliado:** los números (15%, $6,99/mes, $69/año, 3 días para pagar, 10 minutos de apartado) están en la tabla `config`. Se cambian ahí, sin tocar código.
 - **Estados de cuenta:** se cierran solos cada noche según el ciclo del local (cada 15 días o cada mes). Si un estado de cuenta vence sin pagar, el local queda `oculto_por_pago` y deja de aparecer en la app hasta que un admin confirma el pago.
 - **Tasa BCV:** la función `tasa-bcv` lee la tasa oficial de bcv.org.ve varias veces al día y la guarda con su fecha valor. Si la lectura salta más de 30% contra la anterior, se rechaza y un admin la carga a mano con `registrar_tasa_manual`.
 
