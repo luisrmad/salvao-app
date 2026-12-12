@@ -1,28 +1,63 @@
-import { router } from 'expo-router';
-import { Bell, ChevronDown, ChevronRight, Map, MapPin, Search, Star, Store } from 'lucide-react-native';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from "expo-router";
+import {
+  Bell,
+  ChevronDown,
+  ChevronRight,
+  Map,
+  MapPin,
+  Search,
+  Star,
+  Store,
+} from "lucide-react-native";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Foto, Pill, Prices, proximamente, scrollDefaults, SectionHeader, Txt } from '@/components/ui';
-import { Caja, cajas, Categoria, descuento, getLocal, locales, ventana } from '@/data';
-import { colors, fonts, radius, screenPadding } from '@/theme';
+import { Cargando, ErrorCarga } from "@/components/estado";
+import {
+  Foto,
+  Pill,
+  Prices,
+  scrollDefaults,
+  SectionHeader,
+  Txt,
+} from "@/components/ui";
+import { Caja, Categoria, descuento, Local, ventana } from "@/data";
+import { useAuth } from "@/lib/auth";
+import { useCatalogo } from "@/lib/catalogo";
+import { useUbicacion } from "@/lib/ubicacion";
+import { colors, fonts, radius, screenPadding } from "@/theme";
 
-const categorias: ('Todo' | Categoria)[] = ['Todo', 'Panaderías', 'Pastelerías y dulces', 'Restaurantes'];
+const categorias: ("Todo" | Categoria)[] = [
+  "Todo",
+  "Panaderías",
+  "Pastelerías y dulces",
+  "Restaurantes",
+];
 
 function abrirCaja(caja: Caja) {
-  router.push({ pathname: '/caja/[id]', params: { id: caja.id } });
+  router.push({ pathname: "/caja/[id]", params: { id: caja.id } });
 }
 
-function CajaCard({ caja }: { caja: Caja }) {
-  const local = getLocal(caja.localId);
+function CajaCard({
+  caja,
+  local,
+  ancho = 290,
+}: {
+  caja: Caja;
+  local: Local;
+  ancho?: number | "100%";
+}) {
   return (
-    <Pressable onPress={() => abrirCaja(caja)} style={styles.cajaCard}>
+    <Pressable
+      onPress={() => abrirCaja(caja)}
+      style={[styles.cajaCard, { width: ancho }]}
+    >
       <Foto color={local.color} label="FOTO REAL DEL LOCAL" height={110}>
         <View style={styles.cajaBadges}>
           <Pill background={colors.mango}>-{descuento(caja)}%</Pill>
           <Pill background={colors.marron} color={colors.blanco}>
-            {caja.quedan === 1 ? 'ÚLTIMA' : `QUEDAN ${caja.quedan}`}
+            {caja.quedan === 1 ? "ÚLTIMA" : `QUEDAN ${caja.quedan}`}
           </Pill>
         </View>
       </Foto>
@@ -32,14 +67,17 @@ function CajaCard({ caja }: { caja: Caja }) {
         </Txt>
         <View style={styles.row}>
           <Txt variant="muted" numberOfLines={1} style={styles.shrink}>
-            {caja.nombre} · {local.rating}
+            {caja.nombre}
+            {local.resenas > 0 ? ` · ${local.rating.toFixed(1)}` : ""}
           </Txt>
-          <Star size={13} color={colors.mango} fill={colors.mango} />
+          {local.resenas > 0 ? (
+            <Star size={13} color={colors.mango} fill={colors.mango} />
+          ) : null}
         </View>
         <View style={styles.cajaFooter}>
           <Txt variant="small" style={styles.flex}>
             {ventana(caja)}
-            {'\n'}
+            {"\n"}
             {local.distancia}
           </Txt>
           <Prices caja={caja} />
@@ -49,8 +87,7 @@ function CajaCard({ caja }: { caja: Caja }) {
   );
 }
 
-function CercaRow({ caja }: { caja: Caja }) {
-  const local = getLocal(caja.localId);
+function CercaRow({ caja, local }: { caja: Caja; local: Local }) {
   return (
     <Pressable onPress={() => abrirCaja(caja)} style={styles.cercaRow}>
       <Foto color={local.color} style={styles.cercaFoto} />
@@ -74,81 +111,119 @@ function CercaRow({ caja }: { caja: Caja }) {
 
 export default function Explorar() {
   const insets = useSafeAreaInsets();
-  const [categoria, setCategoria] = useState<(typeof categorias)[number]>('Todo');
-  const [busqueda, setBusqueda] = useState('');
+  const [categoria, setCategoria] =
+    useState<(typeof categorias)[number]>("Todo");
+  const { perfil } = useAuth();
+  const { zona } = useUbicacion();
+  const { cajas, locales, getLocal, cargando, error, recargar } = useCatalogo();
 
-  const visibles = cajas.filter((caja) => {
+  if (cargando) return <Cargando />;
+  if (error) return <ErrorCarga error={error} reintentar={recargar} />;
+
+  const conLocal = cajas.flatMap((caja) => {
     const local = getLocal(caja.localId);
-    const texto = `${local.nombre} ${caja.nombre} ${caja.descripcion}`.toLowerCase();
-    return (
-      (categoria === 'Todo' || local.categoria === categoria) &&
-      texto.includes(busqueda.trim().toLowerCase())
-    );
+    return local &&
+      caja.quedan > 0 &&
+      (categoria === "Todo" || local.categoria === categoria)
+      ? [{ caja, local }]
+      : [];
   });
-  const hoy = visibles.filter((caja) => caja.dia === 'hoy');
-  const manana = visibles.filter((caja) => caja.dia === 'manana');
-  const metros = (caja: Caja) => {
-    const distancia = getLocal(caja.localId).distancia;
-    return parseFloat(distancia) * (distancia.endsWith('km') ? 1000 : 1);
-  };
-  const cerca = [...hoy].sort((a, b) => metros(a) - metros(b)).slice(0, 3);
-  const top = [...locales].sort((a, b) => a.puestoTop - b.puestoTop).slice(0, 4);
+  const hoy = conLocal.filter(({ caja }) => caja.dia === "hoy");
+  const manana = conLocal.filter(({ caja }) => caja.dia === "manana");
+  const cerca = hoy
+    .filter(({ local }) => local.distanciaM != null)
+    .sort((a, b) => (a.local.distanciaM ?? 0) - (b.local.distanciaM ?? 0))
+    .slice(0, 3);
+  const top = locales
+    .filter((l) => l.puestoTop != null)
+    .sort((a, b) => (a.puestoTop ?? 0) - (b.puestoTop ?? 0))
+    .slice(0, 4);
+  const nombre = perfil?.nombre?.split(" ")[0];
+  const mes = new Date().toLocaleDateString("es-VE", {
+    month: "long",
+    timeZone: "America/Caracas",
+  });
 
   return (
-    <ScrollView {...scrollDefaults} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 24 }}>
+    <ScrollView
+      {...scrollDefaults}
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 24 }}
+    >
       <View style={styles.header}>
         <Txt variant="logo">salvao</Txt>
         <View style={styles.row}>
-          <Pressable style={styles.zona} onPress={proximamente}>
+          <Pressable
+            style={styles.zona}
+            onPress={() => router.push("/ubicacion")}
+          >
             <MapPin size={16} color={colors.coral} />
-            <Txt variant="bodyBold">Chacao</Txt>
+            <Txt variant="bodyBold" numberOfLines={1} style={styles.zonaTexto}>
+              {zona}
+            </Txt>
             <ChevronDown size={16} color={colors.marron} />
           </Pressable>
-          <Pressable accessibilityLabel="Avisos" style={styles.iconBtn} onPress={proximamente}>
+          <Pressable
+            accessibilityLabel="Avisos"
+            style={styles.iconBtn}
+            onPress={() => router.push("/notificaciones")}
+          >
             <Bell size={20} color={colors.marron} />
-            <View style={styles.dot} />
           </Pressable>
         </View>
       </View>
 
       <View style={styles.saludo}>
-        <Txt variant="display">¡Épale, Mariana!</Txt>
+        <Txt variant="display">{nombre ? `¡Épale, ${nombre}!` : "¡Épale!"}</Txt>
         <Txt variant="muted">¿Qué provoca rescatar hoy?</Txt>
       </View>
 
       <View style={styles.buscador}>
-        <View style={styles.input}>
+        <Pressable
+          style={styles.input}
+          onPress={() => router.push("/buscar")}
+          accessibilityRole="search"
+        >
           <Search size={18} color={colors.marronSuave} />
-          <TextInput
-            value={busqueda}
-            onChangeText={setBusqueda}
-            placeholder="Buscar locales o comida"
-            placeholderTextColor={colors.marronSuave}
-            returnKeyType="search"
-            style={styles.inputText}
-          />
-        </View>
-        <Pressable accessibilityLabel="Ver mapa" style={styles.mapBtn} onPress={() => router.push('/mapa')}>
+          <Txt color={colors.marronSuave} style={styles.inputText}>
+            Buscar locales o comida
+          </Txt>
+        </Pressable>
+        <Pressable
+          accessibilityLabel="Ver mapa"
+          style={styles.mapBtn}
+          onPress={() => router.push("/mapa")}
+        >
           <Map size={20} color={colors.marron} />
         </Pressable>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chips}
+      >
         {categorias.map((item) => (
           <Pressable
             key={item}
             onPress={() => setCategoria(item)}
-            style={[styles.chip, item === categoria && styles.chipActive]}>
-            <Txt variant="h3" color={item === categoria ? colors.blanco : colors.marron} style={styles.chipText}>
+            style={[styles.chip, item === categoria && styles.chipActive]}
+          >
+            <Txt
+              variant="h3"
+              color={item === categoria ? colors.blanco : colors.marron}
+              style={styles.chipText}
+            >
               {item}
             </Txt>
           </Pressable>
         ))}
       </ScrollView>
 
-      {visibles.length === 0 ? (
+      {conLocal.length === 0 ? (
         <Txt variant="muted" style={styles.vacio}>
-          No encontramos cajas con esa búsqueda. Prueba con otra palabra o categoría.
+          {categoria === "Todo"
+            ? "Por ahora no hay cajas disponibles. Los locales suelen publicar en la tarde: vuelve más tarde o sigue a tus favoritos para enterarte."
+            : "No hay cajas de esta categoría ahora. Prueba con otra."}
         </Txt>
       ) : null}
 
@@ -158,11 +233,17 @@ export default function Explorar() {
             title="Cayendo ahora"
             subtitle="Todas las cajas que puedes retirar en este momento"
             action="Ver todas"
-            onAction={proximamente}
+            onAction={() =>
+              router.push({ pathname: "/cajas", params: { dia: "hoy" } })
+            }
           />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carousel}>
-            {hoy.map((caja) => (
-              <CajaCard key={caja.id} caja={caja} />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.carousel}
+          >
+            {hoy.slice(0, 8).map(({ caja, local }) => (
+              <CajaCard key={caja.id} caja={caja} local={local} />
             ))}
           </ScrollView>
         </View>
@@ -174,11 +255,17 @@ export default function Explorar() {
             title="Para mañana"
             subtitle="Resérvalas desde hoy y retíralas mañana"
             action="Ver todas"
-            onAction={proximamente}
+            onAction={() =>
+              router.push({ pathname: "/cajas", params: { dia: "manana" } })
+            }
           />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carousel}>
-            {manana.map((caja) => (
-              <CajaCard key={caja.id} caja={caja} />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.carousel}
+          >
+            {manana.slice(0, 8).map(({ caja, local }) => (
+              <CajaCard key={caja.id} caja={caja} local={local} />
             ))}
           </ScrollView>
         </View>
@@ -190,50 +277,64 @@ export default function Explorar() {
             title="Cerca de ti"
             subtitle="De la más cercana a la más lejana"
             action="Ver en mapa"
-            onAction={() => router.push('/mapa')}
+            onAction={() => router.push("/mapa")}
           />
           <View style={styles.cercaList}>
-            {cerca.map((caja) => (
-              <CercaRow key={caja.id} caja={caja} />
+            {cerca.map(({ caja, local }) => (
+              <CercaRow key={caja.id} caja={caja} local={local} />
             ))}
           </View>
         </View>
       ) : null}
 
-      <View style={styles.block}>
-        <SectionHeader
-          title="Top 10 del mes"
-          subtitle="Los locales mejor calificados de octubre"
-          action="Ver ranking"
-          onAction={proximamente}
-        />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carousel}>
-          {top.map((local, index) => (
-            <Pressable
-              key={local.id}
-              onPress={() => router.push({ pathname: '/local/[id]', params: { id: local.id } })}
-              style={styles.topCard}>
-              <View style={styles.row}>
-                <View style={[styles.medalla, index === 0 && styles.medallaOro]}>
-                  <Txt variant="h3">{index + 1}</Txt>
+      {top.length > 0 ? (
+        <View style={styles.block}>
+          <SectionHeader
+            title="Top 10 del mes"
+            subtitle={`Los locales mejor calificados de ${mes}`}
+            action="Ver ranking"
+            onAction={() => router.push("/top")}
+          />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.carousel}
+          >
+            {top.map((local, index) => (
+              <Pressable
+                key={local.id}
+                onPress={() =>
+                  router.push({
+                    pathname: "/local/[id]",
+                    params: { id: local.id },
+                  })
+                }
+                style={styles.topCard}
+              >
+                <View style={styles.row}>
+                  <View
+                    style={[styles.medalla, index === 0 && styles.medallaOro]}
+                  >
+                    <Txt variant="h3">{index + 1}</Txt>
+                  </View>
+                  <Txt variant="h3" numberOfLines={2} style={styles.shrink}>
+                    {local.nombre}
+                  </Txt>
                 </View>
-                <Txt variant="h3" numberOfLines={2} style={styles.shrink}>
-                  {local.nombre}
-                </Txt>
-              </View>
-              <View style={styles.row}>
-                <Txt variant="muted">{local.rating}</Txt>
-                <Star size={13} color={colors.mango} fill={colors.mango} />
-                <Txt variant="muted" numberOfLines={1} style={styles.shrink}>
-                  · {local.zona}
-                </Txt>
-              </View>
-            </Pressable>
-          ))}
-        </ScrollView>
-      </View>
+                <View style={styles.row}>
+                  <Txt variant="muted">{local.rating.toFixed(1)}</Txt>
+                  <Star size={13} color={colors.mango} fill={colors.mango} />
+                  <Txt variant="muted" numberOfLines={1} style={styles.shrink}>
+                    · {local.zona}
+                  </Txt>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
 
-      <Pressable style={styles.aliados} onPress={proximamente}>
+      <Pressable style={styles.aliados} onPress={() => router.push("/aliados")}>
         <View style={styles.aliadosIcon}>
           <Store size={20} color={colors.marron} />
         </View>
@@ -250,16 +351,17 @@ export default function Explorar() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  row: { flexDirection: "row", alignItems: "center", gap: 6 },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: screenPadding,
   },
+  zonaTexto: { maxWidth: 130 },
   zona: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
     height: 44,
     paddingHorizontal: 14,
@@ -275,11 +377,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blanco,
     borderWidth: 1,
     borderColor: colors.borde,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   dot: {
-    position: 'absolute',
+    position: "absolute",
     top: 9,
     right: 10,
     width: 9,
@@ -288,11 +390,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.coral,
   },
   saludo: { paddingHorizontal: screenPadding, marginTop: 14 },
-  buscador: { flexDirection: 'row', gap: 8, paddingHorizontal: screenPadding, marginTop: 14 },
+  buscador: {
+    flexDirection: "row",
+    gap: 8,
+    paddingHorizontal: screenPadding,
+    marginTop: 14,
+  },
   input: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
     height: 50,
     paddingHorizontal: 14,
@@ -301,7 +408,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borde,
   },
-  inputText: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.marron },
+  inputText: {
+    flex: 1,
+    fontFamily: fonts.body,
+    fontSize: 15,
+    color: colors.marron,
+  },
   mapBtn: {
     width: 50,
     height: 50,
@@ -309,15 +421,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blanco,
     borderWidth: 1,
     borderColor: colors.borde,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   chips: { gap: 8, paddingHorizontal: screenPadding, paddingVertical: 14 },
   chip: {
     height: 40,
     paddingHorizontal: 16,
     borderRadius: radius.pill,
-    justifyContent: 'center',
+    justifyContent: "center",
     backgroundColor: colors.blanco,
     borderWidth: 1,
     borderColor: colors.borde,
@@ -328,26 +440,30 @@ const styles = StyleSheet.create({
   block: { marginTop: 14 },
   carousel: { gap: 12, paddingHorizontal: screenPadding },
   cajaCard: {
-    width: 290,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
     borderWidth: 1,
     borderColor: colors.borde,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   cajaBadges: {
-    position: 'absolute',
+    position: "absolute",
     top: 10,
     left: 10,
     right: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   cajaBody: { padding: 14, gap: 2 },
-  cajaFooter: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+  cajaFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 6,
+  },
   cercaList: { gap: 10, paddingHorizontal: screenPadding },
   cercaRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 12,
     padding: 10,
     borderRadius: radius.card,
@@ -357,11 +473,11 @@ const styles = StyleSheet.create({
   },
   cercaFoto: { width: 86, height: 86, borderRadius: 12 },
   cercaFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: 8,
-    marginTop: 'auto',
+    marginTop: "auto",
   },
   topCard: {
     width: 200,
@@ -377,13 +493,13 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     backgroundColor: colors.arena,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   medallaOro: { backgroundColor: colors.mango },
   aliados: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
     marginHorizontal: screenPadding,
     marginTop: 20,
@@ -398,7 +514,7 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 12,
     backgroundColor: colors.mangoClaro,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

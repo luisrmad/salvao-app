@@ -1,52 +1,73 @@
 import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { distribucionBase, ResenaComercio } from '@/comercio-data';
-import { useComercio } from '@/comercio-state';
-import { Estrellas, Iniciales } from '@/components/comercio-ui';
+import { anchoPanel, Estrellas, Iniciales } from '@/components/comercio-ui';
+import { Cargando } from '@/components/estado';
+import { ResenaLocal, useReportarResena, useResenasDelLocal, useResponderResena } from '@/lib/comercio';
+import { avisar, confirmar } from '@/lib/dialogo';
+import { mensajeDeError } from '@/lib/supabase';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 type Filtro = 'todas' | 'sin-responder' | 'bajas';
 
-function reportar(resena: ResenaComercio) {
-  Alert.alert('Reportar reseña', `¿La reseña de ${resena.autor} es ofensiva o falsa? Salvao la revisará.`, [
-    { text: 'Cancelar', style: 'cancel' },
-    { text: 'Reportar', style: 'destructive', onPress: () => Alert.alert('Gracias', 'Revisaremos la reseña.') },
-  ]);
+function cuando(iso: string) {
+  const dias = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  if (dias <= 0) return 'Hoy';
+  if (dias === 1) return 'Ayer';
+  if (dias < 30) return `Hace ${dias} días`;
+  return new Date(iso).toLocaleDateString('es-VE', { day: 'numeric', month: 'short', timeZone: 'America/Caracas' });
 }
 
-function Tarjeta({ resena }: { resena: ResenaComercio }) {
-  const { responderResena } = useComercio();
+function Tarjeta({ resena }: { resena: ResenaLocal }) {
+  const responder = useResponderResena();
+  const reportarResena = useReportarResena();
   const [escribiendo, setEscribiendo] = useState(false);
   const [texto, setTexto] = useState('');
   const pendiente = !resena.respuesta;
 
-  const enviar = () => {
+  const enviar = async () => {
     if (texto.trim().length === 0) return;
-    responderResena(resena.id, texto.trim());
-    setEscribiendo(false);
-    setTexto('');
+    try {
+      await responder.mutateAsync({ resena: resena.id, texto: texto.trim() });
+      setEscribiendo(false);
+      setTexto('');
+    } catch (e) {
+      avisar('No pudimos enviar tu respuesta', mensajeDeError(e));
+    }
+  };
+
+  const reportar = async () => {
+    if (resena.reportada) return;
+    const ok = await confirmar(
+      'Reportar reseña',
+      `¿La reseña de ${resena.autor} es ofensiva o falsa? El equipo de Salvao la revisará.`,
+      'Reportar',
+      true
+    );
+    if (!ok) return;
+    try {
+      await reportarResena.mutateAsync(resena.id);
+      avisar('Gracias', 'Revisaremos la reseña.');
+    } catch (e) {
+      avisar('No pudimos reportarla', mensajeDeError(e));
+    }
   };
 
   return (
-    <Pressable
-      onLongPress={() => reportar(resena)}
-      style={[styles.tarjeta, pendiente && styles.tarjetaPendiente]}>
+    <View style={[styles.tarjeta, pendiente && styles.tarjetaPendiente]}>
       <View style={styles.tarjetaHeader}>
         <Iniciales nombre={resena.autor} />
         <View style={styles.flex}>
           <Txt variant="h3">{resena.autor}</Txt>
-          <Txt variant="muted">
-            {resena.cuando} · {resena.caja}
-          </Txt>
+          <Txt variant="muted">{cuando(resena.creado_en)}</Txt>
         </View>
         <Estrellas n={resena.estrellas} />
       </View>
-      <Txt style={styles.texto}>{resena.texto}</Txt>
+      {resena.texto ? <Txt style={styles.texto}>{resena.texto}</Txt> : null}
       {resena.respuesta ? (
         <View style={styles.respuesta}>
           <Txt variant="bodyBold">Tu respuesta</Txt>
@@ -59,14 +80,19 @@ function Tarjeta({ resena }: { resena: ResenaComercio }) {
             onChangeText={setTexto}
             autoFocus
             multiline
-            maxLength={300}
+            maxLength={500}
             placeholder={`Escríbele a ${resena.autor.split(' ')[0]}…`}
             placeholderTextColor={colors.marronSuave}
             style={styles.input}
           />
           <View style={styles.botones}>
             <Btn title="Cancelar" kind="outline" style={styles.flex} onPress={() => setEscribiendo(false)} />
-            <Btn title="Enviar" style={styles.flex} disabled={texto.trim().length === 0} onPress={enviar} />
+            <Btn
+              title={responder.isPending ? 'Enviando…' : 'Enviar'}
+              style={styles.flex}
+              disabled={texto.trim().length === 0 || responder.isPending}
+              onPress={() => void enviar()}
+            />
           </View>
         </View>
       ) : (
@@ -76,23 +102,29 @@ function Tarjeta({ resena }: { resena: ResenaComercio }) {
           </Txt>
         </Pressable>
       )}
-    </Pressable>
+      <Pressable hitSlop={8} onPress={() => void reportar()} style={styles.reportar}>
+        <Txt variant="small">{resena.reportada ? 'Reportada: en revisión' : 'Reportar reseña'}</Txt>
+      </Pressable>
+    </View>
   );
 }
 
 export default function Resenas() {
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
-  const { resenas } = useComercio();
+  const { data, isLoading } = useResenasDelLocal();
   const [filtro, setFiltro] = useState<Filtro>('todas');
 
-  const distribucion = { ...distribucionBase };
+  if (isLoading) return <Cargando />;
+
+  const resenas = (data ?? []).filter((r) => !r.oculta);
+  const distribucion: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
   resenas.forEach((resena) => {
-    distribucion[resena.estrellas] = (distribucion[resena.estrellas] ?? 0) + 1;
+    distribucion[resena.estrellas] += 1;
   });
-  const total = Object.values(distribucion).reduce((suma, n) => suma + n, 0);
-  const promedio = Object.entries(distribucion).reduce((suma, [estrellas, n]) => suma + Number(estrellas) * n, 0) / total;
-  const maximo = Math.max(...Object.values(distribucion));
+  const total = resenas.length;
+  const promedio = total ? resenas.reduce((suma, r) => suma + r.estrellas, 0) / total : 0;
+  const maximo = Math.max(1, ...Object.values(distribucion));
   const sinResponder = resenas.filter((resena) => !resena.respuesta).length;
 
   const visibles = resenas.filter((resena) => {
@@ -112,12 +144,15 @@ export default function Resenas() {
       {focused ? <StatusBar style="light" /> : null}
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
         <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
+          <View style={[styles.heroInterno, anchoPanel]}>
           <Txt style={styles.titulo}>Reseñas</Txt>
           <View style={styles.resumen}>
             <View style={styles.promedio}>
               <Txt style={styles.promedioNumero}>{promedio.toFixed(1)}</Txt>
-              <Estrellas n={promedio} size={14} />
-              <Txt color={colors.cremaOscura}>{total} reseñas</Txt>
+              <Estrellas n={Math.round(promedio)} size={14} />
+              <Txt color={colors.cremaOscura}>
+                {total} {total === 1 ? 'reseña' : 'reseñas'}
+              </Txt>
             </View>
             <View style={styles.flex}>
               {[5, 4, 3, 2, 1].map((estrellas) => (
@@ -141,9 +176,10 @@ export default function Resenas() {
               ))}
             </View>
           </View>
+          </View>
         </View>
 
-        <View style={styles.body}>
+        <View style={[styles.body, anchoPanel]}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtros}>
             {filtros.map((item) => {
               const activo = item.valor === filtro;
@@ -159,8 +195,11 @@ export default function Resenas() {
               );
             })}
           </ScrollView>
-          <Txt variant="muted">¿Una reseña ofensiva o falsa? Mantén presionada la reseña para reportarla.</Txt>
-          {visibles.length === 0 ? <Txt variant="muted">No hay reseñas en este filtro.</Txt> : null}
+          {visibles.length === 0 ? (
+            <Txt variant="muted">
+              {total === 0 ? 'Todavía no tienes reseñas. Aparecen cuando los clientes califican sus cajas.' : 'No hay reseñas en este filtro.'}
+            </Txt>
+          ) : null}
           {visibles.map((resena) => (
             <Tarjeta key={resena.id} resena={resena} />
           ))}
@@ -174,7 +213,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   gap: { gap: 10 },
   content: { paddingBottom: 24 },
-  hero: { backgroundColor: colors.marron, paddingHorizontal: screenPadding, paddingBottom: 22, gap: 12 },
+  hero: { backgroundColor: colors.marron, paddingHorizontal: screenPadding, paddingBottom: 22 },
+  heroInterno: { gap: 12 },
+  reportar: { alignSelf: 'flex-end' },
   titulo: { fontFamily: fonts.black, fontSize: 27, lineHeight: 33, color: colors.blanco },
   resumen: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   promedio: { alignItems: 'center', gap: 4 },

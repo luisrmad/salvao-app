@@ -4,37 +4,40 @@ import { ReactNode } from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colorAvatar, iniciales } from '@/comercio-data';
-import { ResultadoValidacion } from '@/comercio-state';
 import { Txt } from '@/components/ui';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
-// Después de escribir el código del ticket: abre la pantalla de resultado (K07 o K08)
-// o devuelve el mensaje de error para mostrarlo en la misma pantalla.
-export function abrirResultado(resultado: ResultadoValidacion, entregar: (codigo: string) => void): string | null {
-  switch (resultado.tipo) {
-    case 'ok':
-      entregar(resultado.orden.codigo);
-      router.replace({ pathname: '/comercio/entrega/[codigo]', params: { codigo: resultado.orden.codigo } });
-      return null;
-    case 'usada':
-      router.replace({ pathname: '/comercio/ticket-usado/[codigo]', params: { codigo: resultado.orden.codigo } });
-      return null;
-    case 'sin-pago':
-      return `El pago de ${resultado.orden.cliente} todavía no está confirmado. Revísalo en Órdenes antes de entregar.`;
-    default:
-      return 'No hay ninguna orden pagada con ese código en tu local hoy.';
-  }
+const fondosAvatar = ['#FFE3A8', '#FCE6E4', '#E3F0E6', '#E6DDF0', '#D7E8F5', '#F3EADD'];
+
+export function iniciales(nombre: string): string {
+  return nombre
+    .replace(/[^\p{L}\s]/gu, '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0].toUpperCase())
+    .join('');
+}
+
+export function colorAvatar(nombre: string): string {
+  const suma = [...nombre].reduce((total, letra) => total + letra.charCodeAt(0), 0);
+  return fondosAvatar[suma % fondosAvatar.length];
+}
+
+// "3,50" o "3.50" → 3.5
+export function parsePrecio(texto: string): number {
+  const numero = parseFloat(texto.replace(',', '.').replace(/[^0-9.]/g, ''));
+  return Number.isFinite(numero) ? numero : 0;
 }
 
 // Logo "salvao" con la etiqueta COMERCIOS (K01, K03).
-export function MarcaComercios() {
+export function MarcaComercios({ etiqueta = 'COMERCIOS' }: { etiqueta?: string }) {
   return (
     <View style={styles.marca}>
       <Txt style={styles.logo}>salvao</Txt>
       <View style={styles.badge}>
         <Txt variant="label" color={colors.marron}>
-          COMERCIOS
+          {etiqueta}
         </Txt>
       </View>
     </View>
@@ -252,3 +255,6 @@ export const comercioStyles = StyleSheet.create({
   heroTitulo: { fontFamily: fonts.black, fontSize: 30, lineHeight: 36, color: colors.blanco },
   centro: { textAlign: 'center' },
 });
+
+// En la web el contenido no se estira de lado a lado.
+export const anchoPanel = { width: '100%', maxWidth: 960, alignSelf: 'center' } as const;

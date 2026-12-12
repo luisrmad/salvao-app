@@ -1,17 +1,26 @@
 import { router } from 'expo-router';
 import { Check, Mail } from 'lucide-react-native';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppleIcon, GoogleIcon } from '@/components/brand-icons';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
+import { mensajeDeError } from '@/lib/supabase';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 const puntos = ['Comida buena del día a precio de rescate', 'Pagas al local y retiras tú mismo'];
 
 export default function Bienvenida() {
   const insets = useSafeAreaInsets();
-  const entrar = () => router.replace('/explorar');
+  const { entrarCon } = useAuth();
+  const entrar = async (proveedor: 'google' | 'apple') => {
+    try {
+      await entrarCon(proveedor);
+    } catch (e) {
+      Alert.alert('No pudimos entrar', mensajeDeError(e));
+    }
+  };
 
   return (
     <ScrollView
@@ -62,12 +71,12 @@ export default function Bienvenida() {
       </View>
 
       <View style={styles.botones}>
-        <Btn title="Continuar con Google" kind="outline" icon={<GoogleIcon />} onPress={entrar} />
-        <Btn title="Continuar con Apple" kind="black" icon={<AppleIcon />} onPress={entrar} />
+        <Btn title="Continuar con Google" kind="outline" icon={<GoogleIcon />} onPress={() => entrar('google')} />
+        <Btn title="Continuar con Apple" kind="black" icon={<AppleIcon />} onPress={() => entrar('apple')} />
         <Btn
           title="Continuar con correo"
           icon={<Mail size={20} color={colors.blanco} />}
-          onPress={entrar}
+          onPress={() => router.push('/entrar')}
         />
       </View>
 
@@ -78,7 +87,11 @@ export default function Bienvenida() {
         </Txt>
       </Txt>
       <Txt variant="small" style={styles.center}>
-        Al continuar aceptas los Términos y la Política de privacidad.
+        Al continuar aceptas los{' '}
+        <Txt variant="small" style={styles.underline} onPress={() => router.push('/legal')}>
+          Términos y la Política de privacidad
+        </Txt>
+        .
       </Txt>
     </ScrollView>
   );

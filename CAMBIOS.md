@@ -4,6 +4,51 @@ Cada cambio que se haga en la app se anota aquí: fecha, qué cambió, en qué a
 
 ---
 
+## 2026-12-12: Panel de administración para el equipo de Salvao
+
+- **Qué cambió:**
+  - **Nueva sección web `/admin`:** inicio con lo pendiente y la tasa BCV (con carga a mano), solicitudes de locales (aprobar con categoría y dirección, o rechazar), pagos de locales (confirmar pagos reportados o marcar como pagado), locales (suspender o reactivar, deuda y entregas de 30 días), reportes y reseñas que un local mandó a revisión, y equipo.
+  - **Segundo factor obligatorio para admins:** además del código del correo, una app de autenticación (Google Authenticator). El servidor lo exige en todo lo de admin, también en las reglas de lectura.
+  - Un admin puede reiniciar el segundo factor de otro (por si pierde el teléfono), nunca el suyo.
+  - La tasa cargada a mano ya no se rechaza si cambia más de 30% (ese control queda solo para la lectura automática).
+  - Mensajes más claros cuando se piden códigos muy seguidos o el código es incorrecto.
+- **Archivos nuevos:** `supabase/migrations/20261211000009_admin.sql`, `src/lib/admin.ts`, `src/app/admin/*`, `src/components/admin-menu.tsx`, `src/components/admin-ui.tsx`, `src/components/segundo-factor.tsx`.
+- **Archivos modificados:** `src/app/_layout.tsx`, `src/app/aliado/acceso.tsx`, `src/components/comercio-ui.tsx`, `src/lib/supabase.ts`, `src/lib/database.types.ts`, `supabase/config.jsonc` (TOTP activado), `supabase/seed.sql` (admin de ejemplo), pruebas y README.
+- **Por qué:** Andrea eligió hacer la administración en la web, con segundo factor, en vez de dentro de la app del cliente.
+- **Verificación:** `npx tsc --noEmit` y `npx expo lint` sin errores; `npx supabase test db` 64/64; prueba en navegador de todo el flujo de admin, en computadora y teléfono.
+
+---
+
+## 2026-12-11: Backend en Supabase, app del cliente conectada y panel web de los comercios
+
+- **Qué cambió:**
+  - **Backend (carpeta `supabase/`):** base de datos con reglas de seguridad por fila, funciones del servidor para todo lo que mueve dinero o estados, 55 pruebas automáticas y la función `tasa-bcv` que trae la tasa oficial varias veces al día. Detalles en `supabase/README-salvao.md`.
+  - **App del cliente:** acceso con código de 6 dígitos al correo, reservas, pago, ticket con los 4 números, reseñas, reportes con foto, borrar cuenta y las pantallas que faltaban, todo con datos reales.
+  - **Panel web de los comercios (`/comercio`):** órdenes en tiempo real (con sonido y notificación del navegador cuando entra un pago), confirmar o rechazar pagos, validar el código de 4 dígitos, publicar cajas, ventas, reseñas, reportes, estado de cuenta con los datos para pagarle a Salvao y "Mi local". En computadora usa barra lateral; en el teléfono, barra de abajo.
+  - **Pana invita pana sin beneficio:** queda solo el botón para compartir la app. El código de pana se esconde mientras `config.referidos_activos` esté apagado.
+  - Se borraron los datos de prueba en memoria (`src/app-state.tsx`, `src/comercio-data.ts`, `src/comercio-state.tsx`); todo viene ahora de la base de datos (`src/lib/`).
+  - `app.json`: la web se exporta como sitio estático (`"output": "single"`), para poder alojar el panel en cualquier hosting.
+- **Por qué:** Andrea pidió una app real y segura para comercios y clientes reales, con tasa BCV al día y panel web para los comercios. Al lanzar no habrá verificación por WhatsApp ni beneficio por referidos.
+- **Pendiente:** pantalla de administración (aprobar locales, confirmar pagos de estados de cuenta, cargar la tasa a mano); crear el proyecto real de Supabase con la cuenta de Salvao; color del logo por confirmar.
+- **Verificación:** `npx tsc --noEmit` y `npx expo lint` sin errores; `npx supabase test db` 55/55; prueba en navegador del panel completo, incluida la entrega con el código de 4 dígitos.
+
+---
+
+## 2026-12-11: Sin Zinli, nuevo Plan aliado y código de retiro sin QR
+
+- **Qué cambió:**
+  - **Zinli fuera:** los métodos de pago son solo Pago Móvil y Zelle (pagar, detalle de caja, Únete como aliado y datos de ejemplo del panel).
+  - **Plan aliado:** 15% de comisión por caja vendida + membresía de $4,99 al mes o $49 al año. El local elige si recibe el estado de cuenta cada 15 días o cada mes, tiene 3 días para pagar y, si no paga, su local deja de aparecer en la app (antes decía que se pausaban las cajas). En "Únete como aliado" el local elige membresía y ciclo de cobro.
+  - **Todos los números del plan están en un solo archivo nuevo, `src/plan.ts`** (comisión, membresías, ciclos, días para pagar).
+  - **Ticket sin QR:** el ticket del cliente muestra los 4 números del código de retiro en grande. Se quitó la dependencia `react-native-qrcode-svg`.
+- **Archivos nuevos:** `src/plan.ts`.
+- **Archivos modificados:** `src/app-state.tsx`, `src/comercio-data.ts`, `src/app/pagar.tsx`, `src/app/caja/[id].tsx`, `src/app/aliado/index.tsx`, `src/app/comercio/estado-cuenta.tsx`, `src/app/comercio/(tabs)/ventas.tsx`, `src/app/comercio/(tabs)/publicar.tsx`, `src/app/(tabs)/ticket.tsx`, `package.json`, `package-lock.json`.
+- **Por qué:** decisiones de Andrea del 11/12: Zinli se descartó en noviembre; el precio final del plan es $4,99/mes o $49/año; los comercios trabajan en computadora, así que no tienen cómo escanear un QR y la entrega se valida con los 4 números.
+- **Pendiente:** el código de retiro hoy reutiliza los 4 últimos dígitos de la referencia de pago. Con el backend pasa a ser un código aleatorio propio de cada orden, único entre las órdenes abiertas del local, con bloqueo tras 5 intentos fallidos.
+- **Verificación:** `npx tsc --noEmit` y `npx expo lint` sin errores.
+
+---
+
 ## 2026-11-26: Preparar el repositorio para subirlo a GitHub
 
 - **Qué cambió:** se reforzó el `.gitignore` para que nunca se suban archivos `.env` ni `.env.*` (salvo un `.env.example`) ni los ajustes locales de Claude Code (`.claude/settings.local.json`). Se hizo commit en la rama `dev` de todo el trabajo pendiente (modo comercio, aliado, tema, este registro). Se instaló la herramienta `gh` de GitHub en la Mac para crear el repositorio remoto.

@@ -1,74 +1,154 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { COMISION, quincenas } from '@/comercio-data';
-import { Filas, VolverHeader } from '@/components/comercio-ui';
-import { Btn, Pill, proximamente, scrollDefaults, Txt } from '@/components/ui';
-import { usd } from '@/data';
+import { anchoPanel, Filas, VolverHeader } from '@/components/comercio-ui';
+import { Cargando } from '@/components/estado';
+import { Btn, Pill, scrollDefaults, Txt } from '@/components/ui';
+import { bolivares, telefonoLocal, usd } from '@/data';
+import { useTasa } from '@/lib/catalogo';
+import {
+  useComercio,
+  useDatosPagoSalvao,
+  useEstadosCuenta,
+  usePeriodoActual,
+  useReportarPagoEstadoCuenta,
+} from '@/lib/comercio';
+import { avisar } from '@/lib/dialogo';
+import { MetodoPago, NOMBRE_METODO } from '@/lib/ordenes';
+import { mensajeDeError } from '@/lib/supabase';
+import { COMISION, DIAS_PARA_PAGAR, MEMBRESIA } from '@/plan';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
-type MetodoSalvao = 'Pago Móvil' | 'Zelle';
-
-// Datos de ejemplo de las cuentas de Salvao.
-const cuentasSalvao: Record<MetodoSalvao, string> = {
-  'Pago Móvil': 'Banco 0102 · J-00000000-0 · 0414-000 0000',
-  Zelle: 'pagos@salvao.app',
+type Vista = {
+  id: string | null; // null = período en curso
+  desde: string;
+  hasta: string;
+  cajas: number;
+  vendido: number;
+  comision: number;
+  membresia: number;
+  creditos: number;
+  total: number;
+  vence: string | null;
+  estado: 'abierto' | 'por_pagar' | 'pago_reportado' | 'pagado' | 'vencido';
 };
 
+function fecha(f: string) {
+  const [, m, d] = f.split('-');
+  return `${Number(d)}/${Number(m)}`;
+}
+
+const ESTADO: Record<Vista['estado'], string> = {
+  abierto: 'En curso',
+  por_pagar: 'Por pagar',
+  pago_reportado: 'Pago en revisión',
+  pagado: 'Pagado',
+  vencido: 'Vencido',
+};
+
+// K12 · Estado de cuenta con Salvao: comisión del 15% + membresía − créditos.
 export default function EstadoCuenta() {
-  const [quincenaId, setQuincenaId] = useState(quincenas[0].id);
-  const [metodo, setMetodo] = useState<MetodoSalvao>('Pago Móvil');
-  const quincena = quincenas.find((item) => item.id === quincenaId) ?? quincenas[0];
+  const { local } = useComercio();
+  const actual = usePeriodoActual();
+  const cerrados = useEstadosCuenta();
+  const salvao = useDatosPagoSalvao();
+  const { tasa } = useTasa();
+  const reportar = useReportarPagoEstadoCuenta();
+  const [elegido, setElegido] = useState<string | null | undefined>(undefined);
+  const [metodo, setMetodo] = useState<MetodoPago>('pago_movil');
+  const [referencia, setReferencia] = useState('');
 
-  const comision = quincena.vendido * COMISION;
-  const total = comision + quincena.mensualidad - quincena.creditos;
+  if (actual.isLoading || cerrados.isLoading) return <Cargando />;
 
-  const filas = [
-    {
-      label: 'Vendiste en Salvao',
-      detalle: `${quincena.cajas} cajas · te lo pagaron directo`,
-      valor: usd(quincena.vendido),
-    },
-    { label: `Comisión ${Math.round(COMISION * 100)}%`, detalle: 'Sobre el total vendido', valor: usd(comision) },
+  const vistas: Vista[] = [
+    ...(actual.data ? [{ ...actual.data, id: null, vence: null, estado: 'abierto' as const }] : []),
+    ...(cerrados.data ?? []).map((e) => ({
+      id: e.id,
+      desde: e.desde,
+      hasta: e.hasta,
+      cajas: e.cajas,
+      vendido: Number(e.vendido),
+      comision: Number(e.comision),
+      membresia: Number(e.membresia),
+      creditos: Number(e.creditos),
+      total: Number(e.total),
+      vence: e.vence,
+      estado: e.estado,
+    })),
   ];
-  if (quincena.mensualidad > 0) {
+  // Por defecto, el que hay que pagar; si no, el en curso.
+  const pendiente = vistas.find((v) => v.estado === 'vencido' || v.estado === 'por_pagar');
+  const vista = vistas.find((v) => v.id === (elegido === undefined ? (pendiente?.id ?? null) : elegido)) ?? vistas[0];
+
+  if (!vista) {
+    return (
+      <View style={styles.screen}>
+        <VolverHeader titulo="Estado de cuenta" />
+        <Txt style={{ padding: screenPadding }}>Todavía no hay movimientos.</Txt>
+      </View>
+    );
+  }
+
+  const enCurso = vista.id === null;
+  const porPagar = vista.estado === 'por_pagar' || vista.estado === 'vencido';
+  const filas: { label: string; detalle?: string; valor: string; color?: string }[] = [
+    { label: 'Vendiste en Salvao', detalle: `${vista.cajas} cajas · te lo pagaron directo`, valor: usd(vista.vendido) },
+    { label: `Comisión ${Math.round(COMISION * 100)}%`, detalle: 'Sobre el total vendido', valor: usd(vista.comision) },
+  ];
+  if (vista.membresia > 0) {
     filas.push({
-      label: `Mensualidad de ${quincena.mesMensualidad}`,
-      detalle: 'Plan aliado',
-      valor: usd(quincena.mensualidad),
+      label: 'Membresía',
+      detalle: local?.membresia === 'anual' ? `Plan anual (${usd(MEMBRESIA.anual.precio)})` : 'Plan mensual',
+      valor: usd(vista.membresia),
     });
   }
-  const filaCreditos = {
-    label: 'Créditos de referidos',
-    detalle: `${quincena.creditos} ${quincena.creditos === 1 ? 'cliente usó' : 'clientes usaron'} $1 · lo pone Salvao`,
-    valor: `−${usd(quincena.creditos)}`,
-    color: colors.verde,
-  };
+  if (vista.creditos > 0) {
+    filas.push({
+      label: 'Créditos de referidos',
+      detalle: 'Clientes que pagaron con su crédito · lo pone Salvao',
+      valor: `−${usd(vista.creditos)}`,
+      color: colors.verde,
+    });
+  }
 
-  const reportarPago = () =>
-    Alert.alert(`Pagar por ${metodo}`, `${cuentasSalvao[metodo]}\n\nMonto: ${usd(total)}`, [
-      { text: 'Cerrar', style: 'cancel' },
-      {
-        text: 'Ya pagué',
-        onPress: () => Alert.alert('¡Gracias!', 'Revisamos tu pago y te avisamos por WhatsApp.'),
-      },
-    ]);
+  const datos = metodo === 'pago_movil' ? salvao.data?.pago_movil : salvao.data?.zelle;
+  const lineasPago: { label: string; valor: string }[] = [];
+  if (metodo === 'pago_movil' && salvao.data?.pago_movil) {
+    const pm = salvao.data.pago_movil;
+    if (pm.banco) lineasPago.push({ label: 'Banco', valor: pm.banco });
+    lineasPago.push({ label: 'Teléfono', valor: telefonoLocal(pm.telefono) });
+    if (pm.rif) lineasPago.push({ label: 'RIF', valor: pm.rif });
+    if (tasa) lineasPago.push({ label: 'Monto en bolívares', valor: bolivares(vista.total, tasa) });
+  }
+  if (metodo === 'zelle' && salvao.data?.zelle) {
+    lineasPago.push({ label: 'Correo', valor: salvao.data.zelle.correo });
+  }
+
+  const enviar = async () => {
+    if (!vista.id) return;
+    try {
+      await reportar.mutateAsync({ estado: vista.id, metodo, referencia });
+      setReferencia('');
+      avisar('¡Gracias!', 'Revisamos tu pago y te confirmamos. Si tu local estaba oculto, vuelve a aparecer al confirmarlo.');
+    } catch (e) {
+      avisar('No pudimos enviar tu pago', mensajeDeError(e));
+    }
+  };
 
   return (
     <View style={styles.screen}>
       <VolverHeader titulo="Estado de cuenta" />
-      <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
+      <ScrollView {...scrollDefaults} contentContainerStyle={[styles.content, anchoPanel]}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {quincenas.map((item) => {
-            const activa = item.id === quincenaId;
+          {vistas.map((item) => {
+            const activa = item.id === vista.id;
             return (
               <Pressable
-                key={item.id}
-                onPress={() => setQuincenaId(item.id)}
+                key={item.id ?? 'actual'}
+                onPress={() => setElegido(item.id)}
                 style={[styles.chip, activa && styles.chipActivo]}>
                 <Txt variant="h3" color={activa ? colors.blanco : colors.marron}>
-                  {item.label}
-                  {item.enCurso ? ' · en curso' : ''}
+                  {fecha(item.desde)} – {fecha(item.hasta)} · {ESTADO[item.estado].toLowerCase()}
                 </Txt>
               </Pressable>
             );
@@ -76,52 +156,86 @@ export default function EstadoCuenta() {
         </ScrollView>
 
         <View style={styles.total}>
-          <Txt color={colors.cremaOscura}>{quincena.enCurso ? 'Llevas acumulado' : 'Total a pagar a Salvao'}</Txt>
-          <Txt style={styles.totalCifra}>{usd(total)}</Txt>
-          <Pill background={colors.mango}>
-            {quincena.enCurso ? 'Se cierra el 31/10' : `Vence el ${quincena.vence}`}
+          <Txt color={colors.cremaOscura}>{enCurso ? 'Llevas acumulado' : 'Total a pagar a Salvao'}</Txt>
+          <Txt style={styles.totalCifra}>{usd(vista.total)}</Txt>
+          <Pill background={vista.estado === 'vencido' ? colors.rosa : colors.mango}>
+            {enCurso
+              ? `Se cierra el ${fecha(vista.hasta)}`
+              : porPagar
+                ? `${vista.estado === 'vencido' ? 'Venció' : 'Vence'} el ${vista.vence ? fecha(vista.vence) : ''}`
+                : ESTADO[vista.estado]}
           </Pill>
         </View>
 
         <View>
-          <Filas filas={[...filas, filaCreditos]} style={styles.sinBordeAbajo} />
+          <Filas filas={filas} style={styles.sinBordeAbajo} />
           <View style={styles.totalFila}>
-            <Txt variant="h3">Total a pagar</Txt>
+            <Txt variant="h3">Total</Txt>
             <Txt variant="h2" style={styles.negro}>
-              {usd(total)}
+              {usd(vista.total)}
             </Txt>
           </View>
         </View>
 
-        <View style={styles.notaVerde}>
-          <Txt color={colors.verde}>
-            Cuando un cliente usa su crédito de $1, te paga $1 menos. Salvao te lo descuenta aquí, así no pierdes nada.
-          </Txt>
-        </View>
+        {vista.creditos > 0 ? (
+          <View style={styles.notaVerde}>
+            <Txt color={colors.verde}>
+              Cuando un cliente usa su crédito de $1, te paga $1 menos. Salvao te lo descuenta aquí, así no pierdes nada.
+            </Txt>
+          </View>
+        ) : null}
 
-        {quincena.enCurso ? (
-          <Txt variant="muted">Podrás pagar cuando cierre la quincena.</Txt>
-        ) : (
+        {enCurso ? <Txt variant="muted">Podrás pagar cuando cierre este período.</Txt> : null}
+        {vista.estado === 'pago_reportado' ? (
+          <View style={styles.estado}>
+            <Txt>Recibimos tu reporte de pago. Lo estamos revisando.</Txt>
+          </View>
+        ) : null}
+        {vista.estado === 'pagado' ? (
+          <View style={styles.estado}>
+            <Txt>Este período está pagado. ¡Gracias!</Txt>
+          </View>
+        ) : null}
+
+        {porPagar ? (
           <>
             <Txt variant="h3">Págale a Salvao por</Txt>
             <View style={styles.metodos}>
-              {(Object.keys(cuentasSalvao) as MetodoSalvao[]).map((item) => (
+              {(['pago_movil', 'zelle'] as const).map((item) => (
                 <Pressable
                   key={item}
                   onPress={() => setMetodo(item)}
                   style={[styles.metodo, metodo === item && styles.metodoActivo]}>
-                  <Txt variant="h3">{item}</Txt>
+                  <Txt variant="h3">{NOMBRE_METODO[item]}</Txt>
                 </Pressable>
               ))}
             </View>
-            <Btn title="Ver datos y reportar pago" onPress={reportarPago} />
+            {datos ? (
+              <Filas filas={lineasPago} />
+            ) : (
+              <Txt variant="muted">
+                {salvao.isLoading ? 'Cargando datos…' : 'Salvao todavía no cargó sus datos para este método. Elige el otro.'}
+              </Txt>
+            )}
+            <Txt variant="h3">Referencia del pago</Txt>
+            <TextInput
+              value={referencia}
+              onChangeText={(t) => setReferencia(t.slice(0, 40))}
+              placeholder="Número de referencia o confirmación"
+              placeholderTextColor={colors.marronSuave}
+              style={styles.referencia}
+            />
+            <Btn
+              title={reportar.isPending ? 'Enviando…' : 'Ya pagué, enviar referencia'}
+              disabled={!datos || referencia.trim().length < 4 || reportar.isPending}
+              onPress={() => void enviar()}
+            />
           </>
-        )}
-        <Pressable style={styles.link} onPress={proximamente}>
-          <Txt variant="link">Descargar lista de las {quincena.cajas} ventas (PDF)</Txt>
-        </Pressable>
+        ) : null}
+
         <Txt variant="small" style={styles.centro}>
-          Si no pagas antes del vencimiento, tus cajas se pausan hasta que te pongas al día.
+          Tienes {DIAS_PARA_PAGAR} días para pagar desde que cierra el período. Si no pagas, tu local deja de aparecer en la
+          app hasta que te pongas al día.
         </Txt>
       </ScrollView>
     </View>
@@ -169,6 +283,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blanco,
   },
   metodoActivo: { borderWidth: 2, borderColor: colors.coral },
-  link: { alignItems: 'center', paddingVertical: 4 },
+  referencia: {
+    height: 52,
+    paddingHorizontal: 14,
+    borderRadius: radius.button,
+    borderWidth: 1,
+    borderColor: colors.borde,
+    backgroundColor: colors.blanco,
+    fontFamily: fonts.bold,
+    fontSize: 16,
+    color: colors.marron,
+  },
+  estado: { padding: 14, borderRadius: radius.card, backgroundColor: colors.arena },
   centro: { textAlign: 'center' },
 });

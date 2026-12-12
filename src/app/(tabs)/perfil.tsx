@@ -1,27 +1,37 @@
 import { router } from 'expo-router';
-import { Bell, ChevronRight, FileText, Flame, LayoutDashboard, LucideIcon, MessageCircle, Pencil, Store, User } from 'lucide-react-native';
-import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import {
+  Bell,
+  ChevronRight,
+  FileText,
+  Flame,
+  LayoutDashboard,
+  LogOut,
+  LucideIcon,
+  MessageCircle,
+  Pencil,
+  Store,
+  User,
+} from 'lucide-react-native';
+import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chiguire } from '@/components/chiguire';
-import { Pill, proximamente, scrollDefaults, Txt } from '@/components/ui';
+import { Pill, scrollDefaults, Txt } from '@/components/ui';
+import { usd } from '@/data';
+import { useAuth } from '@/lib/auth';
+import { useMiResumen } from '@/lib/ordenes';
+import { SOPORTE } from '@/plan';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
-const CODIGO = 'MARIANA-SALVAO';
+type Ajuste = { titulo: string; detalle: string; icon: LucideIcon; onPress: () => void };
 
-type Ajuste = { titulo: string; detalle: string; icon: LucideIcon; onPress?: () => void };
-
-const cuenta: Ajuste[] = [
-  { titulo: 'Información de cuenta', detalle: 'Nombre, teléfono y correo', icon: User },
-  { titulo: 'Avisos y notificaciones', detalle: 'Cajas nuevas de tus favoritos y recordatorios', icon: Bell },
-];
-
-const soporte: Ajuste[] = [
-  { titulo: 'Ayuda de Salvao por WhatsApp', detalle: 'Soporte de la app: pagos, tickets y reportes', icon: MessageCircle },
-  { titulo: 'Registra tu negocio', detalle: 'Vende tu excedente del día en Salvao', icon: Store, onPress: () => router.push('/aliado') },
-  { titulo: 'Entrar al panel de mi local', detalle: 'Si ya eres aliado de Salvao', icon: LayoutDashboard, onPress: () => router.push('/aliado/acceso') },
-  { titulo: 'Términos y privacidad', detalle: 'Cómo funciona Salvao y tus datos', icon: FileText },
-];
+// Niveles por cajas rescatadas (C25).
+function nivel(cajas: number): string {
+  if (cajas >= 50) return 'Chigüire Leyenda';
+  if (cajas >= 20) return 'Chigüire Echao';
+  if (cajas >= 5) return 'Chigüire Pilas';
+  return 'Chigüire Novato';
+}
 
 function Grupo({ titulo, items }: { titulo: string; items: Ajuste[] }) {
   return (
@@ -29,10 +39,7 @@ function Grupo({ titulo, items }: { titulo: string; items: Ajuste[] }) {
       <Txt variant="label">{titulo}</Txt>
       <View style={styles.lista}>
         {items.map(({ titulo: nombre, detalle, icon: Icon, onPress }, index) => (
-          <Pressable
-            key={nombre}
-            onPress={onPress ?? proximamente}
-            style={[styles.item, index > 0 && styles.itemBorde]}>
+          <Pressable key={nombre} onPress={onPress} style={[styles.item, index > 0 && styles.itemBorde]}>
             <View style={styles.itemIcon}>
               <Icon size={18} color={colors.marron} />
             </View>
@@ -50,22 +57,81 @@ function Grupo({ titulo, items }: { titulo: string; items: Ajuste[] }) {
 
 export default function Perfil() {
   const insets = useSafeAreaInsets();
+  const { perfil, salir, referidosActivos } = useAuth();
+  const { data: resumen, refetch } = useMiResumen();
+  const codigo = perfil?.codigo_referido ?? '';
+  const cajas = resumen?.cajas ?? 0;
+  const racha = resumen?.racha_semanas ?? 0;
+
+  const cuenta: Ajuste[] = [
+    {
+      titulo: 'Información de cuenta',
+      detalle: 'Nombre, teléfono, correo y borrar cuenta',
+      icon: User,
+      onPress: () => router.push('/cuenta'),
+    },
+    {
+      titulo: 'Avisos',
+      detalle: 'Novedades de tus cajas y tus favoritos',
+      icon: Bell,
+      onPress: () => router.push('/notificaciones'),
+    },
+  ];
+
+  const soporte: Ajuste[] = [
+    ...(SOPORTE.whatsapp
+      ? [
+          {
+            titulo: 'Ayuda de Salvao por WhatsApp',
+            detalle: 'Soporte de la app: pagos, tickets y reportes',
+            icon: MessageCircle,
+            onPress: () => Linking.openURL(`https://wa.me/${SOPORTE.whatsapp.replace(/\D/g, '')}`),
+          },
+        ]
+      : []),
+    {
+      titulo: 'Registra tu negocio',
+      detalle: 'Vende tu excedente del día en Salvao',
+      icon: Store,
+      onPress: () => router.push('/aliado'),
+    },
+    {
+      titulo: 'Entrar al panel de mi local',
+      detalle: 'Si ya eres aliado de Salvao',
+      icon: LayoutDashboard,
+      onPress: () => router.push('/aliado/acceso'),
+    },
+    { titulo: 'Términos y privacidad', detalle: 'Cómo funciona Salvao y tus datos', icon: FileText, onPress: () => router.push('/legal') },
+    {
+      titulo: 'Cerrar sesión',
+      detalle: perfil?.nombre ?? 'Salir de esta cuenta',
+      icon: LogOut,
+      onPress: () =>
+        Alert.alert('¿Cerrar sesión?', 'Podrás volver a entrar con tu correo, Google o Apple.', [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Cerrar sesión', style: 'destructive', onPress: () => void salir() },
+        ]),
+    },
+  ];
 
   return (
-    <ScrollView {...scrollDefaults} contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
+    <ScrollView
+      {...scrollDefaults}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={() => void refetch()} />}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
       <View style={styles.header}>
         <View>
-          <Chiguire size={84} />
-          <Pressable accessibilityLabel="Personalizar avatar" style={styles.editar} onPress={proximamente}>
+          <Chiguire size={84} background={perfil?.avatar_color ?? colors.mangoClaro} />
+          <Pressable accessibilityLabel="Personalizar avatar" style={styles.editar} onPress={() => router.push('/cuenta')}>
             <Pencil size={13} color={colors.blanco} />
           </Pressable>
         </View>
         <View style={styles.flex}>
-          <Txt variant="display" style={styles.nombre}>
-            Mariana Silva
+          <Txt variant="display" style={styles.nombre} numberOfLines={2}>
+            {perfil?.nombre || 'Rescatista'}
           </Txt>
           <Pill background={colors.verdeClaro} color={colors.verde}>
-            Rescatista · Chigüire Echao
+            Rescatista · {nivel(cajas)}
           </Pill>
         </View>
       </View>
@@ -74,13 +140,13 @@ export default function Perfil() {
       <View style={styles.stats}>
         <View style={styles.stat}>
           <Txt variant="h1" style={styles.statValue}>
-            14
+            {cajas}
           </Txt>
-          <Txt variant="muted">Cajas salvadas</Txt>
+          <Txt variant="muted">{cajas === 1 ? 'Caja salvada' : 'Cajas salvadas'}</Txt>
         </View>
         <View style={styles.stat}>
           <Txt variant="h1" color={colors.verde} style={styles.statValue}>
-            $58.40
+            {usd(resumen?.ahorro ?? 0)}
           </Txt>
           <Txt variant="muted">Ahorrado</Txt>
         </View>
@@ -92,35 +158,66 @@ export default function Perfil() {
         </View>
         <View style={styles.flex}>
           <Txt variant="h3" color={colors.blanco}>
-            Racha de 3 semanas
+            {racha > 0 ? `Racha de ${racha} ${racha === 1 ? 'semana' : 'semanas'}` : 'Empieza tu racha'}
           </Txt>
           <Txt variant="small" color={colors.cremaOscura}>
-            Rescata al menos una caja esta semana para llegar a 4
+            {racha > 0
+              ? `Rescata al menos una caja esta semana para llegar a ${racha + 1}`
+              : 'Rescata una caja esta semana para empezar'}
           </Txt>
         </View>
       </View>
-      <Txt variant="small">Datos de ejemplo</Txt>
 
-      <View style={styles.pana}>
-        <Txt variant="h3">¡Pana invita pana!</Txt>
-        <Txt>Cuando un pana haga su primer rescate con tu código, tú ganas $1 de descuento para tu próxima caja.</Txt>
-        <View style={styles.codigo}>
-          <Txt variant="h3" style={styles.codigoText} numberOfLines={1}>
-            {CODIGO}
+      {referidosActivos ? (
+        <View style={styles.pana}>
+          <Txt variant="h3">¡Pana invita pana!</Txt>
+          <Txt>Cuando un pana haga su primer rescate con tu código, tú ganas $1 de descuento para tu próxima caja.</Txt>
+          <View style={styles.codigo}>
+            <Txt variant="h3" style={styles.codigoText} numberOfLines={1}>
+              {codigo}
+            </Txt>
+            <Pressable
+              style={styles.compartir}
+              disabled={!codigo}
+              onPress={() =>
+                Share.share({
+                  message: `Rescata comida rica a mitad de precio en Salvao. Usa mi código ${codigo} en tu primera caja.`,
+                })
+              }>
+              <Txt variant="h3" color={colors.blanco} style={styles.compartirText}>
+                Compartir
+              </Txt>
+            </Pressable>
+          </View>
+          <Txt variant="small" color={colors.marron}>
+            Has invitado a{' '}
+            <Txt variant="small" color={colors.marron} style={styles.negrita}>
+              {resumen?.panas ?? 0} {resumen?.panas === 1 ? 'pana' : 'panas'}
+            </Txt>{' '}
+            · Tienes{' '}
+            <Txt variant="small" color={colors.marron} style={styles.negrita}>
+              {usd(resumen?.credito_disponible ?? 0)}
+            </Txt>{' '}
+            de descuento
           </Txt>
+        </View>
+      ) : (
+        <View style={styles.pana}>
+          <Txt variant="h3">Invita a tus panas</Txt>
+          <Txt>Mientras más gente rescate comida, más locales se suman y más cajas hay cerca de ti.</Txt>
           <Pressable
-            style={styles.compartir}
-            onPress={() => Share.share({ message: `Rescata comida en Salvao con mi código ${CODIGO}` })}>
+            style={[styles.compartir, styles.compartirSolo]}
+            onPress={() =>
+              Share.share({
+                message: 'Estoy rescatando comida rica a mitad de precio con Salvao. ¡Bájate la app y rescata tú también!',
+              })
+            }>
             <Txt variant="h3" color={colors.blanco} style={styles.compartirText}>
-              Compartir
+              Compartir Salvao
             </Txt>
           </Pressable>
         </View>
-        <Txt variant="small" color={colors.marron}>
-          Has invitado a <Txt variant="small" color={colors.marron} style={styles.negrita}>2 panas</Txt> · Te quedan{' '}
-          <Txt variant="small" color={colors.marron} style={styles.negrita}>$2</Txt> de descuento
-        </Txt>
-      </View>
+      )}
 
       <Grupo titulo="AJUSTES DE CUENTA" items={cuenta} />
       <Grupo titulo="SOPORTE Y COMUNIDAD" items={soporte} />
@@ -185,6 +282,7 @@ const styles = StyleSheet.create({
   codigoText: { flex: 1, letterSpacing: 0.8 },
   compartir: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, backgroundColor: colors.marron },
   compartirText: { fontSize: 13 },
+  compartirSolo: { alignSelf: 'flex-start' },
   negrita: { fontFamily: fonts.bodyBold },
   grupo: { gap: 8, marginTop: 8 },
   lista: {

@@ -1,20 +1,59 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { AlertTriangle, Check, Clock, Lock } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import { PasoHeader } from '@/components/paso-header';
+import { CajaAgotada } from '@/components/caja-agotada';
+import { Cargando } from '@/components/estado';
 import { BottomBar, Btn, Card, Foto, scrollDefaults, Txt } from '@/components/ui';
-import { getCaja, getLocal, usd } from '@/data';
+import { usd } from '@/data';
+import { useAuth } from '@/lib/auth';
+import { useCatalogo } from '@/lib/catalogo';
+import { useMiResumen, useReservar } from '@/lib/ordenes';
+import { mensajeDeError, supabase } from '@/lib/supabase';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 export default function Reservar() {
   const { cajaId, cantidad } = useLocalSearchParams<{ cajaId: string; cantidad: string }>();
   const [acepta, setAcepta] = useState(false);
+  const [usarCredito, setUsarCredito] = useState(false);
+  const [codigoPana, setCodigoPana] = useState('');
+  const [panaAplicado, setPanaAplicado] = useState(false);
+  const { perfil, referidosActivos } = useAuth();
+  const { getCaja, getLocal, cargando } = useCatalogo();
+  const { data: resumen } = useMiResumen();
+  const reservar = useReservar();
   const caja = getCaja(cajaId);
-  const local = getLocal(caja.localId);
-  const unidades = Number(cantidad) || 1;
+  const local = caja ? getLocal(caja.localId) : undefined;
+  const unidades = Math.min(Math.max(Number(cantidad) || 1, 1), 5);
+
+  if (cargando) return <Cargando />;
+  if (!caja || !local || caja.quedan < unidades) return <CajaAgotada localId={local?.id} />;
+
   const dia = caja.dia === 'hoy' ? 'hoy' : 'mañana';
+  const credito = Math.min(resumen?.credito_disponible ?? 0, 1);
+  const subtotal = caja.precio * unidades;
+  const total = subtotal - (usarCredito ? Math.min(credito, subtotal) : 0);
+  const puedeUsarPana = referidosActivos && !perfil?.referido_por && (resumen?.cajas ?? 0) === 0;
+
+  const aplicarPana = async () => {
+    const { error } = await supabase.rpc('usar_codigo_referido', { p_codigo: codigoPana });
+    if (error) {
+      Alert.alert('Código de pana', mensajeDeError(error));
+      return;
+    }
+    setPanaAplicado(true);
+  };
+
+  const continuar = async () => {
+    try {
+      const orden = await reservar.mutateAsync({ publicacion: caja.id, cantidad: unidades, usarCredito });
+      router.replace({ pathname: '/pagar', params: { orden: orden.id } });
+    } catch (e) {
+      Alert.alert('No pudimos apartar tu caja', mensajeDeError(e));
+    }
+  };
 
   return (
     <View style={styles.screen}>
@@ -30,7 +69,7 @@ export default function Reservar() {
               {local.nombre} · {local.zona}
             </Txt>
             <Txt variant="h3" color={colors.rojoPrecio}>
-              {usd(caja.precio * unidades)}
+              {usd(subtotal)}
             </Txt>
           </View>
         </Card>
@@ -83,13 +122,63 @@ export default function Reservar() {
             <Txt variant="bodyBold">{local.nombre}</Txt>; Salvao es la plataforma que conecta.
           </Txt>
         </Pressable>
+
+        {puedeUsarPana ? (
+          panaAplicado ? (
+            <View style={styles.panaOk}>
+              <Check size={18} color={colors.verde} />
+              <Txt color={colors.verde} style={styles.flex}>
+                Código de pana aplicado. Tu pana gana $1 cuando retires esta caja.
+              </Txt>
+            </View>
+          ) : (
+            <>
+              <View style={styles.pana}>
+                <TextInput
+                  value={codigoPana}
+                  onChangeText={(t) => setCodigoPana(t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+                  placeholder="¿Te invitó un pana? Su código"
+                  placeholderTextColor={colors.marronSuave}
+                  autoCapitalize="characters"
+                  style={styles.panaInput}
+                />
+                <Pressable
+                  style={[styles.agregar, codigoPana.length < 6 && styles.deshabilitado]}
+                  disabled={codigoPana.length < 6}
+                  onPress={aplicarPana}>
+                  <Txt variant="h3" style={styles.agregarTexto}>
+                    Agregar
+                  </Txt>
+                </Pressable>
+              </View>
+              <Txt variant="small">Solo en tu primer rescate.</Txt>
+            </>
+          )
+        ) : null}
+
+        {credito > 0 ? (
+          <View style={styles.descuento}>
+            <View style={styles.flex}>
+              <Txt variant="h3">Usar {usd(credito)} de mi crédito</Txt>
+              <Txt variant="small">
+                Tienes {usd(resumen?.credito_disponible ?? 0)} por invitar panas. Se usa $1 por reserva.
+              </Txt>
+            </View>
+            <Switch
+              value={usarCredito}
+              onValueChange={setUsarCredito}
+              trackColor={{ true: colors.verdeOk, false: colors.borde }}
+            />
+          </View>
+        ) : null}
       </ScrollView>
 
       <BottomBar>
         <Btn
-          title="Continuar al pago"
-          disabled={!acepta}
-          onPress={() => router.push({ pathname: '/pagar', params: { cajaId: caja.id, cantidad: String(unidades) } })}
+          title={reservar.isPending ? 'Apartando…' : 'Apartar y pagar'}
+          right={usd(total)}
+          disabled={!acepta || reservar.isPending}
+          onPress={continuar}
         />
       </BottomBar>
     </View>
@@ -142,4 +231,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   casillaActiva: { backgroundColor: colors.coral, borderColor: colors.coral },
+  pana: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 6,
+    paddingLeft: 12,
+    borderRadius: radius.button,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.marronSuave,
+  },
+  panaInput: { flex: 1, fontFamily: fonts.body, fontSize: 13, color: colors.marron },
+  agregar: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, backgroundColor: colors.mango },
+  agregarTexto: { fontSize: 13 },
+  deshabilitado: { opacity: 0.5 },
+  panaOk: { flexDirection: 'row', gap: 8, padding: 12, borderRadius: radius.card, backgroundColor: colors.verdeClaro },
+  descuento: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 14,
+    borderRadius: radius.card,
+    backgroundColor: colors.cremaOscura,
+  },
 });

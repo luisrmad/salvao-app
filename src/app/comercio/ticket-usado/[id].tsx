@@ -3,16 +3,17 @@ import { X } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useComercio } from '@/comercio-state';
 import { comercioStyles, Filas, Nota, Sello } from '@/components/comercio-ui';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
+import { horaCaracas } from '@/data';
+import { useOrdenesLocal } from '@/lib/comercio';
 import { colors, screenPadding } from '@/theme';
 
 export default function TicketUsado() {
   const insets = useSafeAreaInsets();
-  const { codigo } = useLocalSearchParams<{ codigo: string }>();
-  const { getOrden } = useComercio();
-  const orden = getOrden(codigo);
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { data } = useOrdenesLocal();
+  const orden = data?.find((o) => o.id === id);
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 40, paddingBottom: Math.max(insets.bottom, 16) }]}>
@@ -29,9 +30,9 @@ export default function TicketUsado() {
         {orden ? (
           <Filas
             filas={[
-              { label: 'Orden', valor: `#SLV-${orden.codigo}` },
+              { label: 'Orden', valor: `#${orden.numero}` },
               { label: 'Cliente', valor: orden.cliente },
-              { label: 'Entregada', valor: `Hoy ${orden.entregadaA ?? ''}` },
+              { label: 'Entregada', valor: orden.entregada_en ? `A las ${horaCaracas(orden.entregada_en)}` : '' },
             ]}
           />
         ) : null}

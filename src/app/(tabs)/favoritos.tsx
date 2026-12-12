@@ -1,16 +1,16 @@
 import { router } from 'expo-router';
-import { Bell, Heart } from 'lucide-react-native';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Heart } from 'lucide-react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAppState } from '@/app-state';
+import { Cargando } from '@/components/estado';
 import { CircleBtn, Foto, Pill, scrollDefaults, Txt } from '@/components/ui';
-import { cajasDeLocal, getLocal, Local, usd, ventana } from '@/data';
+import { Caja, Local, usd, ventana } from '@/data';
+import { useCatalogo } from '@/lib/catalogo';
+import { useFavoritos } from '@/lib/ordenes';
 import { colors, radius, screenPadding } from '@/theme';
 
-function FavoritoCard({ local, onQuitar }: { local: Local; onQuitar: () => void }) {
-  const cajas = cajasDeLocal(local.id);
+function FavoritoCard({ local, cajas, onQuitar }: { local: Local; cajas: Caja[]; onQuitar: () => void }) {
   const caja = cajas[0];
   const ultima = cajas.length === 1 && caja.quedan === 1;
 
@@ -30,7 +30,7 @@ function FavoritoCard({ local, onQuitar }: { local: Local; onQuitar: () => void 
             </Pill>
           ) : (
             <Pill background={colors.verde} color={colors.blanco}>
-              {cajas.length} {cajas.length === 1 ? 'caja' : 'cajas'} hoy
+              {cajas.length} {cajas.length === 1 ? 'caja' : 'cajas'} {caja.dia === 'hoy' ? 'hoy' : 'mañana'}
             </Pill>
           )}
           <CircleBtn icon={Heart} label="Quitar de favoritos" fill={colors.coral} onPress={onQuitar} />
@@ -40,10 +40,10 @@ function FavoritoCard({ local, onQuitar }: { local: Local; onQuitar: () => void 
         <View style={styles.flex}>
           <Txt variant="h3">{local.nombre}</Txt>
           <Txt variant="muted">
-            {local.zona} · {local.distancia}
+            {[local.zona, local.distancia].filter(Boolean).join(' · ')}
             {caja ? ` · ${ventana(caja)}` : ''}
           </Txt>
-          {caja ? null : <Txt variant="muted">Suele publicar entre 4:00 y 5:30 PM</Txt>}
+          {caja || !local.horario ? null : <Txt variant="muted">Horario: {local.horario}</Txt>}
         </View>
         {caja ? (
           <View style={styles.precios}>
@@ -62,30 +62,34 @@ function FavoritoCard({ local, onQuitar }: { local: Local; onQuitar: () => void 
 
 export default function Favoritos() {
   const insets = useSafeAreaInsets();
-  const { favoritos, alternarFavorito } = useAppState();
-  const [avisos, setAvisos] = useState(true);
+  const { favoritos, alternarFavorito } = useFavoritos();
+  const { getLocal, cajasDeLocal, cargando, recargar } = useCatalogo();
+
+  if (cargando) return <Cargando />;
+
+  // Un favorito que ya no está activo en Salvao no se muestra.
+  const locales = favoritos.flatMap((id) => {
+    const local = getLocal(id);
+    return local ? [local] : [];
+  });
 
   return (
-    <ScrollView {...scrollDefaults} contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
+    <ScrollView
+      {...scrollDefaults}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={recargar} />}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
       <Txt variant="display">Favoritos</Txt>
 
-      <View style={styles.avisos}>
-        <Bell size={20} color={colors.marron} />
-        <Txt style={styles.flex}>
-          Te avisamos apenas {favoritos.length === 1 ? 'tu favorito publique' : `tus ${favoritos.length} favoritos publiquen`} cajas.
-        </Txt>
-        <Switch
-          value={avisos}
-          onValueChange={setAvisos}
-          trackColor={{ true: colors.verdeOk, false: colors.borde }}
-        />
-      </View>
-
-      {favoritos.length === 0 ? (
+      {locales.length === 0 ? (
         <Txt variant="muted">Todavía no tienes favoritos. Toca el corazón en un local para guardarlo aquí.</Txt>
       ) : null}
-      {favoritos.map((id) => (
-        <FavoritoCard key={id} local={getLocal(id)} onQuitar={() => alternarFavorito(id)} />
+      {locales.map((local) => (
+        <FavoritoCard
+          key={local.id}
+          local={local}
+          cajas={cajasDeLocal(local.id).filter((c) => c.quedan > 0)}
+          onQuitar={() => alternarFavorito(local.id)}
+        />
       ))}
     </ScrollView>
   );
@@ -94,14 +98,6 @@ export default function Favoritos() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: screenPadding, paddingBottom: 24, gap: 14 },
-  avisos: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 14,
-    borderRadius: radius.card,
-    backgroundColor: colors.cremaOscura,
-  },
   card: {
     borderRadius: radius.card,
     backgroundColor: colors.blanco,

@@ -2,18 +2,22 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ChevronLeft, Clock, DollarSign, LucideIcon, Users } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { COMISION, MENSUALIDAD } from '@/comercio-data';
+import { CICLOS_COBRO, CicloCobro, COMISION, DIAS_PARA_PAGAR, Membresia, MEMBRESIA, precioMembresia } from '@/plan';
 import { MarcaComercios } from '@/components/comercio-ui';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
+import { telefonoE164 } from '@/data';
+import { useAuth } from '@/lib/auth';
+import { avisar } from '@/lib/dialogo';
+import { mensajeDeError, supabase } from '@/lib/supabase';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 const beneficios: { titulo: string; texto: string; icon: LucideIcon }[] = [
   {
     titulo: 'Recuperas parte del costo',
-    texto: 'El cliente te paga directo a ti por Pago Móvil, Zelle o Zinli.',
+    texto: 'El cliente te paga directo a ti por Pago Móvil o Zelle.',
     icon: DollarSign,
   },
   {
@@ -58,24 +62,80 @@ function Campo({
   );
 }
 
+function Opciones<T extends string>({
+  label,
+  opciones,
+  valor,
+  onChange,
+}: {
+  label: string;
+  opciones: { id: T; texto: string }[];
+  valor: T;
+  onChange: (valor: T) => void;
+}) {
+  return (
+    <View style={styles.campo}>
+      <Txt variant="h3">{label}</Txt>
+      <View style={styles.tipos}>
+        {opciones.map((opcion) => (
+          <Pressable
+            key={opcion.id}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: valor === opcion.id }}
+            onPress={() => onChange(opcion.id)}
+            style={[styles.tipo, valor === opcion.id && styles.tipoActivo]}>
+            <Txt variant="h3" color={valor === opcion.id ? colors.blanco : colors.marron} style={styles.tipoTexto}>
+              {opcion.texto}
+            </Txt>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export default function UneteComoAliado() {
   const insets = useSafeAreaInsets();
   const [nombre, setNombre] = useState('');
   const [tipo, setTipo] = useState(tipos[0]);
   const [zona, setZona] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [membresia, setMembresia] = useState<Membresia>('mensual');
+  const [ciclo, setCiclo] = useState<CicloCobro>('quincenal');
 
-  const enviar = () => {
-    const digitos = whatsapp.replace(/\D/g, '');
+  const { session } = useAuth();
+  const [enviando, setEnviando] = useState(false);
+
+  const enviar = async () => {
+    const numero = telefonoE164(whatsapp);
     if (nombre.trim().length < 2 || zona.trim().length < 2) {
-      Alert.alert('Faltan datos', 'Escribe el nombre del local y la zona donde está.');
+      avisar('Faltan datos', 'Escribe el nombre del local y la zona donde está.');
       return;
     }
-    if (digitos.length < 10) {
-      Alert.alert('Revisa el WhatsApp', 'Escribe el número completo, por ejemplo 0414 000 0000.');
+    if (!numero) {
+      avisar('Revisa el WhatsApp', 'Escribe el número completo, por ejemplo 0414 000 0000.');
       return;
     }
-    router.push({ pathname: '/aliado/enviada', params: { nombre: nombre.trim() } });
+    if (!session) {
+      // La solicitud queda a nombre de una cuenta: primero se entra con el correo del local.
+      router.push({ pathname: '/aliado/acceso', params: { volver: '/aliado' } });
+      return;
+    }
+    setEnviando(true);
+    const { error } = await supabase.rpc('enviar_solicitud', {
+      p_nombre: nombre.trim(),
+      p_tipo: tipo,
+      p_zona: zona.trim(),
+      p_whatsapp: numero,
+      p_membresia: membresia,
+      p_ciclo: ciclo,
+    });
+    setEnviando(false);
+    if (error) {
+      avisar('No pudimos enviar la solicitud', mensajeDeError(error));
+      return;
+    }
+    router.push({ pathname: '/aliado/enviada', params: { nombre: nombre.trim(), membresia, ciclo } });
   };
 
   return (
@@ -116,13 +176,16 @@ export default function UneteComoAliado() {
                 <Txt variant="muted">de comisión por cada caja vendida</Txt>
               </View>
               <View style={[styles.planCaja, { backgroundColor: colors.arena }]}>
-                <Txt style={styles.planCifra}>${MENSUALIDAD}</Txt>
-                <Txt variant="muted">de mensualidad fija</Txt>
+                <Txt style={styles.planCifra}>{precioMembresia('mensual')}</Txt>
+                <Txt variant="muted">
+                  al mes, o {precioMembresia('anual')} al año
+                </Txt>
               </View>
             </View>
             <Txt variant="small">
-              Tus clientes te pagan directo a ti. Cada quincena te enviamos tu estado de cuenta con lo que le debes a
-              Salvao.
+              Tus clientes te pagan directo a ti. Tú eliges si te enviamos el estado de cuenta cada 15 días o cada mes,
+              y tienes {DIAS_PARA_PAGAR} días para pagarlo. Si no se paga, tu local deja de aparecer en la app hasta que
+              te pongas al día.
             </Txt>
           </View>
 
@@ -155,7 +218,31 @@ export default function UneteComoAliado() {
               placeholder="0414 000 0000"
               keyboardType="phone-pad"
             />
-            <Btn title="Enviar solicitud" onPress={enviar} />
+            <Opciones
+              label="Membresía"
+              opciones={(Object.keys(MEMBRESIA) as Membresia[]).map((id) => ({
+                id,
+                texto: `${precioMembresia(id)} ${MEMBRESIA[id].etiqueta}`,
+              }))}
+              valor={membresia}
+              onChange={setMembresia}
+            />
+            <Opciones
+              label="Estado de cuenta"
+              opciones={(Object.keys(CICLOS_COBRO) as CicloCobro[]).map((id) => ({ id, texto: CICLOS_COBRO[id] }))}
+              valor={ciclo}
+              onChange={setCiclo}
+            />
+            <Btn
+              title={enviando ? 'Enviando…' : session ? 'Enviar solicitud' : 'Continuar con el correo del local'}
+              disabled={enviando}
+              onPress={() => void enviar()}
+            />
+            {!session ? (
+              <Txt variant="small" style={styles.centroTexto}>
+                Te enviamos un código al correo para crear la cuenta del local. Tus datos se mantienen al volver.
+              </Txt>
+            ) : null}
           </View>
 
           <Txt style={styles.centro}>
@@ -171,6 +258,7 @@ export default function UneteComoAliado() {
 }
 
 const styles = StyleSheet.create({
+  centroTexto: { textAlign: 'center' },
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.crema },
   hero: { backgroundColor: colors.marron, paddingHorizontal: screenPadding, paddingBottom: 26, gap: 14 },
