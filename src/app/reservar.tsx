@@ -6,7 +6,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } fro
 import { PasoHeader } from '@/components/paso-header';
 import { CajaAgotada } from '@/components/caja-agotada';
 import { Cargando } from '@/components/estado';
-import { BottomBar, Btn, Card, Foto, scrollDefaults, Txt } from '@/components/ui';
+import { BottomBar, Btn, Card, Foto, PrecioBs, scrollDefaults, Txt } from '@/components/ui';
 import { usd } from '@/data';
 import { useAuth } from '@/lib/auth';
 import { useCatalogo } from '@/lib/catalogo';
@@ -71,6 +71,7 @@ export default function Reservar() {
             <Txt variant="h3" color={colors.rojoPrecio}>
               {usd(subtotal)}
             </Txt>
+            <PrecioBs monto={subtotal} />
           </View>
         </Card>
 

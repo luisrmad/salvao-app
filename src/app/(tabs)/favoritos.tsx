@@ -4,7 +4,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cargando } from '@/components/estado';
-import { CircleBtn, Foto, Pill, scrollDefaults, Txt } from '@/components/ui';
+import { CircleBtn, Foto, Pill, PrecioBs, scrollDefaults, Txt } from '@/components/ui';
 import { Caja, Local, usd, ventana } from '@/data';
 import { useCatalogo } from '@/lib/catalogo';
 import { useFavoritos } from '@/lib/ordenes';
@@ -53,6 +53,7 @@ function FavoritoCard({ local, cajas, onQuitar }: { local: Local; cajas: Caja[];
             <Txt variant="h2" color={colors.rojoPrecio}>
               {usd(caja.precio)}
             </Txt>
+            <PrecioBs monto={caja.precio} />
           </View>
         ) : null}
       </View>

@@ -6,7 +6,7 @@ import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cargando } from '@/components/estado';
-import { Foto, Txt } from '@/components/ui';
+import { Foto, PrecioBs, Txt } from '@/components/ui';
 import { Caja, usd, ventana } from '@/data';
 import { useCatalogo } from '@/lib/catalogo';
 import { useUbicacion } from '@/lib/ubicacion';
@@ -131,9 +131,12 @@ export default function Mapa() {
                       .join(' · ')}
                   </Txt>
                   <View style={styles.tarjetaPrecio}>
-                    <Txt variant="h3" color={colors.rojoPrecio}>
-                      {usd(caja.precio)}
-                    </Txt>
+                    <View>
+                      <Txt variant="h3" color={colors.rojoPrecio}>
+                        {usd(caja.precio)}
+                      </Txt>
+                      <PrecioBs monto={caja.precio} />
+                    </View>
                     <Txt variant="small">
                       {caja.quedan === 1 ? 'Última' : `Quedan ${caja.quedan}`}
                     </Txt>
