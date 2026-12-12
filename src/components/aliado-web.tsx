@@ -1,0 +1,76 @@
+import { router } from 'expo-router';
+import { ChevronLeft } from 'lucide-react-native';
+import { ReactNode } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+
+import { MarcaComercios } from '@/components/comercio-ui';
+import { scrollDefaults, Txt } from '@/components/ui';
+import { colors, fonts } from '@/theme';
+
+// Ancho desde el que las pantallas de aliado (/aliado) se muestran en dos columnas, como en computadora.
+export const ANCHO_ESCRITORIO = 900;
+
+export function useEscritorio(): boolean {
+  const { width } = useWindowDimensions();
+  return Platform.OS === 'web' && width >= ANCHO_ESCRITORIO;
+}
+
+// Diseño de computadora: a la izquierda la marca y el mensaje (fondo marrón), a la derecha el formulario.
+export function PantallaDividida({
+  etiqueta,
+  titulo,
+  lead,
+  lateral,
+  children,
+}: {
+  etiqueta?: string;
+  titulo: string;
+  lead: string;
+  lateral?: ReactNode;
+  children: ReactNode;
+}) {
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  return (
+    <View style={styles.pantalla}>
+      <ScrollView {...scrollDefaults} style={styles.izquierda} contentContainerStyle={styles.izquierdaContenido}>
+        <View style={styles.izquierdaInterior}>
+          <View style={styles.arriba}>
+            <Pressable accessibilityLabel="Volver" style={styles.volver} onPress={volver}>
+              <ChevronLeft size={22} color={colors.blanco} />
+            </Pressable>
+            <MarcaComercios etiqueta={etiqueta} />
+          </View>
+          <Txt style={styles.titulo}>{titulo}</Txt>
+          <Txt color={colors.cremaOscura} style={styles.lead}>
+            {lead}
+          </Txt>
+          {lateral}
+        </View>
+      </ScrollView>
+      <ScrollView {...scrollDefaults} style={styles.derecha} contentContainerStyle={styles.derechaContenido}>
+        <View style={styles.derechaInterior}>{children}</View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  pantalla: { flex: 1, flexDirection: 'row', backgroundColor: colors.crema },
+  izquierda: { flex: 5, backgroundColor: colors.marron },
+  izquierdaContenido: { flexGrow: 1, justifyContent: 'center', padding: 56 },
+  izquierdaInterior: { maxWidth: 480, width: '100%', alignSelf: 'flex-end', gap: 18 },
+  arriba: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 12 },
+  volver: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  titulo: { fontFamily: fonts.black, fontSize: 42, lineHeight: 48, color: colors.blanco },
+  lead: { fontSize: 17, lineHeight: 26 },
+  derecha: { flex: 6 },
+  derechaContenido: { flexGrow: 1, justifyContent: 'center', paddingVertical: 56, paddingHorizontal: 48 },
+  derechaInterior: { maxWidth: 520, width: '100%', gap: 16 },
+});

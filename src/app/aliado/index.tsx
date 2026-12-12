@@ -6,6 +6,7 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CICLOS_COBRO, CicloCobro, COMISION, DIAS_PARA_PAGAR, Membresia, MEMBRESIA, precioMembresia } from '@/plan';
+import { PantallaDividida, useEscritorio } from '@/components/aliado-web';
 import { MarcaComercios } from '@/components/comercio-ui';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
 import { telefonoE164 } from '@/data';
@@ -105,6 +106,7 @@ export default function UneteComoAliado() {
 
   const { session } = useAuth();
   const [enviando, setEnviando] = useState(false);
+  const escritorio = useEscritorio();
 
   const enviar = async () => {
     const numero = telefonoE164(whatsapp);
@@ -138,6 +140,122 @@ export default function UneteComoAliado() {
     router.push({ pathname: '/aliado/enviada', params: { nombre: nombre.trim(), membresia, ciclo } });
   };
 
+  const titulo = 'Lo que no vendiste hoy, véndelo en Salvao';
+  const lead =
+    'Para panaderías, cafés y restaurantes de Caracas que quieren recuperar dinero en vez de botar comida buena.';
+  const listaBeneficios = (claro = false) =>
+    beneficios.map(({ titulo: t, texto, icon: Icon }) => (
+      <View key={t} style={styles.beneficio}>
+        <View style={styles.beneficioIcono}>
+          <Icon size={22} color={colors.marron} />
+        </View>
+        <View style={styles.flex}>
+          <Txt variant="h3" color={claro ? colors.blanco : undefined}>
+            {t}
+          </Txt>
+          <Txt variant="muted" color={claro ? colors.cremaOscura : undefined}>
+            {texto}
+          </Txt>
+        </View>
+      </View>
+    ));
+  const contenido = (
+    <>
+      <View style={styles.plan}>
+        <Txt variant="h3">Plan aliado</Txt>
+        <View style={styles.planRow}>
+          <View style={[styles.planCaja, { backgroundColor: '#FFF1D6' }]}>
+            <Txt style={styles.planCifra}>{Math.round(COMISION * 100)}%</Txt>
+            <Txt variant="muted">de comisión por cada caja vendida</Txt>
+          </View>
+          <View style={[styles.planCaja, { backgroundColor: colors.arena }]}>
+            <Txt style={styles.planCifra}>{precioMembresia('mensual')}</Txt>
+            <Txt variant="muted">al mes, o {precioMembresia('anual')} al año</Txt>
+          </View>
+        </View>
+        <Txt variant="small">
+          Tus clientes te pagan directo a ti. Tú eliges si te enviamos el estado de cuenta cada 15 días o cada mes, y
+          tienes {DIAS_PARA_PAGAR} días para pagarlo. Si no se paga, tu local deja de aparecer en la app hasta que te
+          pongas al día.
+        </Txt>
+      </View>
+
+      <View style={styles.form}>
+        <View>
+          <Txt variant="h2">Registra tu local</Txt>
+          <Txt variant="muted">Te escribimos por WhatsApp para activar tu cuenta</Txt>
+        </View>
+        <Campo label="Nombre del local" value={nombre} onChangeText={setNombre} placeholder="Ej. Panadería Ejemplo" />
+        <View style={styles.campo}>
+          <Txt variant="h3">Tipo de local</Txt>
+          <View style={styles.tipos}>
+            {tipos.map((item) => (
+              <Pressable
+                key={item}
+                onPress={() => setTipo(item)}
+                style={[styles.tipo, tipo === item && styles.tipoActivo]}>
+                <Txt variant="h3" color={tipo === item ? colors.blanco : colors.marron} style={styles.tipoTexto}>
+                  {item}
+                </Txt>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+        <Campo label="Zona" value={zona} onChangeText={setZona} placeholder="Ej. Chacao, Altamira, Las Mercedes" />
+        <Campo
+          label="WhatsApp de contacto"
+          value={whatsapp}
+          onChangeText={setWhatsapp}
+          placeholder="0414 000 0000"
+          keyboardType="phone-pad"
+        />
+        <Opciones
+          label="Membresía"
+          opciones={(Object.keys(MEMBRESIA) as Membresia[]).map((id) => ({
+            id,
+            texto: `${precioMembresia(id)} ${MEMBRESIA[id].etiqueta}`,
+          }))}
+          valor={membresia}
+          onChange={setMembresia}
+        />
+        <Opciones
+          label="Estado de cuenta"
+          opciones={(Object.keys(CICLOS_COBRO) as CicloCobro[]).map((id) => ({ id, texto: CICLOS_COBRO[id] }))}
+          valor={ciclo}
+          onChange={setCiclo}
+        />
+        <Btn
+          title={enviando ? 'Enviando…' : session ? 'Enviar solicitud' : 'Continuar con el correo del local'}
+          disabled={enviando}
+          onPress={() => void enviar()}
+        />
+        {!session ? (
+          <Txt variant="small" style={styles.centroTexto}>
+            Te enviamos un código al correo para crear la cuenta del local. Tus datos se mantienen al volver.
+          </Txt>
+        ) : null}
+      </View>
+
+      <Txt style={styles.centro}>
+        ¿Ya eres aliado?{' '}
+        <Txt variant="link" onPress={() => router.push('/aliado/acceso')}>
+          Entra a tu panel
+        </Txt>
+      </Txt>
+    </>
+  );
+
+  if (escritorio) {
+    return (
+      <PantallaDividida
+        titulo={titulo}
+        lead={lead}
+        lateral={<View style={styles.lateral}>{listaBeneficios(true)}</View>}>
+        {contenido}
+      </PantallaDividida>
+    );
+  }
+
   return (
     <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <StatusBar style="light" />
@@ -149,108 +267,15 @@ export default function UneteComoAliado() {
             </Pressable>
             <MarcaComercios />
           </View>
-          <Txt style={styles.titulo}>Lo que no vendiste hoy, véndelo en Salvao</Txt>
+          <Txt style={styles.titulo}>{titulo}</Txt>
           <Txt color={colors.cremaOscura} style={styles.lead}>
-            Para panaderías, cafés y restaurantes de Caracas que quieren recuperar dinero en vez de botar comida buena.
+            {lead}
           </Txt>
         </View>
 
         <View style={styles.body}>
-          {beneficios.map(({ titulo, texto, icon: Icon }) => (
-            <View key={titulo} style={styles.beneficio}>
-              <View style={styles.beneficioIcono}>
-                <Icon size={22} color={colors.marron} />
-              </View>
-              <View style={styles.flex}>
-                <Txt variant="h3">{titulo}</Txt>
-                <Txt variant="muted">{texto}</Txt>
-              </View>
-            </View>
-          ))}
-
-          <View style={styles.plan}>
-            <Txt variant="h3">Plan aliado</Txt>
-            <View style={styles.planRow}>
-              <View style={[styles.planCaja, { backgroundColor: '#FFF1D6' }]}>
-                <Txt style={styles.planCifra}>{Math.round(COMISION * 100)}%</Txt>
-                <Txt variant="muted">de comisión por cada caja vendida</Txt>
-              </View>
-              <View style={[styles.planCaja, { backgroundColor: colors.arena }]}>
-                <Txt style={styles.planCifra}>{precioMembresia('mensual')}</Txt>
-                <Txt variant="muted">
-                  al mes, o {precioMembresia('anual')} al año
-                </Txt>
-              </View>
-            </View>
-            <Txt variant="small">
-              Tus clientes te pagan directo a ti. Tú eliges si te enviamos el estado de cuenta cada 15 días o cada mes,
-              y tienes {DIAS_PARA_PAGAR} días para pagarlo. Si no se paga, tu local deja de aparecer en la app hasta que
-              te pongas al día.
-            </Txt>
-          </View>
-
-          <View style={styles.form}>
-            <View>
-              <Txt variant="h2">Registra tu local</Txt>
-              <Txt variant="muted">Te escribimos por WhatsApp para activar tu cuenta</Txt>
-            </View>
-            <Campo label="Nombre del local" value={nombre} onChangeText={setNombre} placeholder="Ej. Panadería Ejemplo" />
-            <View style={styles.campo}>
-              <Txt variant="h3">Tipo de local</Txt>
-              <View style={styles.tipos}>
-                {tipos.map((item) => (
-                  <Pressable
-                    key={item}
-                    onPress={() => setTipo(item)}
-                    style={[styles.tipo, tipo === item && styles.tipoActivo]}>
-                    <Txt variant="h3" color={tipo === item ? colors.blanco : colors.marron} style={styles.tipoTexto}>
-                      {item}
-                    </Txt>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-            <Campo label="Zona" value={zona} onChangeText={setZona} placeholder="Ej. Chacao, Altamira, Las Mercedes" />
-            <Campo
-              label="WhatsApp de contacto"
-              value={whatsapp}
-              onChangeText={setWhatsapp}
-              placeholder="0414 000 0000"
-              keyboardType="phone-pad"
-            />
-            <Opciones
-              label="Membresía"
-              opciones={(Object.keys(MEMBRESIA) as Membresia[]).map((id) => ({
-                id,
-                texto: `${precioMembresia(id)} ${MEMBRESIA[id].etiqueta}`,
-              }))}
-              valor={membresia}
-              onChange={setMembresia}
-            />
-            <Opciones
-              label="Estado de cuenta"
-              opciones={(Object.keys(CICLOS_COBRO) as CicloCobro[]).map((id) => ({ id, texto: CICLOS_COBRO[id] }))}
-              valor={ciclo}
-              onChange={setCiclo}
-            />
-            <Btn
-              title={enviando ? 'Enviando…' : session ? 'Enviar solicitud' : 'Continuar con el correo del local'}
-              disabled={enviando}
-              onPress={() => void enviar()}
-            />
-            {!session ? (
-              <Txt variant="small" style={styles.centroTexto}>
-                Te enviamos un código al correo para crear la cuenta del local. Tus datos se mantienen al volver.
-              </Txt>
-            ) : null}
-          </View>
-
-          <Txt style={styles.centro}>
-            ¿Ya eres aliado?{' '}
-            <Txt variant="link" onPress={() => router.push('/aliado/acceso')}>
-              Entra a tu panel
-            </Txt>
-          </Txt>
+          {listaBeneficios()}
+          {contenido}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -259,6 +284,7 @@ export default function UneteComoAliado() {
 
 const styles = StyleSheet.create({
   centroTexto: { textAlign: 'center' },
+  lateral: { gap: 18, marginTop: 16 },
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.crema },
   hero: { backgroundColor: colors.marron, paddingHorizontal: screenPadding, paddingBottom: 26, gap: 14 },

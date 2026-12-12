@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { ANCHO_ESCRITORIO } from '@/components/aliado-web';
 import { SinConexion } from '@/components/sin-conexion';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { UbicacionProvider } from '@/lib/ubicacion';
@@ -36,7 +37,10 @@ const queryClient = new QueryClient({
 function MarcoWeb({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { width } = useWindowDimensions();
-  const esPanel = pathname === '/' || /^\/(comercio|admin)(\/|$)/.test(pathname);
+  const esPanel =
+    pathname === '/' ||
+    /^\/(comercio|admin)(\/|$)/.test(pathname) ||
+    (width >= ANCHO_ESCRITORIO && /^\/aliado(\/|$)/.test(pathname));
   if (Platform.OS !== 'web' || esPanel || width < 600) return <>{children}</>;
   return (
     <View style={marco.fondo}>
