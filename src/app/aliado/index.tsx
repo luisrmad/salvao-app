@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CICLOS_COBRO, CicloCobro, COMISION, DIAS_PARA_PAGAR, Membresia, MEMBRESIA, precioMembresia } from '@/plan';
+import { CicloCobro, COMISION, DIAS_PARA_PAGAR, Membresia, MEMBRESIA, precioMembresia } from '@/plan';
 import { PantallaDividida, useEscritorio } from '@/components/aliado-web';
 import { MarcaComercios } from '@/components/comercio-ui';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
@@ -102,7 +102,8 @@ export default function UneteComoAliado() {
   const [zona, setZona] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [membresia, setMembresia] = useState<Membresia>('mensual');
-  const [ciclo, setCiclo] = useState<CicloCobro>('quincenal');
+  // Decisión de Andrea (12 dic 2026): el estado de cuenta es siempre mensual.
+  const ciclo: CicloCobro = 'mensual';
 
   const { session } = useAuth();
   const [enviando, setEnviando] = useState(false);
@@ -174,9 +175,8 @@ export default function UneteComoAliado() {
           </View>
         </View>
         <Txt variant="small">
-          Tus clientes te pagan directo a ti. Tú eliges si te enviamos el estado de cuenta cada 15 días o cada mes, y
-          tienes {DIAS_PARA_PAGAR} días para pagarlo. Si no se paga, tu local deja de aparecer en la app hasta que te
-          pongas al día.
+          Tus clientes te pagan directo a ti. Te enviamos el estado de cuenta cada mes y tienes {DIAS_PARA_PAGAR} días
+          para pagarlo. Si no pagas, tu local deja de aparecer en la app hasta que te pongas al día.
         </Txt>
       </View>
 
@@ -217,12 +217,6 @@ export default function UneteComoAliado() {
           }))}
           valor={membresia}
           onChange={setMembresia}
-        />
-        <Opciones
-          label="Estado de cuenta"
-          opciones={(Object.keys(CICLOS_COBRO) as CicloCobro[]).map((id) => ({ id, texto: CICLOS_COBRO[id] }))}
-          valor={ciclo}
-          onChange={setCiclo}
         />
         <Btn
           title={enviando ? 'Enviando…' : session ? 'Enviar solicitud' : 'Continuar con el correo del local'}
