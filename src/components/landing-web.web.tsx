@@ -380,7 +380,7 @@ const CSS = `
   --serif: 'Fraunces_900Black', Georgia, serif; --serif-i: 'Fraunces_900Black_Italic', Georgia, serif;
   --serif-m: 'Fraunces_600SemiBold', Georgia, serif; --serif-mi: 'Fraunces_600SemiBold_Italic', Georgia, serif;
   --sans: 'PlusJakartaSans_400Regular', system-ui, sans-serif; --sans-b: 'PlusJakartaSans_700Bold', system-ui, sans-serif;
-  position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth;
+  position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overflow-x: clip; scroll-behavior: smooth;
   background: var(--crema); color: var(--marron); font-family: var(--sans); font-size: 16px; line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
@@ -391,7 +391,7 @@ const CSS = `
 }
 .landing h1, .landing h2, .landing h3, .landing p { margin: 0; }
 .landing em { font-style: normal; font-family: var(--serif-i); color: var(--coral); }
-.landing button { font-size: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+.landing button { padding: 0; font-size: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
 .contenedor { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
 .logo { font-family: 'Rubik_900Black', system-ui; font-size: 34px; line-height: 1; color: var(--logo); letter-spacing: -.5px; }
 
@@ -409,9 +409,9 @@ const CSS = `
 .nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--coral); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
 .nav-link:hover::after { transform: scaleX(1); }
 
-.btn { font-family: var(--sans-b) !important; font-size: 16px; border-radius: 999px; padding: 16px 26px; transition: transform .18s ease, box-shadow .18s ease, background .18s; }
+.landing .btn { font-family: var(--sans-b) !important; font-size: 16px; border-radius: 999px; padding: 16px 26px; transition: transform .18s ease, box-shadow .18s ease, background .18s; }
 .btn:hover { transform: translateY(-2px); }
-.btn-chico { padding: 11px 20px; font-size: 14px; }
+.landing .btn-chico { padding: 11px 20px; font-size: 14px; }
 .btn-oscuro { background: var(--marron) !important; color: #fff !important; box-shadow: 0 6px 0 -2px rgba(74,42,32,.25); }
 .btn-mango { background: var(--mango) !important; color: var(--marron) !important; box-shadow: 0 8px 0 -3px #C98A00; }
 .btn-linea { border: 2px solid rgba(255,240,219,.45) !important; color: var(--crema2) !important; }
@@ -512,7 +512,7 @@ const CSS = `
 .plan { background: var(--crema); color: var(--marron); border-radius: 28px; padding: 30px; align-self: center; transform: rotate(2deg); box-shadow: 0 30px 50px -24px rgba(0,0,0,.5); position: relative; z-index: 1; }
 .plan-titulo { font-family: var(--sans-b); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--coral); }
 .plan-cifra { font-family: var(--serif); font-size: 72px; line-height: 1; letter-spacing: -2px; margin-top: 12px; }
-.plan-cifra small { font-family: var(--sans-b); font-size: 16px; letter-spacing: 0; margin-left: 6px; color: var(--marron2); }
+.plan-cifra small { white-space: nowrap; font-family: var(--sans-b); font-size: 16px; letter-spacing: 0; margin-left: 6px; color: var(--marron2); }
 .plan-alt { color: var(--marron2); margin-top: 6px !important; }
 .plan-linea { margin-top: 18px; padding: 14px 16px; border-radius: 16px; background: var(--mango2); font-size: 15px; }
 .plan-linea b { font-family: var(--serif); font-size: 22px; }
@@ -554,7 +554,15 @@ const CSS = `
   .nav .nav-link { display: none; }
 }
 @media (max-width: 560px) {
-  .contenedor { padding: 0 20px; }
+  .contenedor { padding-left: 20px; padding-right: 20px; }
+  .nav { padding-top: 16px; padding-bottom: 12px; }
+  .landing .btn-chico { padding: 9px 15px; font-size: 13px; }
+  .plan-cifra { font-size: 56px; }
+  .manifiesto-emojis { gap: 10px; font-size: 32px; }
+  .chips li { font-size: 13px; padding: 7px 12px; }
+  .comercios { padding-top: 64px; }
+  .preguntas { padding-top: 64px; }
+  .final { padding-top: 40px; padding-bottom: 40px; }
   .hero { padding-top: 18px; }
   .hero h1 { letter-spacing: -1.5px; }
   .telefono-escena { transform: scale(.86); height: 540px; margin: -20px 0; }

@@ -27,7 +27,9 @@ export default function AdminInicio() {
   const [valor, setValor] = useState('');
   const r = resumen.data;
   const hoy = fechaCaracas();
-  const tasaDeHoy = r?.tasa_fecha === hoy;
+  // Al día si la tasa vigente es de hace 3 días o menos (el BCV no publica fines de semana ni feriados).
+  const tasaDeHoy =
+    !!r?.tasa_fecha && Date.parse(hoy) - Date.parse(r.tasa_fecha) <= 3 * 24 * 60 * 60 * 1000;
 
   const guardar = async () => {
     const numero = Number(valor.replace(/\./g, '').replace(',', '.'));
@@ -72,15 +74,12 @@ export default function AdminInicio() {
             {fechaDia(r.tasa_fecha!)} ({r.tasa_fuente === 'manual' ? 'cargada a mano' : 'automática'}).
           </Txt>
         ) : (
-          <Txt color={colors.coral}>
-            No hay tasa para hoy. Si en Últimas tasas aparece una con fecha futura, es la que el BCV ya publicó para el
-            próximo día hábil y empieza a regir ese día.
-          </Txt>
+          <Txt color={colors.coral}>Todavía no hay ninguna tasa cargada.</Txt>
         )}
-        {!tasaDeHoy ? (
+        {r?.tasa_fecha && !tasaDeHoy ? (
           <Txt color={colors.coral}>
-            La tasa de hoy todavía no llegó. La automática se revisa varias veces al día; si el BCV no responde, cárgala
-            aquí.
+            La tasa tiene más de 3 días sin actualizarse. La automática se revisa varias veces al día; si el BCV no
+            responde, cárgala aquí.
           </Txt>
         ) : null}
         <View style={adminStyles.fila}>

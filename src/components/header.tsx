@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Txt } from '@/components/ui';
@@ -16,7 +16,7 @@ export function Header({ titulo, subtitulo, right }: { titulo: string; subtitulo
         accessibilityRole="button"
         accessibilityLabel="Volver"
         style={styles.back}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/explorar'))}>
+        onPress={() => (router.canGoBack() ? router.back() : router.replace(Platform.OS === 'web' ? '/' : '/explorar'))}>
         <ChevronLeft size={22} color={colors.marron} />
       </Pressable>
       <View style={styles.flex}>
