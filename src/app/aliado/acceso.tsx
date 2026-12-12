@@ -73,7 +73,7 @@ export default function AccesoPanel() {
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="email-address"
-              placeholder="tulocal@correo.com"
+              placeholder={equipo ? 'tu@correo.com' : 'tulocal@correo.com'}
               placeholderTextColor={colors.marronSuave}
               style={styles.input}
             />
@@ -116,7 +116,7 @@ export default function AccesoPanel() {
       )}
     </>
   );
-  const registro = (
+  const registro = equipo ? null : (
     <Txt style={[styles.centro, { paddingBottom: insets.bottom + 16 }]}>
       ¿Aún no eres aliado?{' '}
       <Txt variant="link" onPress={() => router.replace('/aliado')}>
@@ -129,7 +129,8 @@ export default function AccesoPanel() {
     return (
       <PantallaDividida
         etiqueta={equipo ? 'ADMIN' : 'COMERCIOS'}
-        titulo={titulo}
+        titulo={equipo ? 'Panel del' : 'Tu panel de'}
+        acento={equipo ? 'equipo' : 'aliado'}
         lead={lead}
         encabezado={{
           titulo: enviado ? 'Revisa tu correo' : 'Entra a tu panel',
