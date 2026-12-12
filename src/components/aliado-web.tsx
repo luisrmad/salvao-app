@@ -21,8 +21,10 @@ export function PantallaDividida({
   titulo,
   lead,
   lateral,
+  encabezado,
   children,
 }: {
+  encabezado?: { titulo: string; texto?: string };
   etiqueta?: string;
   titulo: string;
   lead: string;
@@ -48,7 +50,15 @@ export function PantallaDividida({
         </View>
       </ScrollView>
       <ScrollView {...scrollDefaults} style={styles.derecha} contentContainerStyle={styles.derechaContenido}>
-        <View style={styles.derechaInterior}>{children}</View>
+        <View style={[styles.derechaInterior, encabezado && styles.tarjeta]}>
+          {encabezado ? (
+            <View style={styles.encabezado}>
+              <Txt variant="display">{encabezado.titulo}</Txt>
+              {encabezado.texto ? <Txt variant="muted">{encabezado.texto}</Txt> : null}
+            </View>
+          ) : null}
+          {children}
+        </View>
       </ScrollView>
     </View>
   );
@@ -72,5 +82,15 @@ const styles = StyleSheet.create({
   lead: { fontSize: 17, lineHeight: 26 },
   derecha: { flex: 6 },
   derechaContenido: { flexGrow: 1, justifyContent: 'center', paddingVertical: 56, paddingHorizontal: 48 },
-  derechaInterior: { maxWidth: 520, width: '100%', gap: 16 },
+  derechaInterior: { maxWidth: 520, width: '100%', gap: 16, alignSelf: 'center' },
+  tarjeta: {
+    maxWidth: 480,
+    padding: 36,
+    borderRadius: 24,
+    backgroundColor: colors.blanco,
+    borderWidth: 1,
+    borderColor: colors.borde,
+    boxShadow: '0 24px 48px -28px rgba(74, 42, 32, 0.35)',
+  },
+  encabezado: { gap: 6, marginBottom: 8 },
 });
