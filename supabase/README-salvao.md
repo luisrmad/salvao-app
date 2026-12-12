@@ -83,6 +83,6 @@ npx expo export --platform web   # genera la carpeta dist/
 ## Web publicada (panel de comercios y de administración)
 
 - Se publica en Cloudflare Pages (proyecto `salvao`, cuenta con el Gmail de Salvao): https://salvao.pages.dev
-- Comando de build: `npx expo export -p web`, carpeta de salida `dist`. Toma los valores públicos de `.env.production`.
+- Comando de build: `npm run build:web` (exporta con Expo y renombra `assets/node_modules` a `assets/vendor`, porque Cloudflare Pages no publica carpetas `node_modules`), carpeta de salida `dist`. Toma los valores públicos de `.env.production`.
 - `public/_redirects` hace que rutas como `/comercio` o `/admin` funcionen al recargar la página.
 - Cada commit en la rama de producción configurada en Cloudflare se publica solo.
