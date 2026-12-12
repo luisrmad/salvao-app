@@ -31,3 +31,6 @@ export const SOPORTE = {
 // Google y Apple se muestran solo cuando estén configurados en Supabase (Authentication → Providers).
 export const LOGIN_GOOGLE = process.env.EXPO_PUBLIC_LOGIN_GOOGLE === 'si';
 export const LOGIN_APPLE = process.env.EXPO_PUBLIC_LOGIN_APPLE === 'si';
+
+// RIF del emprendimiento, se muestra en el pie de la web.
+export const RIF = process.env.EXPO_PUBLIC_RIF ?? '';

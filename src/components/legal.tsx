@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { BottomBar, Btn, NumberBullet, scrollDefaults, Txt } from '@/components/ui';
 import { mensajeDeError } from '@/lib/supabase';
+import { RIF } from '@/plan';
 import { colors, radius, screenPadding } from '@/theme';
 
 // Resumen de términos y privacidad (C29). Texto provisional: lo debe revisar un abogado antes de lanzar.
@@ -97,6 +98,11 @@ export function Legal({ onAceptar }: { onAceptar?: () => Promise<void> }) {
             </View>
           </View>
         ))}
+        {RIF ? (
+          <Txt variant="small" style={styles.rif}>
+            Salvao · RIF {RIF}
+          </Txt>
+        ) : null}
       </ScrollView>
       {onAceptar ? (
         <BottomBar>
@@ -126,4 +132,5 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: screenPadding, paddingBottom: 24, gap: 16 },
   punto: { flexDirection: 'row', gap: 12 },
   nota: { marginBottom: 10 },
+  rif: { marginTop: 8 },
 });
