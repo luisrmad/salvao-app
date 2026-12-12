@@ -26,6 +26,14 @@ export const fonts = {
   bodyBold: 'PlusJakartaSans_700Bold',
 };
 
+// Tipografía de los paneles (comercio, admin, registro de locales): una sola familia, más sobria y legible
+// que Rubik para tablas, cifras y formularios. El logo "salvao" sigue en Rubik.
+export const fontsPanel = {
+  titulo: 'PlusJakartaSans_800ExtraBold',
+  bold: 'PlusJakartaSans_700Bold',
+  semi: 'PlusJakartaSans_600SemiBold',
+};
+
 export const radius = { card: 18, button: 14, pill: 999 };
 
 export const screenPadding = 20;

@@ -1,5 +1,5 @@
 import { LucideIcon } from 'lucide-react-native';
-import { ReactNode } from 'react';
+import { createContext, ReactNode, useContext } from 'react';
 import {
   Alert,
   Pressable,
@@ -15,7 +15,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Caja, Local, usd } from '@/data';
-import { colors, fonts, radius, screenPadding } from '@/theme';
+import { colors, fonts, fontsPanel, radius, screenPadding } from '@/theme';
 
 const variants = StyleSheet.create({
   logo: { fontFamily: fonts.black, fontSize: 28, color: colors.coralLogo },
@@ -41,8 +41,28 @@ type TxtProps = TextProps & {
   color?: string;
 };
 
+// true dentro de los paneles: cambia Rubik por Plus Jakarta Sans (menos el logo).
+export const TipografiaPanel = createContext(false);
+
+const fuentePanel: Record<string, string> = {
+  [fonts.black]: fontsPanel.titulo,
+  [fonts.bold]: fontsPanel.bold,
+};
+
 export function Txt({ variant = 'body', color, style, ...props }: TxtProps) {
-  return <Text {...props} style={[variants[variant], color ? { color } : null, style]} />;
+  const panel = useContext(TipografiaPanel);
+  const estilo = [variants[variant], color ? { color } : null, style];
+  if (!panel || variant === 'logo') return <Text {...props} style={estilo} />;
+  const plano: TextStyle = StyleSheet.flatten(estilo) ?? {};
+  const familia = plano.fontFamily && fuentePanel[plano.fontFamily];
+  if (!familia) return <Text {...props} style={estilo} />;
+  const titulo = familia === fontsPanel.titulo || (plano.fontSize ?? 0) >= 19;
+  return (
+    <Text
+      {...props}
+      style={[plano, { fontFamily: familia, letterSpacing: plano.letterSpacing ?? (titulo ? -0.4 : -0.1) }]}
+    />
+  );
 }
 
 export function proximamente() {
@@ -161,10 +181,7 @@ export function Prices({ caja, size = 'md' }: { caja: Caja; size?: 'md' | 'lg' }
       <Txt variant="small" style={styles.tachado}>
         {usd(caja.precioVitrina)}
       </Txt>
-      <Txt
-        variant={size === 'lg' ? 'display' : 'h2'}
-        color={colors.rojoPrecio}
-        style={{ fontFamily: fonts.black }}>
+      <Txt variant={size === 'lg' ? 'display' : 'h2'} color={colors.rojoPrecio} style={{ fontFamily: fonts.black }}>
         {usd(caja.precio)}
       </Txt>
     </View>
@@ -181,7 +198,15 @@ export function LocalAvatar({ local, size = 40 }: { local: Local; size?: number 
   );
 }
 
-export function NumberBullet({ n, background = colors.marron, color = colors.blanco }: { n: number; background?: string; color?: string }) {
+export function NumberBullet({
+  n,
+  background = colors.marron,
+  color = colors.blanco,
+}: {
+  n: number;
+  background?: string;
+  color?: string;
+}) {
   return (
     <View style={[styles.bullet, { backgroundColor: background }]}>
       <Txt variant="h3" color={color} style={styles.bulletText}>
@@ -219,9 +244,7 @@ export function SectionHeader({
 
 export function BottomBar({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
-  return (
-    <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>{children}</View>
-  );
+  return <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>{children}</View>;
 }
 
 export const scrollDefaults: ScrollViewProps = {

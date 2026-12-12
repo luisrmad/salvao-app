@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PantallaDividida, useEscritorio } from '@/components/aliado-web';
 import { MarcaComercios } from '@/components/comercio-ui';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -22,6 +23,7 @@ export default function AccesoPanel() {
   const [enviado, setEnviado] = useState(false);
   const [codigo, setCodigo] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const escritorio = useEscritorio();
 
   const pedirCodigo = async () => {
     if (!/^\S+@\S+\.\S+$/.test(correo.trim())) {
@@ -54,81 +56,99 @@ export default function AccesoPanel() {
     }
   };
 
+  const titulo = equipo ? 'Panel del equipo' : 'Tu panel de aliado';
+  const lead = equipo
+    ? 'Aprueba locales, confirma sus pagos y revisa reportes.'
+    : 'Publica tus cajas, confirma pagos y entrega en mostrador.';
+  const formulario = (
+    <>
+      {!enviado ? (
+        <>
+          <Txt variant="h3">{equipo ? 'Tu correo' : 'Correo del local'}</Txt>
+          <View style={styles.inputWrap}>
+            <Store size={20} color={colors.marronSuave} />
+            <TextInput
+              value={correo}
+              onChangeText={setCorreo}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              placeholder="tulocal@correo.com"
+              placeholderTextColor={colors.marronSuave}
+              style={styles.input}
+            />
+          </View>
+          <Btn
+            title={ocupado ? 'Enviando…' : 'Enviarme un código de acceso'}
+            disabled={ocupado}
+            onPress={() => void pedirCodigo()}
+          />
+          <Txt variant="muted" style={styles.centro}>
+            {equipo
+              ? 'Sin contraseñas. Después del código del correo te pedimos el de tu app de autenticación.'
+              : 'Sin contraseñas. Cualquiera del equipo con acceso al correo del local puede entrar.'}
+          </Txt>
+        </>
+      ) : (
+        <>
+          <Txt variant="h3">Escribe el código que enviamos a {correo.trim()}</Txt>
+          <TextInput
+            value={codigo}
+            onChangeText={(texto) => setCodigo(texto.replace(/\D/g, '').slice(0, 6))}
+            keyboardType="number-pad"
+            autoFocus
+            placeholder="000000"
+            placeholderTextColor={colors.borde}
+            style={styles.codigo}
+          />
+          <Btn
+            title={ocupado ? 'Entrando…' : volver && !equipo ? 'Continuar' : 'Entrar al panel'}
+            disabled={codigo.length < 6 || ocupado}
+            onPress={() => void entrar()}
+          />
+          <Txt variant="muted" style={styles.centro}>
+            El código vence en 10 minutos. Revisa también la carpeta de spam.
+          </Txt>
+          <Pressable style={styles.link} onPress={() => setEnviado(false)}>
+            <Txt variant="link">Usar otro correo</Txt>
+          </Pressable>
+        </>
+      )}
+    </>
+  );
+  const registro = (
+    <Txt style={[styles.centro, { paddingBottom: insets.bottom + 16 }]}>
+      ¿Aún no eres aliado?{' '}
+      <Txt variant="link" onPress={() => router.replace('/aliado')}>
+        Registra tu local
+      </Txt>
+    </Txt>
+  );
+
+  if (escritorio) {
+    return (
+      <PantallaDividida etiqueta={equipo ? 'ADMIN' : 'COMERCIOS'} titulo={titulo} lead={lead}>
+        {formulario}
+        {registro}
+      </PantallaDividida>
+    );
+  }
+
   return (
     <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <StatusBar style="light" />
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.scroll}>
         <View style={[styles.hero, { paddingTop: insets.top + 40 }]}>
           <MarcaComercios etiqueta={equipo ? 'ADMIN' : 'COMERCIOS'} />
-          <Txt style={styles.titulo}>{equipo ? 'Panel del equipo' : 'Tu panel de aliado'}</Txt>
+          <Txt style={styles.titulo}>{titulo}</Txt>
           <Txt color={colors.cremaOscura} style={styles.lead}>
-            {equipo
-              ? 'Aprueba locales, confirma sus pagos y revisa reportes.'
-              : 'Publica tus cajas, confirma pagos y entrega en mostrador.'}
+            {lead}
           </Txt>
         </View>
 
-        <View style={styles.body}>
-          {!enviado ? (
-            <>
-              <Txt variant="h3">{equipo ? 'Tu correo' : 'Correo del local'}</Txt>
-              <View style={styles.inputWrap}>
-                <Store size={20} color={colors.marronSuave} />
-                <TextInput
-                  value={correo}
-                  onChangeText={setCorreo}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  keyboardType="email-address"
-                  placeholder="tulocal@correo.com"
-                  placeholderTextColor={colors.marronSuave}
-                  style={styles.input}
-                />
-              </View>
-              <Btn
-                title={ocupado ? 'Enviando…' : 'Enviarme un código de acceso'}
-                disabled={ocupado}
-                onPress={() => void pedirCodigo()}
-              />
-              <Txt variant="muted" style={styles.centro}>
-                {equipo
-                  ? 'Sin contraseñas. Después del código del correo te pedimos el de tu app de autenticación.'
-                  : 'Sin contraseñas. Cualquiera del equipo con acceso al correo del local puede entrar.'}
-              </Txt>
-            </>
-          ) : (
-            <>
-              <Txt variant="h3">Escribe el código que enviamos a {correo.trim()}</Txt>
-              <TextInput
-                value={codigo}
-                onChangeText={(texto) => setCodigo(texto.replace(/\D/g, '').slice(0, 6))}
-                keyboardType="number-pad"
-                autoFocus
-                placeholder="000000"
-                placeholderTextColor={colors.borde}
-                style={styles.codigo}
-              />
-              <Btn
-                title={ocupado ? 'Entrando…' : volver && !equipo ? 'Continuar' : 'Entrar al panel'}
-                disabled={codigo.length < 6 || ocupado}
-                onPress={() => void entrar()}
-              />
-              <Txt variant="muted" style={styles.centro}>
-                El código vence en 10 minutos. Revisa también la carpeta de spam.
-              </Txt>
-              <Pressable style={styles.link} onPress={() => setEnviado(false)}>
-                <Txt variant="link">Usar otro correo</Txt>
-              </Pressable>
-            </>
-          )}
-        </View>
+        <View style={styles.body}>{formulario}</View>
 
-        <Txt style={[styles.centro, { paddingBottom: insets.bottom + 16 }]}>
-          ¿Aún no eres aliado?{' '}
-          <Txt variant="link" onPress={() => router.replace('/aliado')}>
-            Registra tu local
-          </Txt>
-        </Txt>
+        {registro}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -137,8 +157,19 @@ export default function AccesoPanel() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.marron },
   scroll: { flexGrow: 1, backgroundColor: colors.crema },
-  hero: { backgroundColor: colors.marron, paddingHorizontal: screenPadding + 4, paddingBottom: 48, gap: 14 },
-  titulo: { fontFamily: fonts.black, fontSize: 32, lineHeight: 38, color: colors.blanco, marginTop: 18 },
+  hero: {
+    backgroundColor: colors.marron,
+    paddingHorizontal: screenPadding + 4,
+    paddingBottom: 48,
+    gap: 14,
+  },
+  titulo: {
+    fontFamily: fonts.black,
+    fontSize: 32,
+    lineHeight: 38,
+    color: colors.blanco,
+    marginTop: 18,
+  },
   lead: { fontSize: 16, lineHeight: 23 },
   body: {
     flex: 1,
@@ -161,7 +192,12 @@ const styles = StyleSheet.create({
     borderColor: colors.coral,
     backgroundColor: colors.blanco,
   },
-  input: { flex: 1, fontFamily: fonts.body, fontSize: 17, color: colors.marron },
+  input: {
+    flex: 1,
+    fontFamily: fonts.body,
+    fontSize: 17,
+    color: colors.marron,
+  },
   codigo: {
     minHeight: 64,
     borderRadius: radius.button,

@@ -62,7 +62,14 @@ export default function SolicitudEnviada() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   gap: { gap: 6 },
-  screen: { flex: 1, backgroundColor: colors.crema, paddingHorizontal: screenPadding },
+  screen: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
+    backgroundColor: colors.crema,
+    paddingHorizontal: screenPadding,
+  },
   content: { gap: 24 },
   card: {
     gap: 16,
