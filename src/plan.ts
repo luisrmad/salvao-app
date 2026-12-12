@@ -5,8 +5,8 @@ export const COMISION = 0.15; // 15% del precio Salvao de cada caja vendida
 
 export type Membresia = 'mensual' | 'anual';
 export const MEMBRESIA: Record<Membresia, { precio: number; etiqueta: string }> = {
-  mensual: { precio: 4.99, etiqueta: 'al mes' },
-  anual: { precio: 49, etiqueta: 'al año' },
+  mensual: { precio: 6.99, etiqueta: 'al mes' },
+  anual: { precio: 69, etiqueta: 'al año' },
 };
 
 export type CicloCobro = 'quincenal' | 'mensual';
