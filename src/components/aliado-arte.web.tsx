@@ -29,7 +29,7 @@ const STICKERS = [
 
 export function DecoracionAliado() {
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="none" aria-hidden style={StyleSheet.absoluteFill}>
       <View style={styles.brillo} />
       <View style={styles.brillo2} />
       {STICKERS.map(({ emoji, size, rotar, fondo, ...pos }) => (
