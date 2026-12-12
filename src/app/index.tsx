@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   blob: { position: 'absolute', borderRadius: 999 },
   blobMango: { width: 340, height: 340, top: -70, right: -110, backgroundColor: colors.mangoClaro },
   blobRosa: { width: 170, height: 170, top: 170, left: -85, backgroundColor: '#FBD8D5' },
-  logo: { fontFamily: fonts.black, fontSize: 52, lineHeight: 60, color: colors.coralLogo },
+  logo: { fontFamily: fonts.logo, fontSize: 52, lineHeight: 60, color: colors.coralLogo },
   hero: { height: 220, marginTop: 24, justifyContent: 'center' },
   cardBack: {
     position: 'absolute',

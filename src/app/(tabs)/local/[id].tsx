@@ -40,7 +40,7 @@ export default function LocalScreen() {
 
   return (
     <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
-      <Foto color={local.color} label="FOTO REAL DEL LOCAL" height={190 + insets.top} style={styles.foto}>
+      <Foto color={local.color} local={local} emojiSize={56} height={190 + insets.top} style={styles.foto}>
         <View style={[styles.actions, { top: insets.top + 8 }]}>
           <CircleBtn icon={ChevronLeft} label="Volver" onPress={() => router.back()} />
           <View style={styles.row}>

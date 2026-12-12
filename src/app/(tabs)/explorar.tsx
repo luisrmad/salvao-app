@@ -26,7 +26,7 @@ import { Caja, Categoria, descuento, Local, ventana } from "@/data";
 import { useAuth } from "@/lib/auth";
 import { useCatalogo } from "@/lib/catalogo";
 import { useUbicacion } from "@/lib/ubicacion";
-import { colors, fonts, radius, screenPadding } from "@/theme";
+import { colors, fonts, radius, screenPadding, sombra } from "@/theme";
 
 const categorias: ("Todo" | Categoria)[] = [
   "Todo",
@@ -53,7 +53,7 @@ function CajaCard({
       onPress={() => abrirCaja(caja)}
       style={[styles.cajaCard, { width: ancho }]}
     >
-      <Foto color={local.color} label="FOTO REAL DEL LOCAL" height={110}>
+      <Foto color={local.color} local={local} height={120}>
         <View style={styles.cajaBadges}>
           <Pill background={colors.mango}>-{descuento(caja)}%</Pill>
           <Pill background={colors.marron} color={colors.blanco}>
@@ -90,7 +90,7 @@ function CajaCard({
 function CercaRow({ caja, local }: { caja: Caja; local: Local }) {
   return (
     <Pressable onPress={() => abrirCaja(caja)} style={styles.cercaRow}>
-      <Foto color={local.color} style={styles.cercaFoto} />
+      <Foto color={local.color} local={local} emojiSize={26} style={styles.cercaFoto} />
       <View style={styles.flex}>
         <Txt variant="h3" numberOfLines={1}>
           {local.nombre}
@@ -147,54 +147,78 @@ export default function Explorar() {
   return (
     <ScrollView
       {...scrollDefaults}
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 24 }}
+      contentContainerStyle={{ paddingBottom: 24 }}
     >
-      <View style={styles.header}>
-        <Txt variant="logo">salvao</Txt>
-        <View style={styles.row}>
+      <View style={[styles.hero, { paddingTop: insets.top + 10 }]}>
+        <View style={styles.heroGlow} pointerEvents="none" />
+        <Txt style={[styles.sticker, styles.stickerUno]} pointerEvents="none">
+          🥐
+        </Txt>
+        <Txt style={[styles.sticker, styles.stickerDos]} pointerEvents="none">
+          🍰
+        </Txt>
+        <View style={styles.header}>
+          <Txt variant="logo" color={colors.mango}>
+            salvao
+          </Txt>
+          <View style={styles.row}>
+            <Pressable
+              style={styles.zona}
+              onPress={() => router.push("/ubicacion")}
+            >
+              <MapPin size={16} color={colors.mango} />
+              <Txt
+                variant="bodyBold"
+                color={colors.crema}
+                numberOfLines={1}
+                style={styles.zonaTexto}
+              >
+                {zona}
+              </Txt>
+              <ChevronDown size={16} color={colors.crema} />
+            </Pressable>
+            <Pressable
+              accessibilityLabel="Avisos"
+              style={styles.iconBtn}
+              onPress={() => router.push("/notificaciones")}
+            >
+              <Bell size={20} color={colors.crema} />
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.saludo}>
+          <Txt variant="display" color={colors.crema}>
+            {nombre ? `¡Épale, ${nombre}!` : "¡Épale!"}
+          </Txt>
+          <Txt variant="h2" color={colors.crema} style={styles.pregunta}>
+            ¿Qué provoca{" "}
+            <Txt variant="h2" color={colors.mango} style={styles.acento}>
+              rescatar
+            </Txt>{" "}
+            hoy?
+          </Txt>
+        </View>
+
+        <View style={styles.buscador}>
           <Pressable
-            style={styles.zona}
-            onPress={() => router.push("/ubicacion")}
+            style={styles.input}
+            onPress={() => router.push("/buscar")}
+            accessibilityRole="search"
           >
-            <MapPin size={16} color={colors.coral} />
-            <Txt variant="bodyBold" numberOfLines={1} style={styles.zonaTexto}>
-              {zona}
+            <Search size={18} color={colors.marronSuave} />
+            <Txt color={colors.marronSuave} style={styles.inputText}>
+              Buscar locales o comida
             </Txt>
-            <ChevronDown size={16} color={colors.marron} />
           </Pressable>
           <Pressable
-            accessibilityLabel="Avisos"
-            style={styles.iconBtn}
-            onPress={() => router.push("/notificaciones")}
+            accessibilityLabel="Ver mapa"
+            style={styles.mapBtn}
+            onPress={() => router.push("/mapa")}
           >
-            <Bell size={20} color={colors.marron} />
+            <Map size={20} color={colors.marron} />
           </Pressable>
         </View>
-      </View>
-
-      <View style={styles.saludo}>
-        <Txt variant="display">{nombre ? `¡Épale, ${nombre}!` : "¡Épale!"}</Txt>
-        <Txt variant="muted">¿Qué provoca rescatar hoy?</Txt>
-      </View>
-
-      <View style={styles.buscador}>
-        <Pressable
-          style={styles.input}
-          onPress={() => router.push("/buscar")}
-          accessibilityRole="search"
-        >
-          <Search size={18} color={colors.marronSuave} />
-          <Txt color={colors.marronSuave} style={styles.inputText}>
-            Buscar locales o comida
-          </Txt>
-        </Pressable>
-        <Pressable
-          accessibilityLabel="Ver mapa"
-          style={styles.mapBtn}
-          onPress={() => router.push("/mapa")}
-        >
-          <Map size={20} color={colors.marron} />
-        </Pressable>
       </View>
 
       <ScrollView
@@ -352,6 +376,27 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
+  hero: {
+    backgroundColor: colors.marron,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    paddingBottom: 22,
+    overflow: "hidden",
+  },
+  heroGlow: {
+    position: "absolute",
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    top: -90,
+    right: -80,
+    backgroundColor: "#6B3F2A",
+  },
+  sticker: { position: "absolute", fontSize: 40, lineHeight: 48 },
+  stickerUno: { top: 104, right: 20, transform: [{ rotate: "14deg" }] },
+  stickerDos: { top: 66, right: 96, fontSize: 22, lineHeight: 28, transform: [{ rotate: "-14deg" }] },
+  pregunta: { marginTop: 2 },
+  acento: { fontFamily: fonts.blackItalic },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -366,17 +411,13 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: 14,
     borderRadius: radius.pill,
-    backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    backgroundColor: "rgba(255,248,236,0.12)",
   },
   iconBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    backgroundColor: "rgba(255,248,236,0.12)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -389,7 +430,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: colors.coral,
   },
-  saludo: { paddingHorizontal: screenPadding, marginTop: 14 },
+  saludo: { paddingHorizontal: screenPadding, marginTop: 22, paddingRight: 70 },
   buscador: {
     flexDirection: "row",
     gap: 8,
@@ -402,11 +443,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     height: 50,
-    paddingHorizontal: 14,
-    borderRadius: radius.button,
+    paddingHorizontal: 16,
+    borderRadius: radius.pill,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
   },
   inputText: {
     flex: 1,
@@ -417,14 +456,12 @@ const styles = StyleSheet.create({
   mapBtn: {
     width: 50,
     height: 50,
-    borderRadius: radius.button,
-    backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    borderRadius: 25,
+    backgroundColor: colors.mango,
     alignItems: "center",
     justifyContent: "center",
   },
-  chips: { gap: 8, paddingHorizontal: screenPadding, paddingVertical: 14 },
+  chips: { gap: 8, paddingHorizontal: screenPadding, paddingTop: 18, paddingBottom: 8 },
   chip: {
     height: 40,
     paddingHorizontal: 16,
@@ -437,13 +474,12 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.marron, borderColor: colors.marron },
   chipText: { fontSize: 13 },
   vacio: { paddingHorizontal: screenPadding, paddingVertical: 16 },
-  block: { marginTop: 14 },
-  carousel: { gap: 12, paddingHorizontal: screenPadding },
+  block: { marginTop: 20 },
+  carousel: { gap: 14, paddingHorizontal: screenPadding, paddingBottom: 14 },
   cajaCard: {
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
     overflow: "hidden",
   },
   cajaBadges: {
@@ -468,10 +504,9 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
-  cercaFoto: { width: 86, height: 86, borderRadius: 12 },
+  cercaFoto: { width: 86, height: 86, borderRadius: 16 },
   cercaFooter: {
     flexDirection: "row",
     alignItems: "center",
@@ -485,8 +520,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
   medalla: {
     width: 32,
@@ -506,8 +540,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
   aliadosIcon: {
     width: 44,

@@ -54,7 +54,7 @@ export default function CajaScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
-        <Foto color={local.color} label="FOTO REAL DE UNA CAJA DEL LOCAL" height={170 + insets.top}>
+        <Foto color={local.color} local={local} emojiSize={56} height={190 + insets.top}>
           <View style={[styles.actions, { top: insets.top + 8 }]}>
             <CircleBtn icon={ChevronLeft} label="Volver" onPress={() => router.back()} />
             <View style={styles.row}>

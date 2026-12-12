@@ -1,3 +1,6 @@
+import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
+import { Fraunces_900Black } from '@expo-google-fonts/fraunces/900Black';
+import { Fraunces_900Black_Italic } from '@expo-google-fonts/fraunces/900Black_Italic';
 import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular';
 import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
 import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold';
@@ -76,7 +79,7 @@ function Rutas() {
 
   const conCuenta = !!session;
   // En la web solo hay página informativa, panel de comercios y admin: la app del cliente es solo móvil.
-  const web = Platform.OS === 'web';
+  const web = Platform.OS === 'web' && !process.env.EXPO_PUBLIC_VISTA_APP;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.crema } }}>
       {/* Sin cuenta: bienvenida y acceso */}
@@ -123,6 +126,9 @@ function Rutas() {
 
 export default function RootLayout() {
   const [fuentes, errorFuentes] = useFonts({
+    Fraunces_800ExtraBold,
+    Fraunces_900Black,
+    Fraunces_900Black_Italic,
     Rubik_700Bold,
     Rubik_900Black,
     PlusJakartaSans_400Regular,

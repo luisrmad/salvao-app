@@ -120,7 +120,7 @@ export default function Mapa() {
                 key={local.id}
                 onPress={() => router.push({ pathname: '/local/[id]', params: { id: local.id } })}
                 style={[styles.tarjeta, local.id === seleccion && styles.tarjetaActiva]}>
-                <Foto color={local.color} style={styles.tarjetaFoto} />
+                <Foto color={local.color} local={local} emojiSize={24} style={styles.tarjetaFoto} />
                 <View style={styles.tarjetaBody}>
                   <Txt variant="h3" numberOfLines={1}>
                     {local.nombre}

@@ -13,7 +13,7 @@ export function CajaFila({ caja, local }: { caja: Caja; local: Local }) {
       style={styles.fila}
       accessibilityRole="button"
       accessibilityLabel={`${local.nombre}, ${caja.nombre}`}>
-      <Foto color={local.color} label="" style={styles.foto}>
+      <Foto color={local.color} local={local} emojiSize={26} style={styles.foto}>
         <Pill background={colors.mango} style={styles.descuento}>
           -{descuento(caja)}%
         </Pill>

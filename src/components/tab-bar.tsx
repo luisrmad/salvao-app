@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Txt } from '@/components/ui';
-import { colors, radius } from '@/theme';
+import { colors, sombra } from '@/theme';
 
 const tabs: { label: string; href: Href; icon: LucideIcon; activeFor: string[] }[] = [
   { label: 'Explorar', href: '/explorar', icon: Compass, activeFor: ['/explorar', '/mapa', '/local'] },
@@ -18,10 +18,11 @@ export function TabBar() {
   const pathname = usePathname();
 
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom - 8, 8) }]}>
+    <View style={[styles.contenedor, { paddingBottom: Math.max(insets.bottom - 6, 10) }]}>
+      <View style={styles.bar}>
       {tabs.map(({ label, href, icon: Icon, activeFor }) => {
         const active = activeFor.some((path) => pathname.startsWith(path));
-        const color = active ? colors.rojoPrecio : colors.marronSuave;
+        const color = active ? colors.blanco : colors.marronSuave;
         return (
           <Pressable
             key={label}
@@ -29,34 +30,35 @@ export function TabBar() {
             accessibilityState={{ selected: active }}
             onPress={() => router.navigate(href)}
             style={[styles.tab, active && styles.tabActive]}>
-            <Icon size={22} color={color} />
+            <Icon size={21} color={active ? colors.mango : color} strokeWidth={active ? 2.4 : 2} />
             <Txt variant="h3" color={color} style={styles.label}>
               {label}
             </Txt>
           </Pressable>
         );
       })}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  contenedor: { backgroundColor: colors.crema, paddingHorizontal: 14, paddingTop: 6 },
   bar: {
     flexDirection: 'row',
     gap: 4,
     backgroundColor: colors.blanco,
-    borderTopWidth: 1,
-    borderTopColor: colors.borde,
-    paddingHorizontal: 10,
-    paddingTop: 8,
+    borderRadius: 28,
+    padding: 6,
+    ...sombra,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
-    gap: 3,
+    gap: 2,
     paddingVertical: 8,
-    borderRadius: radius.button,
+    borderRadius: 22,
   },
-  tabActive: { backgroundColor: colors.rosa },
-  label: { fontSize: 12, lineHeight: 15 },
+  tabActive: { backgroundColor: colors.marron },
+  label: { fontSize: 11, lineHeight: 14 },
 });

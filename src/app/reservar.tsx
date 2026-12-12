@@ -60,7 +60,7 @@ export default function Reservar() {
       <PasoHeader paso={1} titulo="Tu reserva" />
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
         <Card style={styles.resumen}>
-          <Foto color={local.color} label="" style={styles.foto} />
+          <Foto color={local.color} local={local} emojiSize={26} style={styles.foto} />
           <View style={styles.flex}>
             <Txt variant="h3">
               {unidades} × {caja.nombre}

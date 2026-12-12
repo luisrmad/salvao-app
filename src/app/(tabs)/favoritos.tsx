@@ -18,7 +18,7 @@ function FavoritoCard({ local, cajas, onQuitar }: { local: Local; cajas: Caja[];
     <Pressable
       onPress={() => router.push({ pathname: '/local/[id]', params: { id: local.id } })}
       style={styles.card}>
-      <Foto color={caja ? local.color : '#DDCFBF'} label="" height={caja && !ultima ? 120 : 100}>
+      <Foto color={caja ? local.color : '#DDCFBF'} local={local} height={caja && !ultima ? 120 : 100}>
         <View style={styles.cardTop}>
           {!caja ? (
             <Pill background={colors.marron} color={colors.blanco}>
