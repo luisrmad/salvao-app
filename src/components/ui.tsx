@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Caja, Local, usd } from '@/data';
+import { bolivares, Caja, Local, usd } from '@/data';
+import { useTasa } from '@/lib/catalogo';
 import { colors, fonts, fontsPanel, radius, screenPadding } from '@/theme';
 
 const variants = StyleSheet.create({
@@ -177,14 +178,28 @@ export function Pill({
 
 export function Prices({ caja, size = 'md' }: { caja: Caja; size?: 'md' | 'lg' }) {
   return (
-    <View style={styles.prices}>
-      <Txt variant="small" style={styles.tachado}>
-        {usd(caja.precioVitrina)}
-      </Txt>
-      <Txt variant={size === 'lg' ? 'display' : 'h2'} color={colors.rojoPrecio} style={{ fontFamily: fonts.black }}>
-        {usd(caja.precio)}
-      </Txt>
+    <View>
+      <View style={styles.prices}>
+        <Txt variant="small" style={styles.tachado}>
+          {usd(caja.precioVitrina)}
+        </Txt>
+        <Txt variant={size === 'lg' ? 'display' : 'h2'} color={colors.rojoPrecio} style={{ fontFamily: fonts.black }}>
+          {usd(caja.precio)}
+        </Txt>
+      </View>
+      <PrecioBs monto={caja.precio} style={styles.precioBsDerecha} />
     </View>
+  );
+}
+
+// Lo que cuesta en bolívares a la tasa oficial del BCV (Andrea, 12 dic 2026: debajo de cada precio en dólares).
+export function PrecioBs({ monto, style }: { monto: number; style?: StyleProp<TextStyle> }) {
+  const { tasa } = useTasa();
+  if (!tasa) return null;
+  return (
+    <Txt variant="small" style={[styles.precioBs, style]}>
+      {bolivares(monto, tasa)}
+    </Txt>
   );
 }
 
@@ -293,6 +308,8 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 12, lineHeight: 16 },
   prices: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   tachado: { textDecorationLine: 'line-through' },
+  precioBs: { fontSize: 12, lineHeight: 16 },
+  precioBsDerecha: { textAlign: 'right' },
   avatar: { backgroundColor: colors.marron, alignItems: 'center', justifyContent: 'center' },
   bullet: {
     width: 24,
