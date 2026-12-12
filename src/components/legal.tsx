@@ -27,11 +27,7 @@ const TERMINOS = [
     texto:
       'Solo califican quienes retiraron su caja. Se eliminan las reseñas ofensivas o falsas, no las negativas legítimas. Para usar Salvao tienes que ser mayor de 18 años.',
   },
-  {
-    titulo: 'Pana invita pana',
-    texto:
-      'Quien invita gana $1 de crédito por cada pana que haga su primer rescate con su código. El crédito lo pone Salvao, no tiene valor en efectivo y puede cambiar o terminar con aviso previo.',
-  },
+  // Si algún día se activa el beneficio por referidos (config.referidos_activos), agregar aquí sus reglas.
 ];
 
 const PRIVACIDAD = [
