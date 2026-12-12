@@ -72,7 +72,10 @@ export default function AdminInicio() {
             {fechaDia(r.tasa_fecha!)} ({r.tasa_fuente === 'manual' ? 'cargada a mano' : 'automática'}).
           </Txt>
         ) : (
-          <Txt color={colors.coral}>Todavía no hay ninguna tasa cargada.</Txt>
+          <Txt color={colors.coral}>
+            No hay tasa para hoy. Si en Últimas tasas aparece una con fecha futura, es la que el BCV ya publicó para el
+            próximo día hábil y empieza a regir ese día.
+          </Txt>
         )}
         {!tasaDeHoy ? (
           <Txt color={colors.coral}>
