@@ -16,7 +16,7 @@ import {
 import { avisar } from '@/lib/dialogo';
 import { MetodoPago, NOMBRE_METODO } from '@/lib/ordenes';
 import { mensajeDeError } from '@/lib/supabase';
-import { COMISION, DIAS_PARA_PAGAR, MEMBRESIA } from '@/plan';
+import { COMISION, DIAS_PARA_PAGAR, MEMBRESIA, SOPORTE } from '@/plan';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 type Vista = {
@@ -237,6 +237,14 @@ export default function EstadoCuenta() {
           Tienes {DIAS_PARA_PAGAR} días para pagar desde que cierra el período. Si no pagas, tu local deja de aparecer en la
           app hasta que te pongas al día.
         </Txt>
+        {salvao.data?.soporte_whatsapp || SOPORTE.correo ? (
+          <Txt variant="small" style={styles.centro}>
+            ¿Dudas con tu cobro? Escríbenos
+            {salvao.data?.soporte_whatsapp ? ` por WhatsApp al ${telefonoLocal(salvao.data.soporte_whatsapp)}` : ''}
+            {salvao.data?.soporte_whatsapp && SOPORTE.correo ? ' o' : ''}
+            {SOPORTE.correo ? ` a ${SOPORTE.correo}` : ''}.
+          </Txt>
+        ) : null}
       </ScrollView>
     </View>
   );
