@@ -33,7 +33,7 @@ const PASOS = [
     n: '01',
     titulo: 'Elige tu caja',
     texto:
-      'Panaderías, cafés y restaurantes cerca de ti publican sus cajas sorpresa con el precio y la hora de retiro.',
+      'Panaderías, cafés y restaurantes cerca de ti publican sus cajas sorpresa con el precio y el horario de retiro.',
     emoji: '🥐',
   },
   {
