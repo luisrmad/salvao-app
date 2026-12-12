@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Store } from 'lucide-react-native';
+import { Check, Store } from 'lucide-react-native';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -127,7 +127,36 @@ export default function AccesoPanel() {
 
   if (escritorio) {
     return (
-      <PantallaDividida etiqueta={equipo ? 'ADMIN' : 'COMERCIOS'} titulo={titulo} lead={lead}>
+      <PantallaDividida
+        etiqueta={equipo ? 'ADMIN' : 'COMERCIOS'}
+        titulo={titulo}
+        lead={lead}
+        encabezado={{
+          titulo: enviado ? 'Revisa tu correo' : 'Entra a tu panel',
+          texto: enviado
+            ? undefined
+            : equipo
+              ? 'Con tu correo del equipo de Salvao.'
+              : 'Con el correo con el que registraste tu local.',
+        }}
+        lateral={
+          equipo ? null : (
+            <View style={styles.puntos}>
+              {[
+                'Publica tus cajas en un minuto',
+                'Confirma los pagos de tus clientes',
+                'Entrega con un código de 4 dígitos',
+              ].map((texto) => (
+                <View key={texto} style={styles.punto}>
+                  <View style={styles.puntoIcono}>
+                    <Check size={16} color={colors.marron} strokeWidth={3} />
+                  </View>
+                  <Txt color={colors.cremaOscura}>{texto}</Txt>
+                </View>
+              ))}
+            </View>
+          )
+        }>
         {formulario}
         {registro}
       </PantallaDividida>
@@ -211,5 +240,15 @@ const styles = StyleSheet.create({
     color: colors.marron,
   },
   centro: { textAlign: 'center' },
+  puntos: { gap: 14, marginTop: 18 },
+  punto: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  puntoIcono: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.mango,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   link: { alignItems: 'center', paddingVertical: 8 },
 });
