@@ -63,14 +63,14 @@ function Bienvenida() {
               </View>
             </View>
             <View style={[styles.cardRow, styles.cardPrecios]}>
-              <Txt style={styles.cardPrice}>$3.99</Txt>
+              <Txt style={styles.cardPrice}>$5.40</Txt>
               <Txt variant="muted" style={styles.tachado}>
                 $12.00
               </Txt>
             </View>
           </View>
           <View style={styles.sello}>
-            <Txt style={styles.selloTexto}>−65%</Txt>
+            <Txt style={styles.selloTexto}>−55%</Txt>
           </View>
         </View>
       </View>
