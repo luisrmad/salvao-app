@@ -11,7 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { mensajeDeError } from '@/lib/supabase';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
-const puntos = ['Comida buena del día a precio de rescate', 'Pagas al local y retiras tú mismo'];
+const puntos = ['Comida rica a precio de rescate', 'Pagas al local y retiras tú mismo'];
 
 export default function Inicio() {
   // En la web no se compra: la página principal es informativa (la compra es solo por la app).

@@ -128,7 +128,7 @@ export default function CajaScreen() {
               <Txt variant="h3">¿Por qué es sorpresa?</Txt>
             </View>
             <Txt variant="muted">
-              El local arma la caja con productos del día que no alcanzó a vender. Siempre vale al menos{' '}
+              El local arma la caja con productos que tiene disponibles. Siempre vale al menos{' '}
               {usd(caja.precioVitrina)} en vitrina, pero el contenido cambia cada día.
             </Txt>
           </Card>

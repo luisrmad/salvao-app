@@ -16,7 +16,7 @@ const TERMINOS = [
   {
     titulo: 'Es una caja sorpresa',
     texto:
-      'El contenido cambia cada día según los productos del día que tenga el local. Puede incluir gluten, lácteos, huevo, frutos secos, maní, soya, pescado, mariscos u otros alérgenos. Si tienes una alergia o intolerancia, te recomendamos no comprar cajas sorpresa.',
+      'El contenido cambia según los productos que tenga disponibles el local. Puede incluir gluten, lácteos, huevo, frutos secos, maní, soya, pescado, mariscos u otros alérgenos. Si tienes una alergia o intolerancia, te recomendamos no comprar cajas sorpresa.',
   },
   {
     titulo: 'La reserva pagada es final',
