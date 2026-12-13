@@ -20,6 +20,8 @@ export default function AceptarTerminos() {
       <Legal
         onAceptar={async () => {
           await aceptarTerminos();
+          // Espera a que _layout habilite las rutas de la app antes de ir a permisos.
+          await new Promise((r) => setTimeout(r, 50));
           router.replace('/permisos');
         }}
       />

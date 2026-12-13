@@ -13,7 +13,16 @@ const ESPERA_REENVIO = 60;
 // C03 · Verificar código: 6 números que llegan por correo.
 export default function VerificarCodigo() {
   const { correo = '' } = useLocalSearchParams<{ correo: string }>();
-  const { verificarCodigo, enviarCodigo } = useAuth();
+  const { verificarCodigo, enviarCodigo, session, cargando, debeAceptarTerminos } = useAuth();
+
+  // Cuando ya hay sesión y llegó el perfil, vamos a términos (cuenta nueva) o a la app.
+  // Antes se iba directo a /explorar, que en cuentas nuevas está bloqueado, y el usuario
+  // quedaba atrapado en /legal sin botón "Acepto".
+  useEffect(() => {
+    if (!session || cargando) return;
+    router.dismissAll();
+    router.replace(debeAceptarTerminos ? '/terminos' : '/explorar');
+  }, [session, cargando, debeAceptarTerminos]);
   const [codigo, setCodigo] = useState('');
   const [verificando, setVerificando] = useState(false);
   const [espera, setEspera] = useState(ESPERA_REENVIO);
@@ -29,8 +38,6 @@ export default function VerificarCodigo() {
     setVerificando(true);
     try {
       await verificarCodigo(correo, valor);
-      router.dismissAll();
-      router.replace('/explorar');
     } catch {
       Alert.alert('Código incorrecto', 'Revisa el código o pide uno nuevo. Vence a los 10 minutos.');
       setCodigo('');

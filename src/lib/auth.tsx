@@ -116,7 +116,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!terminosVigentes) return;
         const { error } = await supabase.rpc('aceptar_terminos', { p_version: terminosVigentes });
         if (error) throw error;
-        await queryClient.invalidateQueries({ queryKey: ['perfil', userId] });
+        // Actualiza el perfil en memoria ya, para que las rutas protegidas se abran antes de navegar.
+        queryClient.setQueryData<Perfil | null>(['perfil', userId], (p) =>
+          p ? { ...p, terminos_version: terminosVigentes, terminos_aceptados_en: new Date().toISOString() } : p
+        );
+        void queryClient.invalidateQueries({ queryKey: ['perfil', userId] });
       },
 
       salir: async () => {

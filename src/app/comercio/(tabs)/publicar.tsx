@@ -86,6 +86,8 @@ function aBorrador(p: Plantilla, dia: Borrador['dia'], cantidad: number): Borrad
   };
 }
 
+const MIN_DESCRIPCION = 10;
+
 function manana() {
   return fechaCaracas(new Date(Date.now() + 86_400_000));
 }
@@ -154,6 +156,13 @@ export default function Publicar() {
     }
     if (borrador.nombre.trim().length < 2) {
       avisar('Ponle nombre a la caja', 'Así la verán los clientes en la app.');
+      return;
+    }
+    if (borrador.descripcion.trim().length < MIN_DESCRIPCION) {
+      avisar(
+        'Cuéntale al cliente qué suele traer tu caja',
+        'Escribe una descripción corta antes de publicar, por ejemplo: "Casi siempre pan canilla, cachitos y algún dulce". No tiene que ser exacta: es para que quien la compre sepa qué esperar y llegue con ganas.'
+      );
       return;
     }
     const inicio = hora24(borrador.inicio);
@@ -478,7 +487,7 @@ export default function Publicar() {
           <Card style={styles.gap}>
             <View>
               <Txt variant="h3">Describe tu caja</Txt>
-              <Txt variant="muted">Lo verá el cliente tal cual lo escribas.</Txt>
+              <Txt variant="muted">Obligatoria. Cuenta qué suele traer; no tiene que ser exacto. El cliente la verá tal cual.</Txt>
             </View>
             <TextInput
               value={borrador.descripcion}
