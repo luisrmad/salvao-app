@@ -83,7 +83,7 @@ const CAJAS = [
 const PREGUNTAS = [
   {
     p: '¿Qué trae una caja?',
-    r: 'Es una sorpresa: lo que el local no vendió ese día y sigue estando bueno. Antes de comprar ya ves el local, el precio y la hora de retiro.',
+    r: 'Es una sorpresa: productos del día, en buen estado, que el local no alcanzó a vender. Antes de comprar ya ves el local, el precio y la hora de retiro.',
   },
   {
     p: '¿Cómo pago?',
@@ -244,8 +244,8 @@ export function LandingWeb() {
             <path d="M4 16 C 60 4, 110 22, 160 12 S 260 6, 296 14" />
           </svg>
           <p className="lead">
-            El pan, los dulces y la comida buena que sobra hoy en tu panadería o restaurante favorito, en cajas sorpresa
-            a precio de rescate. Tú comes rico, el local recupera y nada se bota.
+            El pan, los dulces y la comida del día de tu panadería o restaurante favorito, en cajas sorpresa a precio de
+            rescate. Tú comes rico, el local aprovecha todo lo que preparó y nada se bota.
           </p>
           <Tiendas />
           <ul className="chips">
@@ -281,7 +281,7 @@ export function LandingWeb() {
       <section className="manifiesto">
         <div className="contenedor">
           <p>
-            Lo que sobra hoy, <em>alguien lo disfruta hoy.</em>
+            Lo que se prepara hoy, <em>se disfruta hoy.</em>
           </p>
           <div className="manifiesto-emojis" aria-hidden="true">
             <span>🥐</span>
