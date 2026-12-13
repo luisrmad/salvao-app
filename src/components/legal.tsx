@@ -26,7 +26,7 @@ const TERMINOS = [
   {
     titulo: 'Reseñas y buen uso',
     texto:
-      'Solo califican quienes retiraron su caja. Se eliminan las reseñas ofensivas o falsas, no las negativas legítimas. Para usar Salvao tienes que ser mayor de 18 años.',
+      'Solo califican quienes retiraron su caja. Se eliminan las reseñas ofensivas o falsas, no las negativas legítimas. Salvao puede suspender las cuentas que incumplan estos términos (por ejemplo, comprobantes de pago falsos, insultos o apartar cajas sin pagar una y otra vez); si crees que fue un error, escríbenos a soporte. Para usar Salvao tienes que ser mayor de 18 años.',
   },
   // Si algún día se activa el beneficio por referidos (config.referidos_activos), agregar aquí sus reglas.
 ];

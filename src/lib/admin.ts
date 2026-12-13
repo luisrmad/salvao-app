@@ -14,6 +14,7 @@ export type LocalAdmin = Fn['admin_locales']['Returns'][number];
 export type ReporteAdmin = Fn['admin_reportes']['Returns'][number];
 export type ResenaAdmin = Fn['admin_resenas_reportadas']['Returns'][number];
 export type MiembroEquipo = Fn['admin_equipo']['Returns'][number];
+export type UsuarioAdmin = Fn['admin_usuarios']['Returns'][number];
 export type EstadoLocal = Database['public']['Enums']['estado_local'];
 
 export const CATEGORIAS = ['Panaderías', 'Pastelerías y dulces', 'Restaurantes', 'Cafés', 'Mercados'] as const;
@@ -76,6 +77,25 @@ export const useLocalesAdmin = () => useLista('locales', () => supabase.rpc('adm
 export const useReportesAdmin = () => useLista('reportes', () => supabase.rpc('admin_reportes'));
 export const useResenasAdmin = () => useLista('resenas', () => supabase.rpc('admin_resenas_reportadas'));
 export const useEquipoAdmin = () => useLista('equipo', () => supabase.rpc('admin_equipo'));
+export const useUsuariosAdmin = (buscar: string) =>
+  useQuery({
+    queryKey: ['admin', 'usuarios', buscar],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('admin_usuarios', { p_buscar: buscar });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+export const useHistorialAdmin = (tipo: 'usuario' | 'local', id: string, activo: boolean) =>
+  useQuery({
+    queryKey: ['admin', 'historial', tipo, id],
+    enabled: activo,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('admin_historial', { p_tipo: tipo, p_id: id });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
 export function useTasasRecientes() {
   return useLista('tasas', () => supabase.from('tasas_bcv').select('*').order('fecha', { ascending: false }).limit(10));
@@ -105,6 +125,11 @@ export const useRechazarSolicitud = () =>
 
 export const useConfirmarPagoEstadoCuenta = () =>
   useAccion((id: string) => supabase.rpc('confirmar_pago_estado_cuenta', { p_estado: id }));
+
+export const useSuspenderUsuario = () =>
+  useAccion((v: { id: string; suspender: boolean; motivo: string }) =>
+    supabase.rpc('admin_suspender_usuario', { p_usuario: v.id, p_suspender: v.suspender, p_motivo: v.motivo }),
+  );
 
 export const useCambiarEstadoLocal = () =>
   useAccion((v: { id: string; estado: EstadoLocal }) =>
