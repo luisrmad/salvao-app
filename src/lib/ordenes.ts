@@ -24,7 +24,8 @@ export function useMisOrdenes() {
   useEffect(() => {
     if (!userId) return;
     const canal = supabase
-      .channel(`ordenes-cliente-${userId}`)
+      // Nombre único por pantalla: supabase.channel() reutiliza un canal con el mismo nombre ya suscrito y falla.
+      .channel(`ordenes-cliente-${userId}-${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'ordenes', filter: `cliente_id=eq.${userId}` },

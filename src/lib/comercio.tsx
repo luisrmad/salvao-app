@@ -97,7 +97,7 @@ export function ComercioProvider({ locales, children }: { locales: MiLocal[]; ch
   // Tiempo real: cualquier cambio en órdenes o publicaciones del local refresca el panel.
   useEffect(() => {
     const canal = supabase
-      .channel(`panel-${localId}`)
+      .channel(`panel-${localId}-${Math.random().toString(36).slice(2)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ordenes', filter: `local_id=eq.${localId}` }, () =>
         queryClient.invalidateQueries({ queryKey: ['panel', localId] })
       )
