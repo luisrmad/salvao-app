@@ -158,7 +158,7 @@ export default function Explorar() {
           🍰
         </Txt>
         <View style={styles.header}>
-          <Txt variant="logo" color={colors.mango}>
+          <Txt variant="logo" color={colors.crema}>
             salvao
           </Txt>
           <View style={styles.row}>

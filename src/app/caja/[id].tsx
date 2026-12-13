@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
   badges: { flexDirection: 'row', gap: 6, marginTop: 12 },
   local: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 8 },
   precios: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  precio: { fontFamily: fonts.black, fontSize: 32, lineHeight: 40, color: colors.rojoPrecio },
+  precio: { fontFamily: fonts.bold, letterSpacing: -0.8, fontSize: 32, lineHeight: 40, color: colors.rojoPrecio },
   tachado: { textDecorationLine: 'line-through' },
   retiro: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, backgroundColor: colors.mangoClaro },
   reloj: {

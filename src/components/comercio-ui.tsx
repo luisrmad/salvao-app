@@ -192,7 +192,7 @@ export function Sello({ children, fondo, aro }: { children: ReactNode; fondo: st
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   marca: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  logo: { fontFamily: fonts.black, fontSize: 30, lineHeight: 36, color: '#FF8A8F' },
+  logo: { fontFamily: fonts.logo, fontSize: 30, lineHeight: 36, color: colors.crema },
   badge: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: colors.mango },
   header: {
     flexDirection: 'row',

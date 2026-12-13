@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   metodoText: { fontSize: 13 },
   pago: { gap: 14 },
   dato: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  monto: { fontFamily: fonts.black, fontSize: 28, lineHeight: 36, color: colors.rojoPrecio },
+  monto: { fontFamily: fonts.bold, letterSpacing: -0.6, fontSize: 28, lineHeight: 36, color: colors.rojoPrecio },
   nota: { padding: 12, borderRadius: 12, backgroundColor: colors.cremaOscura },
   copiar: {
     paddingHorizontal: 12,

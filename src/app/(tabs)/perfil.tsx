@@ -16,7 +16,7 @@ import {
 import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Chiguire } from '@/components/chiguire';
+import { Avatar, nombreAvatar } from '@/components/avatares';
 import { Pill, scrollDefaults, Txt } from '@/components/ui';
 import { usd } from '@/data';
 import { useAuth } from '@/lib/auth';
@@ -132,7 +132,7 @@ export default function Perfil() {
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
       <View style={styles.header}>
         <View>
-          <Chiguire size={84} background={perfil?.avatar_color ?? colors.mangoClaro} />
+          <Avatar id={perfil?.avatar} size={84} background={perfil?.avatar_color ?? colors.mangoClaro} />
           <Pressable accessibilityLabel="Personalizar avatar" style={styles.editar} onPress={() => router.push('/cuenta')}>
             <Pencil size={13} color={colors.blanco} />
           </Pressable>
@@ -140,6 +140,9 @@ export default function Perfil() {
         <View style={styles.flex}>
           <Txt variant="display" style={styles.nombre} numberOfLines={2}>
             {perfil?.nombre || 'Rescatista'}
+          </Txt>
+          <Txt variant="muted" numberOfLines={1}>
+            {nombreAvatar(perfil?.avatar)}
           </Txt>
           <Pill background={colors.verdeClaro} color={colors.verde}>
             Rescatista · {nivel(cajas)}
@@ -262,7 +265,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blanco,
     ...sombra,
   },
-  statValue: { fontFamily: fonts.black },
+  statValue: { fontFamily: fonts.bold, letterSpacing: -0.8 },
   racha: {
     flexDirection: 'row',
     alignItems: 'center',

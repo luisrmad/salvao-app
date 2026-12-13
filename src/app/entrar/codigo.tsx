@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blanco,
     textAlign: 'center',
     letterSpacing: 10,
-    fontFamily: fonts.black,
+    fontFamily: fonts.bold,
     fontSize: 30,
     color: colors.marron,
   },

@@ -4,7 +4,7 @@ import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { Chiguire } from '@/components/chiguire';
+import { Avatar, AVATARES, nombreAvatar } from '@/components/avatares';
 import { Header } from '@/components/header';
 import { BottomBar, Btn, scrollDefaults, Txt } from '@/components/ui';
 import { telefonoE164, telefonoLocal } from '@/data';
@@ -21,6 +21,7 @@ export default function Cuenta() {
   const [nombre, setNombre] = useState(perfil?.nombre ?? '');
   const [telefono, setTelefono] = useState(telefonoLocal(perfil?.telefono));
   const [color, setColor] = useState(perfil?.avatar_color ?? COLORES_AVATAR[0]);
+  const [avatar, setAvatar] = useState(perfil?.avatar ?? 'chiguire');
   const [guardando, setGuardando] = useState(false);
 
   const telefonoNuevo = telefono.trim() ? telefonoE164(telefono) : null;
@@ -28,14 +29,15 @@ export default function Cuenta() {
   const cambio =
     nombre.trim() !== (perfil?.nombre ?? '') ||
     (telefonoNuevo ?? null) !== (perfil?.telefono ?? null) ||
-    color !== perfil?.avatar_color;
+    color !== perfil?.avatar_color ||
+    avatar !== (perfil?.avatar ?? 'chiguire');
 
   const guardar = async () => {
     if (!session) return;
     setGuardando(true);
     const { error } = await supabase
       .from('perfiles')
-      .update({ nombre: nombre.trim().slice(0, 60) || null, telefono: telefonoNuevo, avatar_color: color })
+      .update({ nombre: nombre.trim().slice(0, 60) || null, telefono: telefonoNuevo, avatar, avatar_color: color })
       .eq('id', session.user.id);
     setGuardando(false);
     if (error) {
@@ -77,9 +79,32 @@ export default function Cuenta() {
       <Header titulo="Información de cuenta" />
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
         <View style={styles.avatar}>
-          <Chiguire size={96} background={color} />
+          <Avatar id={avatar} size={104} background={color} />
+          <Txt variant="h2" style={styles.avatarNombre}>
+            {nombreAvatar(avatar)}
+          </Txt>
         </View>
-        <Txt variant="label">COLOR DE TU CHIGÜIRE</Txt>
+        <Txt variant="label">ESCOGE TU ANIMAL</Txt>
+        <View style={styles.animales}>
+          {AVATARES.map((a) => {
+            const activo = a.id === avatar;
+            return (
+              <Pressable
+                key={a.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected: activo }}
+                accessibilityLabel={a.nombre}
+                onPress={() => setAvatar(a.id)}
+                style={[styles.animal, activo && styles.animalActivo]}>
+                <Avatar id={a.id} size={60} background={activo ? color : colors.cremaOscura} />
+                <Txt variant="small" color={colors.marron} style={styles.animalNombre} numberOfLines={2}>
+                  {a.nombre}
+                </Txt>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Txt variant="label">COLOR DE FONDO</Txt>
         <View style={styles.colores}>
           {COLORES_AVATAR.map((c) => (
             <Pressable
@@ -147,7 +172,22 @@ export default function Cuenta() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.crema },
   content: { gap: 8, paddingHorizontal: screenPadding, paddingBottom: 24 },
-  avatar: { alignItems: 'center', marginBottom: 8 },
+  avatar: { alignItems: 'center', gap: 10, marginBottom: 8 },
+  avatarNombre: { textAlign: 'center' },
+  animales: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginBottom: 8 },
+  animal: {
+    width: '31.5%',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 12,
+    paddingHorizontal: 4,
+    borderRadius: 18,
+    backgroundColor: colors.blanco,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  animalActivo: { borderColor: colors.marron },
+  animalNombre: { textAlign: 'center', fontSize: 11, lineHeight: 14, minHeight: 28 },
   colores: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 8 },
   color: {
     width: 40,

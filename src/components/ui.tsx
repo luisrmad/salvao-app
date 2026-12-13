@@ -22,8 +22,8 @@ import { colors, fonts, fontsPanel, radius, screenPadding, sombra } from '@/them
 const variants = StyleSheet.create({
   logo: { fontFamily: fonts.logo, fontSize: 28, color: colors.coralLogo },
   display: { fontFamily: fonts.black, fontSize: 32, lineHeight: 36, letterSpacing: -0.6, color: colors.marron },
-  h1: { fontFamily: fonts.black, fontSize: 26, lineHeight: 31, letterSpacing: -0.4, color: colors.marron },
-  h2: { fontFamily: fonts.serif, fontSize: 21, lineHeight: 26, letterSpacing: -0.3, color: colors.marron },
+  h1: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, letterSpacing: -0.6, color: colors.marron },
+  h2: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 24, letterSpacing: -0.4, color: colors.marron },
   h3: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, letterSpacing: -0.2, color: colors.marron },
   body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.marron },
   bodyBold: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.marron },
@@ -207,7 +207,7 @@ export function Prices({ caja, size = 'md' }: { caja: Caja; size?: 'md' | 'lg' }
         <Txt variant="small" style={styles.tachado}>
           {usd(caja.precioVitrina)}
         </Txt>
-        <Txt variant={size === 'lg' ? 'display' : 'h2'} color={colors.rojoPrecio} style={{ fontFamily: fonts.black }}>
+        <Txt variant={size === 'lg' ? 'display' : 'h2'} color={colors.rojoPrecio} style={styles.precio}>
           {usd(caja.precio)}
         </Txt>
       </View>
@@ -339,6 +339,7 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 12, lineHeight: 16 },
   prices: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   tachado: { textDecorationLine: 'line-through' },
+  precio: { fontFamily: fonts.bold, letterSpacing: -0.6 },
   precioBs: { fontSize: 12, lineHeight: 16 },
   precioBsDerecha: { textAlign: 'right' },
   avatar: { backgroundColor: colors.marron, alignItems: 'center', justifyContent: 'center' },
