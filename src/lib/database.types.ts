@@ -499,6 +499,8 @@ export type Database = {
           avatar_color: string;
           codigo_referido: string;
           creado_en: string;
+          motivo_suspension: string | null;
+          suspendido_en: string | null;
           es_admin: boolean;
           id: string;
           nombre: string | null;
@@ -514,6 +516,8 @@ export type Database = {
           avatar_color?: string;
           codigo_referido?: string;
           creado_en?: string;
+          motivo_suspension?: string | null;
+          suspendido_en?: string | null;
           es_admin?: boolean;
           id: string;
           nombre?: string | null;
@@ -528,6 +532,8 @@ export type Database = {
           avatar_color?: string;
           codigo_referido?: string;
           creado_en?: string;
+          motivo_suspension?: string | null;
+          suspendido_en?: string | null;
           es_admin?: boolean;
           id?: string;
           nombre?: string | null;
@@ -1037,6 +1043,34 @@ export type Database = {
       admin_moderar_resena: {
         Args: { p_ocultar: boolean; p_resena: string };
         Returns: undefined;
+      };
+      admin_historial: {
+        Args: { p_tipo: string; p_id: string };
+        Returns: { accion: string; motivo: string | null; admin: string; creado_en: string }[];
+      };
+      admin_suspender_usuario: {
+        Args: { p_usuario: string; p_suspender: boolean; p_motivo: string };
+        Returns: undefined;
+      };
+      admin_usuarios: {
+        Args: { p_buscar?: string };
+        Returns: {
+          id: string;
+          nombre: string | null;
+          correo: string;
+          creado_en: string;
+          ultimo_acceso: string | null;
+          ordenes: number;
+          retiradas: number;
+          sin_pagar: number;
+          resenas: number;
+          resenas_ocultas: number;
+          reportes: number;
+          es_admin: boolean;
+          es_aliado: boolean;
+          suspendido_en: string | null;
+          motivo_suspension: string | null;
+        }[];
       };
       admin_reiniciar_segundo_factor: {
         Args: { p_admin: string };

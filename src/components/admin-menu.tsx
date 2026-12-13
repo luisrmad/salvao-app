@@ -7,6 +7,7 @@ import {
   LucideIcon,
   Store,
   UserPlus,
+  UserRound,
   Users,
 } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -25,6 +26,7 @@ const items: Item[] = [
   { label: 'Solicitudes', href: '/admin/solicitudes', icon: UserPlus, path: '/admin/solicitudes', contador: 'solicitudes' },
   { label: 'Pagos de locales', href: '/admin/pagos', icon: CircleDollarSign, path: '/admin/pagos', contador: 'pagos' },
   { label: 'Locales', href: '/admin/locales', icon: Store, path: '/admin/locales' },
+  { label: 'Usuarios', href: '/admin/usuarios', icon: UserRound, path: '/admin/usuarios' },
   { label: 'Reportes y reseñas', href: '/admin/revisar', icon: Flag, path: '/admin/revisar', contador: 'revisar' },
   { label: 'Equipo', href: '/admin/equipo', icon: Users, path: '/admin/equipo' },
 ];
