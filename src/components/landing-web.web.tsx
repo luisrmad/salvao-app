@@ -83,7 +83,7 @@ const CAJAS = [
 const PREGUNTAS = [
   {
     p: '¿Qué trae una caja?',
-    r: 'Es una sorpresa: cada día el local arma tu caja con productos del día y tú tienes la oportunidad de disfrutarlos a precio de rescate. Antes de comprar tu caja, escoges el local, el precio y el momento de retiro.',
+    r: 'Es una sorpresa: el local arma tu caja con los productos que tiene disponibles y tú tienes la oportunidad de disfrutarlos a precio de rescate. Antes de comprar tu caja, escoges el local, el precio y el momento de retiro.',
   },
   {
     p: '¿Cómo pago?',
@@ -244,7 +244,7 @@ export function LandingWeb() {
             <path d="M4 16 C 60 4, 110 22, 160 12 S 260 6, 296 14" />
           </svg>
           <p className="lead">
-            El pan, los dulces y la comida del día de tu panadería o restaurante favorito, en cajas sorpresa a precio de
+            El pan, los dulces y la comida de tu panadería o restaurante favorito, en cajas sorpresa a precio de
             rescate. Tú comes rico, el local aprovecha todo lo que preparó y nada se desperdicia.
           </p>
           <Tiendas />
