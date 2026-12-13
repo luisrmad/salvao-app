@@ -26,9 +26,14 @@ export function CajaFila({ caja, local }: { caja: Caja; local: Local }) {
           {[caja.nombre, local.distancia].filter(Boolean).join(' · ')}
         </Txt>
         <View style={styles.pie}>
-          <Txt variant="small" numberOfLines={1} color={caja.quedan === 1 ? colors.rojoPrecio : undefined} style={styles.shrink}>
-            {ventana(caja)} · {caja.quedan === 1 ? 'Última' : `Quedan ${caja.quedan}`}
-          </Txt>
+          <View style={styles.shrink}>
+            <Txt variant="small" numberOfLines={1}>
+              {ventana(caja)}
+            </Txt>
+            <Txt variant="small" numberOfLines={1} color={caja.quedan === 1 ? colors.rojoPrecio : undefined}>
+              {caja.quedan === 1 ? '¡Queda 1!' : `Quedan ${caja.quedan}`}
+            </Txt>
+          </View>
           <Prices caja={caja} />
         </View>
       </View>

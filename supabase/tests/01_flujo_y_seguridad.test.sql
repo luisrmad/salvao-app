@@ -2,7 +2,7 @@
 -- Se corren con: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(72);
+select plan(73);
 
 -- ---------- Datos de prueba (como superusuario) ----------
 -- Se parte de cero, sin los datos de ejemplo de seed.sql (todo se deshace al final).
@@ -61,6 +61,10 @@ select pg_temp.como('00000000-0000-0000-0000-00000000000b');
 select lives_ok($$ select public.actualizar_local((select v from t where k='local'),
   '{"pago_movil_banco":"0102 Banco de Venezuela","pago_movil_telefono":"+584140000000","pago_movil_rif":"J-12345678-9","titular":"Panadería Prueba C.A."}') $$,
   'el dueño guarda sus datos de pago');
+select lives_ok($$ select public.actualizar_local(v, jsonb_build_object(
+    'logo_url', 'https://abc.supabase.co/storage/v1/object/public/locales/' || v || '/logo-1.jpg',
+    'foto_url', 'https://abc.supabase.co/storage/v1/object/public/locales/' || v || '/fachada-1.jpg'))
+  from (select v from t where k='local') s $$, 'el dueño sube logo y foto del local');
 select throws_ok($$ select public.actualizar_local((select v from t where k='local'), '{"estado":"activo"}') $$,
   'P0001', 'No se puede cambiar "estado".', 'el dueño no puede cambiarse el estado');
 

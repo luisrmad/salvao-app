@@ -136,7 +136,24 @@ const EMOJI_CATEGORIA: Record<string, string> = {
   Panaderías: '🥐',
   'Pastelerías y dulces': '🍰',
   Restaurantes: '🍲',
+  Cafés: '☕',
+  Mercados: '🧺',
 };
+
+// Acompañantes del sticker cuando el local aún no tiene foto: así el espacio se ve lleno y con apetito.
+const EMOJIS_FONDO: Record<string, string[]> = {
+  Panaderías: ['🥖', '🍞', '🥯', '🧁'],
+  'Pastelerías y dulces': ['🧁', '🍩', '🍪', '🎂'],
+  Restaurantes: ['🍝', '🥘', '🍛', '🥗'],
+  Cafés: ['🥐', '🍪', '🧁', '🥯'],
+  Mercados: ['🥑', '🍎', '🥕', '🧀'],
+};
+const POSICIONES_FONDO = [
+  { top: '8%', left: '6%', rotate: '-16deg' },
+  { top: '12%', right: '8%', rotate: '14deg' },
+  { bottom: '10%', left: '14%', rotate: '10deg' },
+  { bottom: '6%', right: '16%', rotate: '-10deg' },
+] as const;
 
 // Foto del local si la subió; si no, un sticker de comida sobre el color del local (como en la web).
 export function Foto({
@@ -163,6 +180,16 @@ export function Foto({
         <Image source={{ uri: local.fotoUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
       ) : emoji ? (
         <View style={styles.fotoSticker} pointerEvents="none">
+          {(EMOJIS_FONDO[local!.categoria] ?? EMOJIS_FONDO['Panaderías']).map((e, i) => {
+            const { rotate, ...pos } = POSICIONES_FONDO[i];
+            return (
+              <Text
+                key={e}
+                style={[styles.fotoFondo, pos, { fontSize: emojiSize * 0.62, lineHeight: emojiSize * 0.8, transform: [{ rotate }] }]}>
+                {e}
+              </Text>
+            );
+          })}
           <View style={[styles.fotoBurbuja, { width: emojiSize * 1.9, height: emojiSize * 1.9, borderRadius: emojiSize }]}>
             <Text style={{ fontSize: emojiSize, lineHeight: emojiSize * 1.25 }}>{emoji}</Text>
           </View>
@@ -326,6 +353,7 @@ const styles = StyleSheet.create({
     ...sombra,
   },
   foto: { justifyContent: 'flex-end', overflow: 'hidden' },
+  fotoFondo: { position: 'absolute', opacity: 0.55 },
   fotoSticker: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   fotoBurbuja: {
     backgroundColor: 'rgba(255,255,255,0.55)',
