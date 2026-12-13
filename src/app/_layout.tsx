@@ -88,9 +88,8 @@ function Rutas() {
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.crema } }}>
       {/* Sin cuenta: bienvenida y acceso */}
-      <Stack.Protected guard={!conCuenta || web}>
-        <Stack.Screen name="index" />
-      </Stack.Protected>
+      {/* Bienvenida sin cuenta; con cuenta redirige a términos o a la app */}
+      <Stack.Screen name="index" />
       <Stack.Protected guard={!conCuenta && !web}>
         <Stack.Screen name="entrar" />
       </Stack.Protected>

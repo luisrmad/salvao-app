@@ -162,8 +162,8 @@ export default function Publicar() {
     }
     if (borrador.descripcion.trim().length < MIN_DESCRIPCION) {
       avisar(
-        'Cuéntale al cliente qué suele traer tu caja',
-        'Escribe una descripción corta antes de publicar, por ejemplo: "Casi siempre pan canilla, cachitos y algún dulce". No tiene que ser exacta: es para que quien la compre sepa qué esperar y llegue con ganas.'
+        'Dale una idea al cliente de lo que puede encontrar',
+        'Antes de publicar, escribe qué tipo de productos pueden venir en tu caja, por ejemplo: "Panes, cachitos o algún dulce de nuestra vitrina". No tiene que ser exacto: es para que quien la compre sepa qué esperar y llegue con ganas.'
       );
       return;
     }
@@ -491,14 +491,14 @@ export default function Publicar() {
           <Card style={styles.gap}>
             <View>
               <Txt variant="h3">Describe tu caja</Txt>
-              <Txt variant="muted">Obligatoria. Cuenta qué suele traer; no tiene que ser exacto. El cliente la verá tal cual.</Txt>
+              <Txt variant="muted">Obligatoria. Qué tipo de productos pueden venir; no tiene que ser exacto. El cliente la verá tal cual.</Txt>
             </View>
             <TextInput
               value={borrador.descripcion}
               onChangeText={(descripcion) => cambiar({ descripcion })}
               multiline
               maxLength={200}
-              placeholder="Ej. Casi siempre cachitos, pan campesino y algo dulce."
+              placeholder="Ej. Panes, cachitos o algún dulce de nuestra vitrina."
               placeholderTextColor={colors.marronSuave}
               style={styles.descripcion}
             />
