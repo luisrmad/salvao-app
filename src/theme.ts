@@ -18,9 +18,14 @@ export const colors = {
   negro: '#141414',
 };
 
+// Tipografía de la app, alineada con la web informativa: títulos en Fraunces (con serifa),
+// botones y etiquetas en Plus Jakarta Sans gruesa. Rubik queda solo para el logo "salvao".
 export const fonts = {
-  black: 'Rubik_900Black',
-  bold: 'Rubik_700Bold',
+  black: 'Fraunces_900Black',
+  blackItalic: 'Fraunces_900Black_Italic',
+  serif: 'Fraunces_800ExtraBold',
+  bold: 'PlusJakartaSans_800ExtraBold',
+  logo: 'Rubik_900Black',
   body: 'PlusJakartaSans_400Regular',
   bodyMedium: 'PlusJakartaSans_500Medium',
   bodyBold: 'PlusJakartaSans_700Bold',
@@ -34,6 +39,15 @@ export const fontsPanel = {
   semi: 'PlusJakartaSans_600SemiBold',
 };
 
-export const radius = { card: 18, button: 14, pill: 999 };
+export const radius = { card: 22, button: 999, pill: 999 };
+
+// Sombra suave de las tarjetas (igual que en la web).
+export const sombra = {
+  shadowColor: '#4A2A20',
+  shadowOpacity: 0.08,
+  shadowRadius: 16,
+  shadowOffset: { width: 0, height: 6 },
+  elevation: 3,
+} as const;
 
 export const screenPadding = 20;

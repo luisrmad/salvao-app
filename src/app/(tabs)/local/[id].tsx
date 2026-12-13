@@ -20,7 +20,7 @@ import { descuento, ventana } from '@/data';
 import { useCatalogo, useResenasLocal } from '@/lib/catalogo';
 import { comoLlegar, escribirAlLocal } from '@/lib/contacto';
 import { useFavoritos } from '@/lib/ordenes';
-import { colors, radius, screenPadding } from '@/theme';
+import { colors, radius, screenPadding, sombra } from '@/theme';
 
 export default function LocalScreen() {
   const insets = useSafeAreaInsets();
@@ -40,7 +40,7 @@ export default function LocalScreen() {
 
   return (
     <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
-      <Foto color={local.color} label="FOTO REAL DEL LOCAL" height={190 + insets.top} style={styles.foto}>
+      <Foto color={local.color} local={local} emojiSize={56} height={190 + insets.top} style={styles.foto}>
         <View style={[styles.actions, { top: insets.top + 8 }]}>
           <CircleBtn icon={ChevronLeft} label="Volver" onPress={() => router.back()} />
           <View style={styles.row}>
@@ -202,8 +202,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
   cajaTop: { flexDirection: 'row', gap: 8 },
   cajaFooter: { flexDirection: 'row', alignItems: 'center', gap: 8 },

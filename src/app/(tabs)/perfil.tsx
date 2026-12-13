@@ -22,7 +22,7 @@ import { usd } from '@/data';
 import { useAuth } from '@/lib/auth';
 import { useMiResumen } from '@/lib/ordenes';
 import { SOPORTE } from '@/plan';
-import { colors, fonts, radius, screenPadding } from '@/theme';
+import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
 
 type Ajuste = { titulo: string; detalle: string; icon: LucideIcon; onPress: () => void };
 
@@ -260,8 +260,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
   statValue: { fontFamily: fonts.black },
   racha: {
@@ -299,8 +298,7 @@ const styles = StyleSheet.create({
   lista: {
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
   itemBorde: { borderTopWidth: 1, borderTopColor: colors.borde },

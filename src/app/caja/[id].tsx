@@ -54,7 +54,7 @@ export default function CajaScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
-        <Foto color={local.color} label="FOTO REAL DE UNA CAJA DEL LOCAL" height={170 + insets.top}>
+        <Foto color={local.color} local={local} emojiSize={56} height={190 + insets.top}>
           <View style={[styles.actions, { top: insets.top + 8 }]}>
             <CircleBtn icon={ChevronLeft} label="Volver" onPress={() => router.back()} />
             <View style={styles.row}>
@@ -223,18 +223,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  body: { paddingHorizontal: screenPadding, gap: 8 },
+  body: {
+    paddingHorizontal: screenPadding,
+    gap: 8,
+    marginTop: -28,
+    paddingTop: 6,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    backgroundColor: colors.crema,
+  },
   badges: { flexDirection: 'row', gap: 6, marginTop: 12 },
   local: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 8 },
   precios: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   precio: { fontFamily: fonts.black, fontSize: 32, lineHeight: 40, color: colors.rojoPrecio },
   tachado: { textDecorationLine: 'line-through' },
-  retiro: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
+  retiro: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, backgroundColor: colors.mangoClaro },
   reloj: {
     width: 46,
     height: 46,
-    borderRadius: 12,
-    backgroundColor: colors.rosa,
+    borderRadius: 23,
+    backgroundColor: colors.blanco,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -267,7 +275,7 @@ const styles = StyleSheet.create({
   cantidadBtn: {
     width: 42,
     height: 42,
-    borderRadius: 10,
+    borderRadius: 21,
     backgroundColor: colors.blanco,
     alignItems: 'center',
     justifyContent: 'center',

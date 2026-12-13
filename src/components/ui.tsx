@@ -2,6 +2,7 @@ import { LucideIcon } from 'lucide-react-native';
 import { createContext, ReactNode, useContext } from 'react';
 import {
   Alert,
+  Image,
   Pressable,
   ScrollViewProps,
   StyleProp,
@@ -16,14 +17,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { bolivares, Caja, Local, usd } from '@/data';
 import { useTasa } from '@/lib/catalogo';
-import { colors, fonts, fontsPanel, radius, screenPadding } from '@/theme';
+import { colors, fonts, fontsPanel, radius, screenPadding, sombra } from '@/theme';
 
 const variants = StyleSheet.create({
-  logo: { fontFamily: fonts.black, fontSize: 28, color: colors.coralLogo },
-  display: { fontFamily: fonts.black, fontSize: 28, lineHeight: 33, color: colors.marron },
-  h1: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, color: colors.marron },
-  h2: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 24, color: colors.marron },
-  h3: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, color: colors.marron },
+  logo: { fontFamily: fonts.logo, fontSize: 28, color: colors.coralLogo },
+  display: { fontFamily: fonts.black, fontSize: 32, lineHeight: 36, letterSpacing: -0.6, color: colors.marron },
+  h1: { fontFamily: fonts.black, fontSize: 26, lineHeight: 31, letterSpacing: -0.4, color: colors.marron },
+  h2: { fontFamily: fonts.serif, fontSize: 21, lineHeight: 26, letterSpacing: -0.3, color: colors.marron },
+  h3: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, letterSpacing: -0.2, color: colors.marron },
   body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.marron },
   bodyBold: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.marron },
   muted: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.marronSuave },
@@ -47,6 +48,8 @@ export const TipografiaPanel = createContext(false);
 
 const fuentePanel: Record<string, string> = {
   [fonts.black]: fontsPanel.titulo,
+  [fonts.blackItalic]: fontsPanel.titulo,
+  [fonts.serif]: fontsPanel.titulo,
   [fonts.bold]: fontsPanel.bold,
 };
 
@@ -129,21 +132,42 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
+const EMOJI_CATEGORIA: Record<string, string> = {
+  Panaderías: '🥐',
+  'Pastelerías y dulces': '🍰',
+  Restaurantes: '🍲',
+};
+
+// Foto del local si la subió; si no, un sticker de comida sobre el color del local (como en la web).
 export function Foto({
   color,
-  label = 'FOTO',
+  local,
+  label = '',
   height,
+  emojiSize = 44,
   style,
   children,
 }: {
   color: string;
+  local?: Pick<Local, 'categoria' | 'fotoUrl'>;
   label?: string;
   height?: number;
+  emojiSize?: number;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }) {
+  const emoji = local ? (EMOJI_CATEGORIA[local.categoria] ?? '🥖') : null;
   return (
     <View style={[styles.foto, { backgroundColor: color, height }, style]}>
+      {local?.fotoUrl ? (
+        <Image source={{ uri: local.fotoUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      ) : emoji ? (
+        <View style={styles.fotoSticker} pointerEvents="none">
+          <View style={[styles.fotoBurbuja, { width: emojiSize * 1.9, height: emojiSize * 1.9, borderRadius: emojiSize }]}>
+            <Text style={{ fontSize: emojiSize, lineHeight: emojiSize * 1.25 }}>{emoji}</Text>
+          </View>
+        </View>
+      ) : null}
       {children}
       {label ? (
         <Txt variant="label" style={styles.fotoLabel} numberOfLines={1}>
@@ -286,6 +310,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
+    ...sombra,
     backgroundColor: colors.blanco,
     alignItems: 'center',
     justifyContent: 'center',
@@ -293,11 +318,17 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.blanco,
     borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.borde,
     padding: 16,
+    ...sombra,
   },
   foto: { justifyContent: 'flex-end', overflow: 'hidden' },
+  fotoSticker: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  fotoBurbuja: {
+    backgroundColor: 'rgba(255,255,255,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    transform: [{ rotate: '-8deg' }],
+  },
   fotoLabel: { color: 'rgba(74,42,32,0.55)', padding: 10 },
   pill: {
     alignSelf: 'flex-start',
@@ -330,8 +361,9 @@ const styles = StyleSheet.create({
   sectionText: { flex: 1 },
   bottomBar: {
     backgroundColor: colors.blanco,
-    borderTopWidth: 1,
-    borderTopColor: colors.borde,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    ...sombra,
     paddingHorizontal: screenPadding,
     paddingTop: 12,
   },

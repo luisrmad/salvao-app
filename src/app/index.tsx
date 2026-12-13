@@ -9,13 +9,13 @@ import { LOGIN_APPLE, LOGIN_GOOGLE } from '@/plan';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { mensajeDeError } from '@/lib/supabase';
-import { colors, fonts, radius, screenPadding } from '@/theme';
+import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
 
 const puntos = ['Comida rica a precio de rescate', 'Pagas al local y retiras tú mismo'];
 
 export default function Inicio() {
   // En la web no se compra: la página principal es informativa (la compra es solo por la app).
-  if (Platform.OS === 'web') return <LandingWeb />;
+  if (Platform.OS === 'web' && !process.env.EXPO_PUBLIC_VISTA_APP) return <LandingWeb />;
   return <Bienvenida />;
 }
 
@@ -34,133 +34,169 @@ function Bienvenida() {
     <ScrollView
       {...scrollDefaults}
       style={styles.screen}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 16 }]}>
-      <View style={[styles.blob, styles.blobMango]} />
-      <View style={[styles.blob, styles.blobRosa]} />
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 16 }]}>
+      <View style={[styles.hero, { paddingTop: insets.top + 28 }]}>
+        <View style={[styles.glow, styles.glowUno]} />
+        <View style={[styles.glow, styles.glowDos]} />
+        <Txt style={[styles.sticker, styles.stickerCroissant]}>🥐</Txt>
+        <Txt style={[styles.sticker, styles.stickerPan]}>🥖</Txt>
 
-      <Txt style={styles.logo}>salvao</Txt>
-      <Txt variant="h2">Rescata el sabor de Venezuela</Txt>
+        <Txt style={styles.logo}>salvao</Txt>
+        <Txt style={styles.titulo}>
+          Rescata el <Txt style={styles.tituloAcento}>sabor</Txt>
+          {'\n'}de Venezuela
+        </Txt>
+        <Txt style={styles.lead}>Cajas sorpresa de panaderías y restaurantes cerca de ti, a precio de rescate.</Txt>
 
-      <View style={styles.hero}>
-        <View style={styles.cardBack} />
-        <View style={styles.cardFront}>
-          <View style={styles.cardRow}>
-            <View style={styles.cardAvatar}>
-              <Txt variant="h3" color={colors.blanco}>
-                P
+        <View style={styles.tarjetas}>
+          <View style={styles.cardBack} />
+          <View style={styles.cardFront}>
+            <View style={styles.cardRow}>
+              <View style={styles.cardAvatar}>
+                <Txt variant="h3" color={colors.blanco}>
+                  P
+                </Txt>
+              </View>
+              <View>
+                <Txt variant="h3">Panadería Ejemplo</Txt>
+                <Txt variant="small">Retiro hoy 6:00 a 7:00 pm</Txt>
+              </View>
+            </View>
+            <View style={[styles.cardRow, styles.cardPrecios]}>
+              <Txt style={styles.cardPrice}>$3.99</Txt>
+              <Txt variant="muted" style={styles.tachado}>
+                $12.00
               </Txt>
             </View>
-            <View>
-              <Txt variant="h3">Panadería Ejemplo</Txt>
-              <Txt variant="small">Chacao · 650 m</Txt>
-            </View>
           </View>
-          <Txt variant="h3" style={styles.cardTitle}>
-            Caja sorpresa de panadería
-          </Txt>
-          <View style={styles.cardRow}>
-            <Txt style={styles.cardPrice}>$3.99</Txt>
-            <Txt variant="muted" style={styles.tachado}>
-              $12.00
-            </Txt>
+          <View style={styles.sello}>
+            <Txt style={styles.selloTexto}>−65%</Txt>
           </View>
         </View>
       </View>
 
-      <View style={styles.puntos}>
-        {puntos.map((punto) => (
-          <View key={punto} style={styles.punto}>
-            <View style={styles.check}>
-              <Check size={16} color={colors.marron} />
+      <View style={styles.hoja}>
+        <View style={styles.puntos}>
+          {puntos.map((punto) => (
+            <View key={punto} style={styles.punto}>
+              <View style={styles.check}>
+                <Check size={16} color={colors.marron} strokeWidth={3} />
+              </View>
+              <Txt style={styles.puntoText}>{punto}</Txt>
             </View>
-            <Txt style={styles.puntoText}>{punto}</Txt>
-          </View>
-        ))}
-      </View>
+          ))}
+        </View>
 
-      <View style={styles.botones}>
-        {LOGIN_GOOGLE ? (
-          <Btn title="Continuar con Google" kind="outline" icon={<GoogleIcon />} onPress={() => entrar('google')} />
-        ) : null}
-        {LOGIN_APPLE ? (
-          <Btn title="Continuar con Apple" kind="black" icon={<AppleIcon />} onPress={() => entrar('apple')} />
-        ) : null}
-        <Btn
-          title="Continuar con correo"
-          icon={<Mail size={20} color={colors.blanco} />}
-          onPress={() => router.push('/entrar')}
-        />
-      </View>
+        <View style={styles.botones}>
+          {LOGIN_GOOGLE ? (
+            <Btn title="Continuar con Google" kind="outline" icon={<GoogleIcon />} onPress={() => entrar('google')} />
+          ) : null}
+          {LOGIN_APPLE ? (
+            <Btn title="Continuar con Apple" kind="black" icon={<AppleIcon />} onPress={() => entrar('apple')} />
+          ) : null}
+          <Btn
+            title="Continuar con correo"
+            icon={<Mail size={20} color={colors.blanco} />}
+            onPress={() => router.push('/entrar')}
+          />
+        </View>
 
-      <Txt style={styles.center}>
-        ¿Tienes una panadería o restaurante?{' '}
-        <Txt variant="link" style={styles.underline} onPress={() => router.push('/aliado')}>
-          Únete como aliado
+        <Txt style={styles.center}>
+          ¿Tienes una panadería o restaurante?{' '}
+          <Txt variant="link" style={styles.underline} onPress={() => router.push('/aliado')}>
+            Únete como aliado
+          </Txt>
         </Txt>
-      </Txt>
-      <Txt variant="small" style={styles.center}>
-        Al continuar aceptas los{' '}
-        <Txt variant="small" style={styles.underline} onPress={() => router.push('/legal')}>
-          Términos y la Política de privacidad
+        <Txt variant="small" style={styles.center}>
+          Al continuar aceptas los{' '}
+          <Txt variant="small" style={styles.underline} onPress={() => router.push('/legal')}>
+            Términos y la Política de privacidad
+          </Txt>
+          .
         </Txt>
-        .
-      </Txt>
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.crema },
-  content: { flexGrow: 1, paddingHorizontal: screenPadding + 4, overflow: 'hidden' },
-  blob: { position: 'absolute', borderRadius: 999 },
-  blobMango: { width: 340, height: 340, top: -70, right: -110, backgroundColor: colors.mangoClaro },
-  blobRosa: { width: 170, height: 170, top: 170, left: -85, backgroundColor: '#FBD8D5' },
-  logo: { fontFamily: fonts.black, fontSize: 52, lineHeight: 60, color: colors.coralLogo },
-  hero: { height: 220, marginTop: 24, justifyContent: 'center' },
+  content: { flexGrow: 1 },
+  hero: {
+    backgroundColor: colors.marron,
+    paddingHorizontal: screenPadding + 4,
+    paddingBottom: 36,
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
+    overflow: 'hidden',
+  },
+  glow: { position: 'absolute', borderRadius: 999 },
+  glowUno: { width: 320, height: 320, top: -120, right: -120, backgroundColor: '#6B3F2A' },
+  glowDos: { width: 220, height: 220, bottom: -110, left: -70, backgroundColor: '#5A3324' },
+  sticker: { position: 'absolute', fontSize: 40, lineHeight: 50 },
+  stickerCroissant: { top: 22, right: 24, transform: [{ rotate: '14deg' }] },
+  stickerPan: { bottom: 20, right: 18, fontSize: 34, lineHeight: 42, transform: [{ rotate: '-20deg' }] },
+  logo: { fontFamily: fonts.logo, fontSize: 34, lineHeight: 40, color: '#FF8E86' },
+  titulo: { fontFamily: fonts.black, fontSize: 40, lineHeight: 44, letterSpacing: -1, color: colors.crema, marginTop: 18 },
+  tituloAcento: { fontFamily: fonts.blackItalic, fontSize: 40, lineHeight: 44, color: colors.mango },
+  lead: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: 'rgba(255,248,236,0.8)', marginTop: 12 },
+  tarjetas: { height: 170, marginTop: 22, justifyContent: 'center' },
   cardBack: {
     position: 'absolute',
-    left: 20,
+    left: 30,
     width: 170,
-    height: 160,
+    height: 130,
     borderRadius: radius.card,
-    backgroundColor: '#F3E2C9',
+    backgroundColor: colors.mango,
     transform: [{ rotate: '-8deg' }],
   },
   cardFront: {
     alignSelf: 'flex-end',
-    width: 225,
+    width: 230,
+    marginRight: 10,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
     padding: 16,
-    transform: [{ rotate: '5deg' }],
-    shadowColor: colors.marron,
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 },
+    transform: [{ rotate: '4deg' }],
+    ...sombra,
   },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  cardPrecios: { marginTop: 12 },
   cardAvatar: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 18,
     backgroundColor: colors.marron,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardTitle: { marginVertical: 12 },
-  cardPrice: { fontFamily: fonts.black, fontSize: 26, lineHeight: 32, color: colors.coral },
+  cardPrice: { fontFamily: fonts.black, fontSize: 28, lineHeight: 34, color: colors.rojoPrecio },
   tachado: { textDecorationLine: 'line-through' },
-  puntos: { gap: 10, marginTop: 8 },
+  sello: {
+    position: 'absolute',
+    left: 8,
+    bottom: 6,
+    width: 74,
+    height: 74,
+    borderRadius: 37,
+    backgroundColor: colors.coral,
+    alignItems: 'center',
+    justifyContent: 'center',
+    transform: [{ rotate: '-14deg' }],
+  },
+  selloTexto: { fontFamily: fonts.black, fontSize: 20, color: colors.blanco },
+  hoja: { flex: 1, paddingHorizontal: screenPadding + 4, paddingTop: 22 },
+  puntos: { gap: 10 },
   punto: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   check: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: colors.mangoClaro,
+    backgroundColor: colors.mango,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  puntoText: { flex: 1 },
+  puntoText: { flex: 1, fontFamily: fonts.bodyMedium },
   botones: { gap: 10, marginTop: 'auto', paddingTop: 24, marginBottom: 14 },
   center: { textAlign: 'center', marginBottom: 6 },
   underline: { textDecorationLine: 'underline' },

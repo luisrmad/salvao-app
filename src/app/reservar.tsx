@@ -12,7 +12,7 @@ import { useAuth } from '@/lib/auth';
 import { useCatalogo } from '@/lib/catalogo';
 import { useMiResumen, useReservar } from '@/lib/ordenes';
 import { mensajeDeError, supabase } from '@/lib/supabase';
-import { colors, fonts, radius, screenPadding } from '@/theme';
+import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
 
 export default function Reservar() {
   const { cajaId, cantidad } = useLocalSearchParams<{ cajaId: string; cantidad: string }>();
@@ -60,7 +60,7 @@ export default function Reservar() {
       <PasoHeader paso={1} titulo="Tu reserva" />
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
         <Card style={styles.resumen}>
-          <Foto color={local.color} label="" style={styles.foto} />
+          <Foto color={local.color} local={local} emojiSize={26} style={styles.foto} />
           <View style={styles.flex}>
             <Txt variant="h3">
               {unidades} × {caja.nombre}
@@ -218,8 +218,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
     borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
     backgroundColor: colors.blanco,
   },
   casilla: {

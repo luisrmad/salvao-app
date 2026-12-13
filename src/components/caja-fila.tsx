@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Foto, Pill, Prices, Txt } from '@/components/ui';
 import { Caja, descuento, Local, ventana } from '@/data';
-import { colors, radius } from '@/theme';
+import { colors, radius, sombra } from '@/theme';
 
 // Fila de una caja con su local, para listas (búsqueda, "ver todas", directorio).
 export function CajaFila({ caja, local }: { caja: Caja; local: Local }) {
@@ -13,7 +13,7 @@ export function CajaFila({ caja, local }: { caja: Caja; local: Local }) {
       style={styles.fila}
       accessibilityRole="button"
       accessibilityLabel={`${local.nombre}, ${caja.nombre}`}>
-      <Foto color={local.color} label="" style={styles.foto}>
+      <Foto color={local.color} local={local} emojiSize={26} style={styles.foto}>
         <Pill background={colors.mango} style={styles.descuento}>
           -{descuento(caja)}%
         </Pill>
@@ -45,8 +45,7 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
   foto: { width: 86, height: 86, borderRadius: 12 },
   descuento: { position: 'absolute', top: 6, left: 6 },

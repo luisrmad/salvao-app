@@ -8,7 +8,7 @@ import { CircleBtn, Foto, Pill, PrecioBs, scrollDefaults, Txt } from '@/componen
 import { Caja, Local, usd, ventana } from '@/data';
 import { useCatalogo } from '@/lib/catalogo';
 import { useFavoritos } from '@/lib/ordenes';
-import { colors, radius, screenPadding } from '@/theme';
+import { colors, radius, screenPadding, sombra } from '@/theme';
 
 function FavoritoCard({ local, cajas, onQuitar }: { local: Local; cajas: Caja[]; onQuitar: () => void }) {
   const caja = cajas[0];
@@ -18,7 +18,7 @@ function FavoritoCard({ local, cajas, onQuitar }: { local: Local; cajas: Caja[];
     <Pressable
       onPress={() => router.push({ pathname: '/local/[id]', params: { id: local.id } })}
       style={styles.card}>
-      <Foto color={caja ? local.color : '#DDCFBF'} label="" height={caja && !ultima ? 120 : 100}>
+      <Foto color={caja ? local.color : '#DDCFBF'} local={local} height={caja && !ultima ? 120 : 100}>
         <View style={styles.cardTop}>
           {!caja ? (
             <Pill background={colors.marron} color={colors.blanco}>
@@ -102,8 +102,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
     overflow: 'hidden',
   },
   cardTop: {

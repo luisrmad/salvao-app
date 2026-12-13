@@ -8,7 +8,7 @@ import { scrollDefaults, Txt } from '@/components/ui';
 import { horaCaracas } from '@/data';
 import { useCatalogo } from '@/lib/catalogo';
 import { useFavoritos, useMisOrdenes, useMisResenas } from '@/lib/ordenes';
-import { colors, radius, screenPadding } from '@/theme';
+import { colors, radius, screenPadding, sombra } from '@/theme';
 
 type Aviso = { id: string; icono: typeof Bell; color: string; titulo: string; detalle: string; cuando: string; ir: Href };
 
@@ -116,8 +116,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: radius.card,
     backgroundColor: colors.blanco,
-    borderWidth: 1,
-    borderColor: colors.borde,
+    ...sombra,
   },
   icono: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
 });
