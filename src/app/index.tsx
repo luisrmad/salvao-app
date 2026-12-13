@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   sticker: { position: 'absolute', fontSize: 40, lineHeight: 50 },
   stickerCroissant: { top: 22, right: 24, transform: [{ rotate: '14deg' }] },
   stickerPan: { bottom: 20, right: 18, fontSize: 34, lineHeight: 42, transform: [{ rotate: '-20deg' }] },
-  logo: { fontFamily: fonts.logo, fontSize: 34, lineHeight: 40, color: '#FF8E86' },
+  logo: { fontFamily: fonts.logo, fontSize: 34, lineHeight: 40, color: colors.crema },
   titulo: { fontFamily: fonts.black, fontSize: 40, lineHeight: 44, letterSpacing: -1, color: colors.crema, marginTop: 18 },
   tituloAcento: { fontFamily: fonts.blackItalic, fontSize: 40, lineHeight: 44, color: colors.mango },
   lead: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: 'rgba(255,248,236,0.8)', marginTop: 12 },
