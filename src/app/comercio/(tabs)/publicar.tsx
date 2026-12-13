@@ -9,7 +9,7 @@ import { useEsEscritorio } from '@/components/comercio-tab-bar';
 import { anchoPanel, parsePrecio, Segmentado } from '@/components/comercio-ui';
 import { Cargando } from '@/components/estado';
 import { Btn, Card, Pill, scrollDefaults, Txt } from '@/components/ui';
-import { fechaCaracas, usd } from '@/data';
+import { fechaCaracas, horaCaracas, usd } from '@/data';
 import { useAuth } from '@/lib/auth';
 import {
   Plantilla,
@@ -104,6 +104,7 @@ export default function Publicar() {
   const cancelar = useCancelarPublicacion();
   const archivar = useArchivarPlantilla();
   const [elegida, setElegida] = useState<Borrador | null>(null);
+  const [ahora] = useState(() => Date.now());
 
   if (plantillas.isLoading || publicaciones.isLoading) return <Cargando />;
 
@@ -116,6 +117,12 @@ export default function Publicar() {
 
   const cambiar = (cambios: Partial<Borrador>) => setElegida({ ...borrador, ...cambios });
   const elegir = (p: Plantilla) => setElegida(aBorrador(p, 'hoy', publicacionDe(p.id, 'hoy')?.cantidad ?? 3));
+
+  const elegirPublicacion = (p: (typeof pubs)[number]) => {
+    const plantilla = plantillas.data?.find((x) => x.id === p.plantilla_id);
+    if (plantilla) setElegida(aBorrador(plantilla, p.fecha === hoy ? 'hoy' : 'manana', p.cantidad));
+  };
+  const enLaApp = [...pubs].sort((a, b) => a.retiro_inicio.localeCompare(b.retiro_inicio));
 
   const precio = parsePrecio(borrador.precio);
   const vitrina = parsePrecio(borrador.precioVitrina);
@@ -276,13 +283,51 @@ export default function Publicar() {
               ) : null}
             </View>
           ) : null}
+          <Card style={styles.gap}>
+            <View>
+              <Txt variant="h2">En la app ahora</Txt>
+              <Txt variant="muted">Lo que tus clientes ven hoy y mañana. Toca una para cambiar la cantidad o quitarla.</Txt>
+            </View>
+            {enLaApp.length === 0 ? (
+              <Txt variant="muted">Todavía no tienes cajas publicadas. Publica una aquí abajo y aparecerá en la app.</Txt>
+            ) : (
+              enLaApp.map((p) => {
+                const quedan = p.cantidad - p.reservadas;
+                const terminado = new Date(p.retiro_fin).getTime() < ahora;
+                const estado = oculto
+                  ? { texto: 'No se ve', color: colors.rojoPrecio, fondo: colors.crema }
+                  : terminado
+                    ? { texto: 'Retiro terminado', color: colors.marronSuave, fondo: colors.crema }
+                    : quedan <= 0
+                      ? { texto: 'Agotada', color: colors.marron, fondo: colors.mangoClaro }
+                      : { texto: quedan === 1 ? 'Queda 1' : `Quedan ${quedan}`, color: colors.verde, fondo: colors.verdeClaro };
+                return (
+                  <Pressable key={p.id} onPress={() => elegirPublicacion(p)} style={styles.enAppFila}>
+                    <View style={styles.flex}>
+                      <Txt variant="bodyBold" numberOfLines={1}>
+                        {p.nombre}
+                      </Txt>
+                      <Txt variant="small">
+                        {p.fecha === hoy ? 'Hoy' : 'Mañana'} · {horaCaracas(p.retiro_inicio)}–{horaCaracas(p.retiro_fin)} ·{' '}
+                        {p.reservadas} de {p.cantidad} reservadas
+                      </Txt>
+                    </View>
+                    <Pill color={estado.color} background={estado.fondo}>
+                      {estado.texto}
+                    </Pill>
+                  </Pressable>
+                );
+              })
+            )}
+          </Card>
+
           <View>
             <Txt variant="display">Publicar cajas de hoy</Txt>
             <Txt variant="muted">Elige una de tus cajas y ajusta cuántas tienes disponibles hoy.</Txt>
           </View>
 
           <Card style={styles.gap}>
-            <Txt variant="h3">Tus cajas</Txt>
+            <Txt variant="h3">Tus tipos de caja</Txt>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.plantillas}>
               {(plantillas.data ?? []).map((plantilla) => {
                 const activa = plantilla.id === borrador.id;
@@ -297,9 +342,9 @@ export default function Publicar() {
                       {usd(Number(plantilla.precio))} · {hora12(plantilla.inicio)}–{hora12(plantilla.fin)}
                     </Txt>
                     {pubHoy ? (
-                      <Txt variant="small" color={colors.verde}>
-                        Hoy: {pubHoy.reservadas} de {pubHoy.cantidad} reservadas
-                      </Txt>
+                      <Pill color={colors.verde} background={colors.verdeClaro} style={styles.pillPlantilla}>
+                        En la app hoy
+                      </Pill>
                     ) : null}
                   </Pressable>
                 );
@@ -498,6 +543,15 @@ export default function Publicar() {
 }
 
 const styles = StyleSheet.create({
+  pillPlantilla: { marginTop: 6 },
+  enAppFila: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.borde,
+  },
   flex: { flex: 1 },
   content: { paddingBottom: 24 },
   hero: {
