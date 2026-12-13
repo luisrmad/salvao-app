@@ -129,8 +129,8 @@ export default function CajaScreen() {
             </View>
             <Txt variant="bodyBold">Déjate sorprender con comida rica.</Txt>
             <Txt variant="muted">
-              El local arma la caja con productos que tiene disponibles. Siempre vale al menos{' '}
-              {usd(caja.precioVitrina)} en vitrina, pero el contenido cambia cada día.
+              Cada día el local arma la caja con lo que tiene ese día, así que nunca es igual. Lo descubres al
+              abrirla: esa es la parte divertida.
             </Txt>
           </Card>
 

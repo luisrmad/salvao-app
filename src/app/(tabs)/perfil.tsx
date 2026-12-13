@@ -4,7 +4,6 @@ import {
   ChevronRight,
   FileText,
   Flame,
-  LayoutDashboard,
   LogOut,
   LucideIcon,
   Mail,
@@ -28,11 +27,12 @@ import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
 type Ajuste = { titulo: string; detalle: string; icon: LucideIcon; onPress: () => void };
 
 // Niveles por cajas rescatadas (C25).
+// Nivel de rescatista según las cajas retiradas. Sin nombres de animales, para no confundirse con el avatar.
 function nivel(cajas: number): string {
-  if (cajas >= 50) return 'Chigüire Leyenda';
-  if (cajas >= 20) return 'Chigüire Echao';
-  if (cajas >= 5) return 'Chigüire Pilas';
-  return 'Chigüire Novato';
+  if (cajas >= 50) return 'Nivel Leyenda';
+  if (cajas >= 20) return 'Nivel Pilas';
+  if (cajas >= 5) return 'Nivel Pana';
+  return 'Nivel Inicial';
 }
 
 function Grupo({ titulo, items }: { titulo: string; items: Ajuste[] }) {
@@ -106,12 +106,6 @@ export default function Perfil() {
       detalle: 'Ofrece tus cajas sorpresa en Salvao',
       icon: Store,
       onPress: () => router.push('/aliado'),
-    },
-    {
-      titulo: 'Entrar al panel de mi local',
-      detalle: 'Si ya eres aliado de Salvao',
-      icon: LayoutDashboard,
-      onPress: () => router.push('/aliado/acceso'),
     },
     { titulo: 'Términos y privacidad', detalle: 'Cómo funciona Salvao y tus datos', icon: FileText, onPress: () => router.push('/legal') },
     {

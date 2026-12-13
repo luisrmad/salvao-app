@@ -227,9 +227,13 @@ export function PrecioBs({ monto, style }: { monto: number; style?: StyleProp<Te
   );
 }
 
-export function LocalAvatar({ local, size = 40 }: { local: Local; size?: number }) {
+export function LocalAvatar({ local, size = 40 }: { local: Pick<Local, 'inicial'> & Partial<Pick<Local, 'logoUrl'>>; size?: number }) {
+  const forma = { width: size, height: size, borderRadius: size * 0.28 };
+  if (local.logoUrl) {
+    return <Image source={{ uri: local.logoUrl }} style={[forma, styles.logoImagen]} resizeMode="cover" />;
+  }
   return (
-    <View style={[styles.avatar, { width: size, height: size, borderRadius: size * 0.28 }]}>
+    <View style={[styles.avatar, forma]}>
       <Txt variant="h2" color={colors.blanco} style={{ fontSize: size * 0.42, lineHeight: size * 0.5 }}>
         {local.inicial}
       </Txt>
@@ -343,6 +347,7 @@ const styles = StyleSheet.create({
   precioBs: { fontSize: 12, lineHeight: 16 },
   precioBsDerecha: { textAlign: 'right' },
   avatar: { backgroundColor: colors.marron, alignItems: 'center', justifyContent: 'center' },
+  logoImagen: { backgroundColor: colors.blanco, borderWidth: 1, borderColor: colors.borde },
   bullet: {
     width: 24,
     height: 24,

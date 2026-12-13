@@ -329,6 +329,7 @@ export type Database = {
           direccion: string;
           estado: Database["public"]["Enums"]["estado_local"];
           foto_url: string | null;
+          logo_url: string | null;
           horario: string | null;
           id: string;
           lat: number | null;
@@ -352,6 +353,7 @@ export type Database = {
           direccion: string;
           estado?: Database["public"]["Enums"]["estado_local"];
           foto_url?: string | null;
+          logo_url?: string | null;
           horario?: string | null;
           id?: string;
           lat?: number | null;
@@ -374,6 +376,7 @@ export type Database = {
           direccion?: string;
           estado?: Database["public"]["Enums"]["estado_local"];
           foto_url?: string | null;
+          logo_url?: string | null;
           horario?: string | null;
           id?: string;
           lat?: number | null;
@@ -899,6 +902,7 @@ export type Database = {
           categoria: string;
           direccion: string;
           foto_url: string | null;
+          logo_url: string | null;
           horario: string | null;
           id: string;
           lat: number | null;
@@ -969,6 +973,7 @@ export type Database = {
           direccion: string;
           estado: Database["public"]["Enums"]["estado_local"];
           foto_url: string | null;
+          logo_url: string | null;
           horario: string | null;
           id: string;
           lat: number | null;
@@ -1047,6 +1052,10 @@ export type Database = {
       admin_historial: {
         Args: { p_tipo: string; p_id: string };
         Returns: { accion: string; motivo: string | null; admin: string; creado_en: string }[];
+      };
+      admin_fotos_local: {
+        Args: { p_campo: string; p_local: string; p_url: string | null };
+        Returns: undefined;
       };
       admin_suspender_usuario: {
         Args: { p_usuario: string; p_suspender: boolean; p_motivo: string };
@@ -1150,6 +1159,7 @@ export type Database = {
           direccion: string;
           estado: Database["public"]["Enums"]["estado_local"];
           foto_url: string | null;
+          logo_url: string | null;
           horario: string | null;
           id: string;
           lat: number | null;
@@ -1411,6 +1421,7 @@ export type Database = {
           direccion: string;
           estado: Database["public"]["Enums"]["estado_local"];
           foto_url: string | null;
+          logo_url: string | null;
           horario: string | null;
           id: string;
           lat: number | null;

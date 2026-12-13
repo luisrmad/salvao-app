@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, Vie
 
 import { anchoPanel, VolverHeader } from '@/components/comercio-ui';
 import { Cargando } from '@/components/estado';
+import { FotosLocal } from '@/components/fotos-local';
 import { Btn, Card, scrollDefaults, Txt } from '@/components/ui';
 import { telefonoE164, telefonoLocal } from '@/data';
 import { useAuth } from '@/lib/auth';
@@ -157,6 +158,20 @@ export default function AjustesLocal() {
           <Txt variant="muted">Solo el dueño del local puede cambiar estos datos.</Txt>
         ) : null}
         <Card style={styles.gap}>
+          <Txt variant="h3">Fotos</Txt>
+          <FotosLocal
+            localId={local.id}
+            logoUrl={local.logo_url}
+            fotoUrl={local.foto_url}
+            puedeEditar={esDueno}
+            guardar={async (campo, url) => {
+              await actualizar.mutateAsync({ [campo]: url });
+              avisar('Listo', 'La foto ya se ve en la app.');
+            }}
+          />
+        </Card>
+
+        <Card style={styles.gap}>
           <Txt variant="h3">El local</Txt>
           <Campo label="Nombre" valor={f.nombre} onChange={(nombre) => cambiar({ nombre })} />
           <Campo label="Dirección" valor={f.direccion} onChange={(direccion) => cambiar({ direccion })} />
@@ -180,8 +195,9 @@ export default function AjustesLocal() {
         <Card style={styles.gap}>
           <Txt variant="h3">Dónde te pagan los clientes</Txt>
           <Txt variant="muted">
-            Solo lo ve un cliente que ya apartó una caja tuya, en el momento de pagar. Revisa bien: si un dato está mal, el
-            pago no te llega.
+            Para publicar cajas necesitas el titular y al menos una forma de cobro: Pago Móvil completo (banco, teléfono y
+            RIF o cédula) o Zelle. Solo lo ve un cliente que ya apartó una caja tuya, en el momento de pagar. Revisa bien: si
+            un dato está mal, el pago no te llega.
           </Txt>
           <Campo label="Titular" valor={f.titular} onChange={(titular) => cambiar({ titular })} placeholder="Panadería La Esquina C.A." />
           <Campo label="Banco (Pago Móvil)" valor={f.pago_movil_banco} onChange={(v) => cambiar({ pago_movil_banco: v })} placeholder="0102 · Banco de Venezuela" />
@@ -203,7 +219,7 @@ export default function AjustesLocal() {
             ayuda={errores.rif ? 'Ejemplo: J-12345678-9 o V-12345678.' : undefined}
           />
           <Campo
-            label="Correo de Zelle (opcional)"
+            label="Correo de Zelle"
             valor={f.zelle_correo}
             onChange={(v) => cambiar({ zelle_correo: v })}
             placeholder="pagos@tulocal.com"

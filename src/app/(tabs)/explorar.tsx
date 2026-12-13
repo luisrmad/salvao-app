@@ -154,9 +154,6 @@ export default function Explorar() {
         <Txt style={[styles.sticker, styles.stickerUno]} pointerEvents="none">
           🥐
         </Txt>
-        <Txt style={[styles.sticker, styles.stickerDos]} pointerEvents="none">
-          🍰
-        </Txt>
         <View style={styles.header}>
           <Txt variant="logo" color={colors.crema}>
             salvao
@@ -394,7 +391,6 @@ const styles = StyleSheet.create({
   },
   sticker: { position: "absolute", fontSize: 40, lineHeight: 48 },
   stickerUno: { top: 104, right: 20, transform: [{ rotate: "14deg" }] },
-  stickerDos: { top: 66, right: 96, fontSize: 22, lineHeight: 28, transform: [{ rotate: "-14deg" }] },
   pregunta: { marginTop: 2 },
   acento: { fontFamily: fonts.blackItalic },
   header: {
