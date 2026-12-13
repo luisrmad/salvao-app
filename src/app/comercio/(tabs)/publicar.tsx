@@ -8,8 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEsEscritorio } from '@/components/comercio-tab-bar';
 import { anchoPanel, parsePrecio, Segmentado } from '@/components/comercio-ui';
 import { Cargando } from '@/components/estado';
-import { Btn, Card, Pill, scrollDefaults, Txt } from '@/components/ui';
-import { fechaCaracas, horaCaracas, usd } from '@/data';
+import { Btn, Card, Pill, PrecioBs, scrollDefaults, Txt } from '@/components/ui';
+import { fechaCaracas, horaCaracas, textoTasa, usd } from '@/data';
+import { useTasa } from '@/lib/catalogo';
 import { useAuth } from '@/lib/auth';
 import {
   Plantilla,
@@ -107,6 +108,7 @@ export default function Publicar() {
   const archivar = useArchivarPlantilla();
   const [elegida, setElegida] = useState<Borrador | null>(null);
   const [ahora] = useState(() => Date.now());
+  const { tasa } = useTasa();
 
   if (plantillas.isLoading || publicaciones.isLoading) return <Cargando />;
 
@@ -426,6 +428,7 @@ export default function Publicar() {
                     style={[styles.precioTexto, styles.flex]}
                   />
                 </View>
+                {vitrina > 0 ? <PrecioBs monto={vitrina} /> : null}
               </View>
               <View style={[styles.caja, styles.cajaRoja, styles.flex]}>
                 <Txt variant="small">Precio Salvao</Txt>
@@ -438,6 +441,7 @@ export default function Publicar() {
                     style={[styles.precioTexto, styles.rojo, styles.flex]}
                   />
                 </View>
+                {precio > 0 ? <PrecioBs monto={precio} /> : null}
               </View>
             </View>
             <View style={styles.descuentoRow}>
@@ -509,20 +513,30 @@ export default function Publicar() {
               <Txt>
                 Ventas ({borrador.cantidad} × {usd(precio)})
               </Txt>
-              <Txt variant="bodyBold">{usd(ventasTotal)}</Txt>
+              <View style={styles.derechaCol}>
+                <Txt variant="bodyBold">{usd(ventasTotal)}</Txt>
+                <PrecioBs monto={ventasTotal} />
+              </View>
             </View>
             <View style={styles.resumenRow}>
               <Txt>Comisión Salvao {Math.round(COMISION * 100)}%</Txt>
-              <Txt>−{usd(comision)}</Txt>
+              <View style={styles.derechaCol}>
+                <Txt>−{usd(comision)}</Txt>
+                <PrecioBs monto={comision} />
+              </View>
             </View>
             <View style={[styles.resumenRow, styles.resumenTotal]}>
               <Txt variant="h3">Te queda</Txt>
-              <Txt variant="h2" color={colors.verde} style={styles.negro}>
-                {usd(ventasTotal - comision)}
-              </Txt>
+              <View style={styles.derechaCol}>
+                <Txt variant="h2" color={colors.verde} style={styles.negro}>
+                  {usd(ventasTotal - comision)}
+                </Txt>
+                <PrecioBs monto={ventasTotal - comision} />
+              </View>
             </View>
             <Txt variant="small" color={colors.marron}>
               El cliente te paga directo. La comisión va en tu próximo estado de cuenta.
+              {tasa ? ` Bolívares a la ${textoTasa(tasa).charAt(0).toLowerCase()}${textoTasa(tasa).slice(1)}.` : ''}
             </Txt>
           </View>
 
@@ -553,6 +567,7 @@ export default function Publicar() {
 
 const styles = StyleSheet.create({
   pillPlantilla: { marginTop: 6 },
+  derechaCol: { alignItems: 'flex-end' },
   enAppFila: {
     flexDirection: 'row',
     alignItems: 'center',

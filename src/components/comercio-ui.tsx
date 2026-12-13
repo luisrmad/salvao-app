@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Txt } from '@/components/ui';
+import { PrecioBs, Txt } from '@/components/ui';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 const fondosAvatar = ['#FFE3A8', '#FCE6E4', '#E3F0E6', '#E6DDF0', '#D7E8F5', '#F3EADD'];
@@ -81,7 +81,7 @@ export function Filas({
   oscuro,
   style,
 }: {
-  filas: { label: string; valor: string; detalle?: string; color?: string }[];
+  filas: { label: string; valor: string; detalle?: string; color?: string; bs?: number }[];
   oscuro?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -89,15 +89,18 @@ export function Filas({
   const textoFuerte = oscuro ? colors.blanco : colors.marron;
   return (
     <View style={[styles.filas, oscuro ? styles.filasOscuras : null, style]}>
-      {filas.map(({ label, valor, detalle, color }, index) => (
+      {filas.map(({ label, valor, detalle, color, bs }, index) => (
         <View key={label} style={[styles.fila, index > 0 && (oscuro ? styles.filaBordeOscuro : styles.filaBorde)]}>
           <View style={styles.flex}>
             <Txt color={textoSuave}>{label}</Txt>
             {detalle ? <Txt variant="small">{detalle}</Txt> : null}
           </View>
-          <Txt variant="bodyBold" color={color ?? textoFuerte} style={styles.valor}>
-            {valor}
-          </Txt>
+          <View style={styles.valorCol}>
+            <Txt variant="bodyBold" color={color ?? textoFuerte} style={styles.valor}>
+              {valor}
+            </Txt>
+            {bs !== undefined ? <PrecioBs monto={bs} style={styles.valorBs} /> : null}
+          </View>
         </View>
       ))}
     </View>
@@ -221,6 +224,8 @@ const styles = StyleSheet.create({
   filaBorde: { borderTopWidth: 1, borderTopColor: colors.borde },
   filaBordeOscuro: { borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.18)' },
   valor: { textAlign: 'right', flexShrink: 1 },
+  valorCol: { alignItems: 'flex-end', flexShrink: 1 },
+  valorBs: { textAlign: 'right' },
   segmentado: {
     flexDirection: 'row',
     padding: 4,

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { anchoPanel, Segmentado } from '@/components/comercio-ui';
 import { Cargando } from '@/components/estado';
-import { Card, scrollDefaults, Txt } from '@/components/ui';
+import { Card, PrecioBs, scrollDefaults, Txt } from '@/components/ui';
 import { fechaCaracas, usd } from '@/data';
 import { usePeriodoActual, useOrdenesLocal, usePublicacionesLocal } from '@/lib/comercio';
 import { NOMBRE_METODO } from '@/lib/ordenes';
@@ -141,6 +141,7 @@ export default function Ventas() {
         <View>
           <Txt color={colors.cremaOscura}>Total vendido · {datos.rango}</Txt>
           <Txt style={styles.total}>{usd(datos.total)}</Txt>
+          <PrecioBs monto={datos.total} style={{ color: colors.cremaOscura, fontSize: 14 }} />
           <Txt color={colors.cremaOscura}>
             {datos.vendidas} cajas vendidas
             {datos.noRetiradas > 0 ? ` · ${datos.noRetiradas} no las retiraron` : ''}
@@ -183,13 +184,16 @@ export default function Ventas() {
               <View style={styles.flex}>
                 <Barra fraccion={metodo.monto / maxMetodo} color={coloresMetodo[index % coloresMetodo.length]} />
               </View>
-              <Txt variant="bodyBold">
-                {usd(metodo.monto)}
-                <Txt variant="small"> · {metodo.cajas}</Txt>
-              </Txt>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Txt variant="bodyBold">
+                  {usd(metodo.monto)}
+                  <Txt variant="small"> · {metodo.cajas}</Txt>
+                </Txt>
+                <PrecioBs monto={metodo.monto} />
+              </View>
             </View>
           ))}
-          <Txt variant="small">Montos en dólares que recibiste directo en tus cuentas (Pago Móvil a la tasa BCV del día).</Txt>
+          <Txt variant="small">Montos en dólares y su equivalente en bolívares a la tasa BCV de hoy. Lo recibiste directo en tus cuentas.</Txt>
         </Card>
 
         <Card style={styles.gap}>
