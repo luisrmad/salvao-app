@@ -55,7 +55,7 @@ const CAJAS = [
     local: 'Panadería La Esquina',
     zona: 'Retiro hoy 6:00 a 7:00 pm',
     caja: 'Caja de panadería',
-    precio: '$3.99',
+    precio: '$5.40',
     antes: '$12.00',
     emoji: '🥐',
     fondo: '#FFE3A8',
@@ -147,7 +147,7 @@ function Telefono() {
         <span>🥖</span>
       </div>
       <div className="sticker sticker-descuento">
-        <b>−65%</b>
+        <b>−55%</b>
         <small>precio de rescate</small>
       </div>
       <div className="sticker sticker-codigo">

@@ -50,7 +50,7 @@ export function DecoracionAliado() {
         </View>
       ))}
       <View style={styles.precio}>
-        <Text style={styles.precioCifra}>−65%</Text>
+        <Text style={styles.precioCifra}>−55%</Text>
         <Text style={styles.precioTexto}>precio de rescate</Text>
       </View>
     </View>
