@@ -9,7 +9,7 @@ import { colors, radius, screenPadding } from '@/theme';
 
 const pasos = [
   { titulo: 'Te escribimos por WhatsApp', texto: 'Para confirmar la dirección y los datos de pago del local.' },
-  { titulo: 'Armamos juntos tus cajas', texto: 'Qué suele sobrar, precio y horario de retiro.' },
+  { titulo: 'Armamos juntos tus cajas', texto: 'Qué productos incluir, precio y horario de retiro.' },
   { titulo: 'Publicas tu primera caja', texto: 'Te damos acceso a tu panel de aliado.' },
 ];
 
