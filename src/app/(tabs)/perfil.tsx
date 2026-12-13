@@ -102,7 +102,7 @@ export default function Perfil() {
       : []),
     {
       titulo: 'Registra tu negocio',
-      detalle: 'Vende tu excedente del día en Salvao',
+      detalle: 'Ofrece tus cajas sorpresa en Salvao',
       icon: Store,
       onPress: () => router.push('/aliado'),
     },
