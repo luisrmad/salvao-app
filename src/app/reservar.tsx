@@ -104,8 +104,8 @@ export default function Reservar() {
           <View style={styles.condicion}>
             <AlertTriangle size={18} color={colors.marron} />
             <Txt style={styles.flex}>
-              Si no llegas antes de las {caja.fin}, pierdes la caja. Si llega dañada, vencida o no te la entregan, el
-              local te la repone o te devuelve el dinero.
+              Si no llegas antes de las {caja.fin}, pierdes la caja. Si tu caja tiene algún problema o no te la
+              entregan, el local te la repone o te devuelve el dinero.
             </Txt>
           </View>
         </View>

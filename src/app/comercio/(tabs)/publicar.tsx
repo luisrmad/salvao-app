@@ -278,7 +278,7 @@ export default function Publicar() {
           ) : null}
           <View>
             <Txt variant="display">Publicar cajas de hoy</Txt>
-            <Txt variant="muted">Elige una de tus cajas y ajusta cuántas te sobraron.</Txt>
+            <Txt variant="muted">Elige una de tus cajas y ajusta cuántas tienes disponibles hoy.</Txt>
           </View>
 
           <Card style={styles.gap}>
@@ -335,7 +335,7 @@ export default function Publicar() {
             <View style={styles.flex}>
               <Txt variant="h3">¿Cuántas cajas tienes?</Txt>
               <Txt variant="muted">
-                {yaPublicada?.reservadas ? `Ya hay ${yaPublicada.reservadas} reservadas` : 'Las que te sobraron hoy'}
+                {yaPublicada?.reservadas ? `Ya hay ${yaPublicada.reservadas} reservadas` : 'Las que tienes disponibles hoy'}
               </Txt>
             </View>
             <Pressable

@@ -16,12 +16,12 @@ const TERMINOS = [
   {
     titulo: 'Es una caja sorpresa',
     texto:
-      'El contenido cambia cada día según lo que le sobre al local. Puede incluir gluten, lácteos, huevo, frutos secos, maní, soya, pescado, mariscos u otros alérgenos. Si tienes una alergia o intolerancia, te recomendamos no comprar cajas sorpresa.',
+      'El contenido cambia cada día según los productos del día que tenga el local. Puede incluir gluten, lácteos, huevo, frutos secos, maní, soya, pescado, mariscos u otros alérgenos. Si tienes una alergia o intolerancia, te recomendamos no comprar cajas sorpresa.',
   },
   {
     titulo: 'La reserva pagada es final',
     texto:
-      'Te apartamos la caja 10 minutos mientras pagas. Una vez pagada no se cancela, y si no la retiras dentro del horario, el local puede disponer de ella. Si la caja llega dañada, vencida o no te la entregan, repórtalo en la app dentro de 48 horas: el local te la repone o te devuelve el dinero, y si no se ponen de acuerdo, Salvao media.',
+      'Te apartamos la caja 10 minutos mientras pagas. Una vez pagada no se cancela, y si no la retiras dentro del horario, el local puede disponer de ella. Si tu caja tiene algún problema o no te la entregan, repórtalo en la app dentro de 48 horas: el local te la repone o te devuelve el dinero, y si no se ponen de acuerdo, Salvao media.',
   },
   {
     titulo: 'Reseñas y buen uso',
