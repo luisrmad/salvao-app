@@ -131,7 +131,10 @@ export default function MisCajas() {
   if (error) return <ErrorCarga error={error} reintentar={refetch} />;
 
   const activas = (ordenes ?? []).filter((o) => (ACTIVAS as readonly string[]).includes(o.estado));
-  const historial = (ordenes ?? []).filter((o) => !(ACTIVAS as readonly string[]).includes(o.estado));
+  // Las que nunca se pagaron (expiradas) no son compras: no van al historial (Andrea, 13 dic).
+  const historial = (ordenes ?? []).filter(
+    (o) => !(ACTIVAS as readonly string[]).includes(o.estado) && o.estado !== 'expirada'
+  );
   const ultima = activas[0] ?? historial[0];
   const localUltima = ultima ? getLocal(ultima.local_id) : undefined;
 

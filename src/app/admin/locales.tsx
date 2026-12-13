@@ -3,9 +3,17 @@ import { TextInput } from 'react-native';
 
 import { Acciones, adminStyles, AdminPantalla, Tarjeta, Vacio } from '@/components/admin-ui';
 import { Filas } from '@/components/comercio-ui';
+import { FotosLocal } from '@/components/fotos-local';
 import { Btn, Pill, Txt } from '@/components/ui';
 import { telefonoLocal, usd } from '@/data';
-import { EstadoLocal, LocalAdmin, useCambiarEstadoLocal, useLocalesAdmin } from '@/lib/admin';
+import {
+  EstadoLocal,
+  LocalAdmin,
+  useCambiarEstadoLocal,
+  useFotoLocalAdmin,
+  useFotosLocales,
+  useLocalesAdmin,
+} from '@/lib/admin';
 import { avisar, confirmar } from '@/lib/dialogo';
 import { mensajeDeError } from '@/lib/supabase';
 import { colors } from '@/theme';
@@ -16,8 +24,9 @@ const ESTADO: Record<EstadoLocal, { texto: string; fondo: string }> = {
   suspendido: { texto: 'Suspendido', fondo: colors.arena },
 };
 
-function Local({ l }: { l: LocalAdmin }) {
+function Local({ l, fotos }: { l: LocalAdmin; fotos?: { logo_url: string | null; foto_url: string | null } }) {
   const cambiar = useCambiarEstadoLocal();
+  const cambiarFoto = useFotoLocalAdmin();
 
   const cambiarA = async (estado: EstadoLocal) => {
     const textos: Record<EstadoLocal, string> = {
@@ -57,6 +66,15 @@ function Local({ l }: { l: LocalAdmin }) {
           },
         ]}
       />
+      <FotosLocal
+        localId={l.id}
+        logoUrl={fotos?.logo_url ?? null}
+        fotoUrl={fotos?.foto_url ?? null}
+        puedeEditar
+        guardar={async (campo, url) => {
+          await cambiarFoto.mutateAsync({ local: l.id, campo, url });
+        }}
+      />
       <Acciones>
         {l.estado === 'suspendido' ? (
           <Btn title="Reactivar" kind="dark" disabled={cambiar.isPending} onPress={() => void cambiarA('activo')} />
@@ -73,6 +91,7 @@ function Local({ l }: { l: LocalAdmin }) {
 
 export default function AdminLocales() {
   const locales = useLocalesAdmin();
+  const fotos = useFotosLocales();
   const [buscar, setBuscar] = useState('');
   const q = buscar.trim().toLowerCase();
   const lista = (locales.data ?? []).filter(
@@ -87,7 +106,7 @@ export default function AdminLocales() {
         placeholderTextColor={colors.marronSuave}
         style={adminStyles.input}
       />
-      {lista.length ? lista.map((l) => <Local key={l.id} l={l} />) : <Vacio>No hay locales que coincidan.</Vacio>}
+      {lista.length ? lista.map((l) => <Local key={l.id} l={l} fotos={fotos.data?.get(l.id)} />) : <Vacio>No hay locales que coincidan.</Vacio>}
     </AdminPantalla>
   );
 }

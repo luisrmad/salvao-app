@@ -19,7 +19,8 @@ export type Local = {
   horario: string;
   puestoTop: number | null;
   color: string;
-  fotoUrl: string | null;
+  fotoUrl: string | null; // foto de la fachada
+  logoUrl: string | null;
   whatsapp: string | null;
   lat: number | null;
   lng: number | null;

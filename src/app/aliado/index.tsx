@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ChevronLeft, Clock, DollarSign, LucideIcon, Users } from 'lucide-react-native';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CicloCobro, COMISION, DIA_DE_PAGO, Membresia, MEMBRESIA, precioMembresia } from '@/plan';
@@ -230,12 +230,15 @@ export default function UneteComoAliado() {
         ) : null}
       </View>
 
-      <Txt style={styles.centro}>
-        ¿Ya eres aliado?{' '}
-        <Txt variant="link" onPress={() => router.push('/aliado/acceso')}>
-          Entra a tu panel
+      {/* El panel del local es solo web; en la app no tiene sentido ofrecer entrar. */}
+      {Platform.OS === 'web' ? (
+        <Txt style={styles.centro}>
+          ¿Ya eres aliado?{' '}
+          <Txt variant="link" onPress={() => router.push('/aliado/acceso')}>
+            Entra a tu panel
+          </Txt>
         </Txt>
-      </Txt>
+      ) : null}
     </>
   );
 

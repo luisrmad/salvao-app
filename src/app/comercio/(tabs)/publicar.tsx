@@ -2,7 +2,7 @@ import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Minus, Plus, User } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useEsEscritorio } from '@/components/comercio-tab-bar';
@@ -99,6 +99,11 @@ export default function Publicar() {
   const focused = useIsFocused();
   const escritorio = useEsEscritorio();
   const { local } = useComercio();
+  // Sin forma de cobro el cliente no tiene cómo pagar: la base de datos tampoco deja publicar.
+  const sinDatosPago =
+    !!local &&
+    (!local.titular ||
+      !((local.pago_movil_banco && local.pago_movil_telefono && local.pago_movil_rif) || local.zelle_correo));
   const { salir } = useAuth();
   const plantillas = usePlantillas();
   const publicaciones = usePublicacionesLocal();
@@ -239,9 +244,13 @@ export default function Publicar() {
         <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
           <View style={[styles.heroInterno, anchoPanel]}>
           <View style={styles.heroRow}>
-            <View style={styles.logo}>
-              <Txt variant="h2">{local?.nombre.trim()[0]?.toUpperCase() ?? 'S'}</Txt>
-            </View>
+            {local?.logo_url ? (
+              <Image source={{ uri: local.logo_url }} style={styles.logo} />
+            ) : (
+              <View style={styles.logo}>
+                <Txt variant="h2">{local?.nombre.trim()[0]?.toUpperCase() ?? 'S'}</Txt>
+              </View>
+            )}
             <View style={styles.flex}>
               <Txt variant="h2" color={colors.blanco} numberOfLines={1}>
                 {local?.nombre ?? ''}
@@ -292,6 +301,17 @@ export default function Publicar() {
               {local?.estado === 'oculto_por_pago' ? (
                 <Btn title="Ver estado de cuenta" kind="dark" onPress={() => router.push('/comercio/estado-cuenta')} />
               ) : null}
+            </View>
+          ) : null}
+          {sinDatosPago ? (
+            <View style={styles.alerta}>
+              <Txt variant="h3" color={colors.rojoPrecio}>
+                Antes de publicar, dinos dónde te pagan
+              </Txt>
+              <Txt>
+                Agrega el titular y Pago Móvil o Zelle en Datos del local. Sin eso, el cliente no tendría cómo pagarte su caja.
+              </Txt>
+              <Btn title="Agregar datos de pago" kind="dark" onPress={() => router.push('/comercio/ajustes')} />
             </View>
           ) : null}
           <Card style={styles.gap}>

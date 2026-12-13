@@ -62,6 +62,7 @@ export function useCatalogo() {
           puestoTop: puestos.get(l.id) ?? null,
           color: colorDeLocal(l.id),
           fotoUrl: l.foto_url,
+          logoUrl: l.logo_url,
           whatsapp: l.whatsapp,
           lat: l.lat,
           lng: l.lng,

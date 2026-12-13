@@ -153,3 +153,26 @@ export const useRegistrarTasa = () =>
 
 export const useReiniciarSegundoFactor = () =>
   useAccion((id: string) => supabase.rpc('admin_reiniciar_segundo_factor', { p_admin: id }));
+
+// Logo y foto de fachada de cada local (el admin las ve y puede cambiarlas).
+export function useFotosLocales() {
+  return useQuery({
+    queryKey: ['admin', 'fotos-locales'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('locales').select('id, logo_url, foto_url');
+      if (error) throw error;
+      return new Map((data ?? []).map((l) => [l.id, { logo_url: l.logo_url, foto_url: l.foto_url }]));
+    },
+  });
+}
+
+export function useFotoLocalAdmin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { local: string; campo: 'logo_url' | 'foto_url'; url: string }) => {
+      const { error } = await supabase.rpc('admin_fotos_local', { p_local: v.local, p_campo: v.campo, p_url: v.url });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'fotos-locales'] }),
+  });
+}
