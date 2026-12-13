@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
 import { AlertCircle, Check, ChevronRight, Flag, LucideIcon, Mail, MessageCircle, ShoppingBag } from 'lucide-react-native';
 import { useState } from 'react';
-import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cargando, ErrorCarga } from '@/components/estado';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
 import { formatoBs, horaCaracas, Local, usd } from '@/data';
 import { useCatalogo } from '@/lib/catalogo';
-import { comoLlegar, escribirAlLocal } from '@/lib/contacto';
+import { abrir, abrirCorreo, comoLlegar, escribirAlLocal } from '@/lib/contacto';
 import { NOMBRE_METODO, OrdenConCaja, useMisOrdenes, useMisResenas } from '@/lib/ordenes';
 import { SOPORTE } from '@/plan';
 import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
@@ -155,13 +155,13 @@ export default function MisCajas() {
     ayudas.push({
       label: 'Ayuda de Salvao por WhatsApp',
       icon: AlertCircle,
-      onPress: () => Linking.openURL(`https://wa.me/${SOPORTE.whatsapp.replace(/\D/g, '')}`),
+      onPress: () => abrir(`https://wa.me/${SOPORTE.whatsapp.replace(/\D/g, '')}`),
     });
   } else if (SOPORTE.correo) {
     ayudas.push({
       label: 'Ayuda de Salvao por correo',
       icon: Mail,
-      onPress: () => Linking.openURL(`mailto:${SOPORTE.correo}?subject=${encodeURIComponent('Ayuda con mi caja')}`),
+      onPress: () => void abrirCorreo(SOPORTE.correo, 'Ayuda con mi caja'),
     });
   }
 

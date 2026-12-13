@@ -13,12 +13,13 @@ import {
   Store,
   User,
 } from 'lucide-react-native';
-import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar, nombreAvatar } from '@/components/avatares';
 import { Pill, scrollDefaults, Txt } from '@/components/ui';
 import { usd } from '@/data';
+import { abrir, abrirCorreo } from '@/lib/contacto';
 import { useAuth } from '@/lib/auth';
 import { useMiResumen } from '@/lib/ordenes';
 import { SOPORTE } from '@/plan';
@@ -86,7 +87,7 @@ export default function Perfil() {
             titulo: 'Ayuda de Salvao por WhatsApp',
             detalle: 'Soporte de la app: pagos, tickets y reportes',
             icon: MessageCircle,
-            onPress: () => Linking.openURL(`https://wa.me/${SOPORTE.whatsapp.replace(/\D/g, '')}`),
+            onPress: () => abrir(`https://wa.me/${SOPORTE.whatsapp.replace(/\D/g, '')}`),
           },
         ]
       : []),
@@ -96,7 +97,7 @@ export default function Perfil() {
             titulo: 'Escríbenos por correo',
             detalle: SOPORTE.correo,
             icon: Mail,
-            onPress: () => Linking.openURL(`mailto:${SOPORTE.correo}?subject=${encodeURIComponent('Ayuda con Salvao')}`),
+            onPress: () => void abrirCorreo(SOPORTE.correo, 'Ayuda con Salvao'),
           },
         ]
       : []),
