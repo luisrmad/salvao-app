@@ -127,6 +127,7 @@ export default function CajaScreen() {
               <Package size={18} color={colors.marron} />
               <Txt variant="h3">¿Por qué es sorpresa?</Txt>
             </View>
+            <Txt variant="bodyBold">Déjate sorprender con comida rica.</Txt>
             <Txt variant="muted">
               El local arma la caja con productos que tiene disponibles. Siempre vale al menos{' '}
               {usd(caja.precioVitrina)} en vitrina, pero el contenido cambia cada día.
