@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   },
   confirmadaText: { fontSize: 13 },
   confirmadaBody: { padding: 16, gap: 12 },
-  codigo: { fontFamily: fonts.black, fontSize: 26, letterSpacing: 6, color: colors.marron },
+  codigo: { fontFamily: fonts.bold, fontSize: 24, letterSpacing: 4, color: colors.marron },
   alerta: { borderColor: colors.coral },
   alertaDot: { backgroundColor: colors.coral },
   vacio: { alignItems: 'center', gap: 10, paddingVertical: 24 },

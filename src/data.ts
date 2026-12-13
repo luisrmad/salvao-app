@@ -76,7 +76,10 @@ export function textoTasa(tasa: Tasa): string {
 }
 
 export function ventana(caja: Pick<Caja, 'dia' | 'inicio' | 'fin'>): string {
-  return `${caja.dia === 'hoy' ? 'Hoy' : 'Mañana'} ${caja.inicio}–${caja.fin}`;
+  // "6:00 PM–7:00 PM" → "6:00–7:00 PM" para que quepa en las tarjetas.
+  const sufijo = (h: string) => h.trim().slice(-2).toUpperCase();
+  const inicio = sufijo(caja.inicio) === sufijo(caja.fin) ? caja.inicio.replace(/\s?[AP]M$/i, '') : caja.inicio;
+  return `${caja.dia === 'hoy' ? 'Hoy' : 'Mañana'} ${inicio}–${caja.fin}`;
 }
 
 // Hora de Caracas en formato "5:30 PM", sin depender de la zona del teléfono.

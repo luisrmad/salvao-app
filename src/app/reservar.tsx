@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hora: { fontFamily: fonts.black, fontSize: 22, lineHeight: 28, color: colors.marron },
+  hora: { fontFamily: fonts.bold, letterSpacing: -0.4, fontSize: 22, lineHeight: 28, color: colors.marron },
   condiciones: { gap: 12, padding: 16, borderRadius: radius.card, backgroundColor: colors.cremaOscura },
   condicion: { flexDirection: 'row', gap: 10 },
   acepta: {

@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardPrice: { fontFamily: fonts.black, fontSize: 28, lineHeight: 34, color: colors.rojoPrecio },
+  cardPrice: { fontFamily: fonts.bold, letterSpacing: -0.8, fontSize: 28, lineHeight: 34, color: colors.rojoPrecio },
   tachado: { textDecorationLine: 'line-through' },
   sello: {
     position: 'absolute',
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     transform: [{ rotate: '-14deg' }],
   },
-  selloTexto: { fontFamily: fonts.black, fontSize: 20, color: colors.blanco },
+  selloTexto: { fontFamily: fonts.bold, fontSize: 20, color: colors.blanco },
   hoja: { flex: 1, paddingHorizontal: screenPadding + 4, paddingTop: 22 },
   puntos: { gap: 10 },
   punto: { flexDirection: 'row', alignItems: 'center', gap: 12 },

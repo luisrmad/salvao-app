@@ -90,5 +90,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   oro: { backgroundColor: colors.mango },
-  puestoTexto: { fontFamily: fonts.black, fontSize: 16, color: colors.marron },
+  puestoTexto: { fontFamily: fonts.bold, fontSize: 16, color: colors.marron },
 });
