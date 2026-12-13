@@ -177,6 +177,7 @@ export default function Ordenes() {
                     <Txt variant="h2" style={styles.monto}>
                       {orden.metodo === 'zelle' ? usd(orden.total) : formatoBs(orden.total_bs)}
                     </Txt>
+                    <Txt variant="small">{orden.metodo === 'zelle' ? formatoBs(orden.total_bs) : usd(orden.total)}</Txt>
                     <View style={styles.accion}>
                       <Txt variant="link">Revisar</Txt>
                       <ChevronRight size={14} color={colors.rojoPrecio} />

@@ -11,7 +11,7 @@ import { router } from 'expo-router';
 import { useFonts } from 'expo-font';
 import { useRef } from 'react';
 
-import { COMISION, DIAS_PARA_PAGAR, MEMBRESIA, precioMembresia, RIF, SOPORTE } from '@/plan';
+import { COMISION, DIA_DE_PAGO, MEMBRESIA, precioMembresia, RIF, SOPORTE } from '@/plan';
 
 const ANTOJOS = [
   'Cachitos',
@@ -329,8 +329,8 @@ export function LandingWeb() {
               <b>+ {comision}</b> por cada caja vendida
             </div>
             <p className="plan-nota">
-              Tus clientes te pagan directo a ti. Te enviamos el estado de cuenta cada mes y tienes{' '}
-              {DIAS_PARA_PAGAR} días para pagarlo.
+              Tus clientes te pagan directo a ti. Te enviamos el estado de cuenta cada mes y lo pagas hasta el{' '}
+              día {DIA_DE_PAGO}.
             </p>
           </div>
         </div>

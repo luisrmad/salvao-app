@@ -15,7 +15,8 @@ export const CICLOS_COBRO: Record<CicloCobro, string> = {
   mensual: 'Cada mes',
 };
 
-export const DIAS_PARA_PAGAR = 3;
+// El período es el mes calendario; se paga hasta este día del mes siguiente.
+export const DIA_DE_PAGO = 5;
 
 export function precioMembresia(membresia: Membresia): string {
   const { precio } = MEMBRESIA[membresia];

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { Check, Mail } from 'lucide-react-native';
 import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,7 +15,11 @@ const puntos = ['Comida rica a precio de rescate', 'Pagas al local y retiras tú
 
 export default function Inicio() {
   // En la web no se compra: la página principal es informativa (la compra es solo por la app).
+  const { session, debeAceptarTerminos } = useAuth();
   if (Platform.OS === 'web' && !process.env.EXPO_PUBLIC_VISTA_APP) return <LandingWeb />;
+  // Con sesión, "/" decide a dónde ir. Sin esto, al abrir la app con términos pendientes
+  // Expo Router caía en /legal (solo lectura, sin botón "Acepto").
+  if (session) return <Redirect href={debeAceptarTerminos ? '/terminos' : '/explorar'} />;
   return <Bienvenida />;
 }
 

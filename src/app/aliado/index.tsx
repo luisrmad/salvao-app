@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CicloCobro, COMISION, DIAS_PARA_PAGAR, Membresia, MEMBRESIA, precioMembresia } from '@/plan';
+import { CicloCobro, COMISION, DIA_DE_PAGO, Membresia, MEMBRESIA, precioMembresia } from '@/plan';
 import { PantallaDividida, useEscritorio } from '@/components/aliado-web';
 import { MarcaComercios } from '@/components/comercio-ui';
 import { Btn, scrollDefaults, Txt } from '@/components/ui';
@@ -175,8 +175,8 @@ export default function UneteComoAliado() {
           </View>
         </View>
         <Txt variant="small">
-          Tus clientes te pagan directo a ti. Te enviamos el estado de cuenta cada mes y tienes {DIAS_PARA_PAGAR} días
-          para pagarlo. Si no pagas, tu local deja de aparecer en la app hasta que te pongas al día.
+          Tus clientes te pagan directo a ti. Te enviamos el estado de cuenta cada mes y lo pagas hasta
+          el día {DIA_DE_PAGO}. Si no pagas, tu local deja de aparecer en la app hasta que te pongas al día.
         </Txt>
       </View>
 

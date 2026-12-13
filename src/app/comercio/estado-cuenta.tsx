@@ -3,8 +3,8 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 
 import { anchoPanel, Filas, VolverHeader } from '@/components/comercio-ui';
 import { Cargando } from '@/components/estado';
-import { Btn, Pill, scrollDefaults, Txt } from '@/components/ui';
-import { bolivares, telefonoLocal, usd } from '@/data';
+import { Btn, Pill, PrecioBs, scrollDefaults, Txt } from '@/components/ui';
+import { bolivares, telefonoLocal, textoTasa, usd } from '@/data';
 import { useTasa } from '@/lib/catalogo';
 import {
   useComercio,
@@ -16,7 +16,7 @@ import {
 import { avisar } from '@/lib/dialogo';
 import { MetodoPago, NOMBRE_METODO } from '@/lib/ordenes';
 import { mensajeDeError } from '@/lib/supabase';
-import { COMISION, DIAS_PARA_PAGAR, MEMBRESIA, SOPORTE } from '@/plan';
+import { COMISION, DIA_DE_PAGO, MEMBRESIA, SOPORTE } from '@/plan';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
 type Vista = {
@@ -91,15 +91,16 @@ export default function EstadoCuenta() {
 
   const enCurso = vista.id === null;
   const porPagar = vista.estado === 'por_pagar' || vista.estado === 'vencido';
-  const filas: { label: string; detalle?: string; valor: string; color?: string }[] = [
-    { label: 'Vendiste en Salvao', detalle: `${vista.cajas} cajas · te lo pagaron directo`, valor: usd(vista.vendido) },
-    { label: `Comisión ${Math.round(COMISION * 100)}%`, detalle: 'Sobre el total vendido', valor: usd(vista.comision) },
+  const filas: { label: string; detalle?: string; valor: string; color?: string; bs?: number }[] = [
+    { label: 'Vendiste en Salvao', detalle: `${vista.cajas} cajas · te lo pagaron directo`, valor: usd(vista.vendido), bs: vista.vendido },
+    { label: `Comisión ${Math.round(COMISION * 100)}%`, detalle: 'Sobre el total vendido', valor: usd(vista.comision), bs: vista.comision },
   ];
   if (vista.membresia > 0) {
     filas.push({
       label: 'Membresía',
       detalle: local?.membresia === 'anual' ? `Plan anual (${usd(MEMBRESIA.anual.precio)})` : 'Plan mensual',
       valor: usd(vista.membresia),
+      bs: vista.membresia,
     });
   }
   if (vista.creditos > 0) {
@@ -158,6 +159,7 @@ export default function EstadoCuenta() {
         <View style={styles.total}>
           <Txt color={colors.cremaOscura}>{enCurso ? 'Llevas acumulado' : 'Total a pagar a Salvao'}</Txt>
           <Txt style={styles.totalCifra}>{usd(vista.total)}</Txt>
+          <PrecioBs monto={vista.total} style={styles.totalBs} />
           <Pill background={vista.estado === 'vencido' ? colors.rosa : colors.mango}>
             {enCurso
               ? `Se cierra el ${fecha(vista.hasta)}`
@@ -171,11 +173,18 @@ export default function EstadoCuenta() {
           <Filas filas={filas} style={styles.sinBordeAbajo} />
           <View style={styles.totalFila}>
             <Txt variant="h3">Total</Txt>
-            <Txt variant="h2" style={styles.negro}>
-              {usd(vista.total)}
-            </Txt>
+            <View style={styles.totalDerecha}>
+              <Txt variant="h2" style={styles.negro}>
+                {usd(vista.total)}
+              </Txt>
+              <PrecioBs monto={vista.total} />
+            </View>
           </View>
         </View>
+
+        {tasa ? (
+          <Txt variant="small">Bolívares a la {textoTasa(tasa).charAt(0).toLowerCase() + textoTasa(tasa).slice(1)}. Si pagas por Pago Móvil, usa la tasa del día en que pagas.</Txt>
+        ) : null}
 
         {vista.creditos > 0 ? (
           <View style={styles.notaVerde}>
@@ -234,7 +243,7 @@ export default function EstadoCuenta() {
         ) : null}
 
         <Txt variant="small" style={styles.centro}>
-          Tienes {DIAS_PARA_PAGAR} días para pagar desde que cierra el período. Si no pagas, tu local deja de aparecer en la
+          Cada mes se paga hasta el día {DIA_DE_PAGO} del mes siguiente. Si no pagas, tu local deja de aparecer en la
           app hasta que te pongas al día.
         </Txt>
         {salvao.data?.soporte_whatsapp || SOPORTE.correo ? (
@@ -251,6 +260,8 @@ export default function EstadoCuenta() {
 }
 
 const styles = StyleSheet.create({
+  totalBs: { color: colors.cremaOscura, fontSize: 14 },
+  totalDerecha: { alignItems: 'flex-end' },
   screen: { flex: 1, backgroundColor: colors.crema },
   content: { paddingHorizontal: screenPadding, paddingBottom: 32, gap: 16 },
   chips: { gap: 8 },
