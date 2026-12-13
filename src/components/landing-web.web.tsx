@@ -83,7 +83,7 @@ const CAJAS = [
 const PREGUNTAS = [
   {
     p: '¿Qué trae una caja?',
-    r: 'Es una sorpresa: productos del día, en buen estado, que el local no alcanzó a vender. Antes de comprar ya ves el local, el precio y la hora de retiro.',
+    r: 'Es una sorpresa: cada día el local arma tu caja con productos del día y tú tienes la oportunidad de disfrutarlos a precio de rescate. Antes de comprar tu caja, escoges el local, el precio y el momento de retiro.',
   },
   {
     p: '¿Cómo pago?',
@@ -95,7 +95,7 @@ const PREGUNTAS = [
   },
   {
     p: 'Tengo un local, ¿cómo me uno?',
-    r: `Registra tu local aquí en la web. Pagas una membresía de ${precioMembresia('mensual')} ${MEMBRESIA.mensual.etiqueta} o ${precioMembresia('anual')} ${MEMBRESIA.anual.etiqueta}, más ${Math.round(COMISION * 100)}% por cada caja vendida.`,
+    r: 'Registra tu local aquí en esta web y escoge uno de nuestros planes para ser parte de Salvao.',
   },
 ];
 
@@ -245,7 +245,7 @@ export function LandingWeb() {
           </svg>
           <p className="lead">
             El pan, los dulces y la comida del día de tu panadería o restaurante favorito, en cajas sorpresa a precio de
-            rescate. Tú comes rico, el local aprovecha todo lo que preparó y nada se bota.
+            rescate. Tú comes rico, el local aprovecha todo lo que preparó y nada se desperdicia.
           </p>
           <Tiendas />
           <ul className="chips">
@@ -302,7 +302,7 @@ export function LandingWeb() {
               Lo que no vendiste hoy, <em>véndelo en Salvao</em>
             </h2>
             <ul className="beneficios">
-              <li>Recuperas parte del costo en vez de botar comida buena.</li>
+              <li>Recuperas parte del costo y nada se desperdicia.</li>
               <li>Gente nueva conoce tu local, tu vitrina y tus precios.</li>
               <li>Tú decides cuántas cajas, el precio y la hora de retiro.</li>
               <li>Panel web para publicar, confirmar pagos y entregar en mostrador.</li>
