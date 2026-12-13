@@ -281,7 +281,7 @@ export function LandingWeb() {
       <section className="manifiesto">
         <div className="contenedor">
           <p>
-            Lo que se prepara hoy, <em>se disfruta hoy.</em>
+            Hecho con cariño, <em>salvado por ti.</em>
           </p>
           <div className="manifiesto-emojis" aria-hidden="true">
             <span>🥐</span>
