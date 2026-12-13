@@ -25,7 +25,7 @@ export default function VerTodas() {
   return (
     <View style={styles.screen}>
       <Header
-        titulo={deHoy ? 'Cayendo ahora' : 'Para mañana'}
+        titulo={deHoy ? 'Para retirar hoy' : 'Para mañana'}
         subtitulo={`${lista.length} ${lista.length === 1 ? 'caja disponible' : 'cajas disponibles'}`}
       />
       <FlatList

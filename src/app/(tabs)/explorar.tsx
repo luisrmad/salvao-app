@@ -12,10 +12,12 @@ import {
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { Cargando, ErrorCarga } from "@/components/estado";
 import {
   Foto,
+  LocalAvatar,
   Pill,
   Prices,
   scrollDefaults,
@@ -53,23 +55,38 @@ function CajaCard({
       onPress={() => abrirCaja(caja)}
       style={[styles.cajaCard, { width: ancho }]}
     >
-      <Foto color={local.color} local={local} height={120}>
+      <Foto color={local.color} local={local} height={150}>
+        {/* Degradado oscuro abajo para que el nombre se lea sobre cualquier foto. */}
+        <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Defs>
+            <LinearGradient id="sombraFoto" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0.45" stopColor="#2B1B12" stopOpacity="0" />
+              <Stop offset="1" stopColor="#2B1B12" stopOpacity="0.72" />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#sombraFoto)" />
+        </Svg>
         <View style={styles.cajaBadges}>
-          <Pill background={colors.mango}>-{descuento(caja)}%</Pill>
-          <Pill background={colors.marron} color={colors.blanco}>
-            {caja.quedan === 1 ? "ÚLTIMA" : `QUEDAN ${caja.quedan}`}
+          <Pill background={colors.blanco} color={colors.marron}>
+            {caja.quedan === 1 ? "¡Queda 1!" : `Quedan ${caja.quedan}`}
           </Pill>
+          <Pill background={colors.mango}>-{descuento(caja)}%</Pill>
+        </View>
+        <View style={styles.cajaLocal}>
+          <View style={styles.cajaLogo}>
+            <LocalAvatar local={local} size={38} />
+          </View>
+          <Txt variant="h3" color={colors.blanco} numberOfLines={1} style={styles.shrink}>
+            {local.nombre}
+          </Txt>
         </View>
       </Foto>
       <View style={styles.cajaBody}>
-        <Txt variant="h3" numberOfLines={1}>
-          {local.nombre}
-        </Txt>
         <View style={styles.row}>
-          <Txt variant="muted" numberOfLines={1} style={styles.shrink}>
+          <Txt variant="bodyBold" numberOfLines={1} style={styles.shrink}>
             {caja.nombre}
-            {local.resenas > 0 ? ` · ${local.rating.toFixed(1)}` : ""}
           </Txt>
+          {local.resenas > 0 ? <Txt variant="muted"> · {local.rating.toFixed(1)}</Txt> : null}
           {local.resenas > 0 ? (
             <Star size={13} color={colors.mango} fill={colors.mango} />
           ) : null}
@@ -251,8 +268,8 @@ export default function Explorar() {
       {hoy.length > 0 ? (
         <View style={styles.block}>
           <SectionHeader
-            title="Cayendo ahora"
-            subtitle="Todas las cajas que puedes retirar en este momento"
+            title="Para retirar hoy"
+            subtitle="Cajas listas cerca de ti"
             action="Ver todas"
             onAction={() =>
               router.push({ pathname: "/cajas", params: { dia: "hoy" } })
@@ -486,7 +503,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
   },
-  cajaBody: { padding: 14, gap: 2 },
+  cajaBody: { padding: 14, paddingTop: 12, gap: 2 },
+  cajaLocal: {
+    position: "absolute",
+    left: 12,
+    right: 12,
+    bottom: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  cajaLogo: { borderRadius: 13, borderWidth: 2, borderColor: colors.blanco, overflow: "hidden" },
   cajaFooter: {
     flexDirection: "row",
     alignItems: "center",

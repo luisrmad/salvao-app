@@ -116,7 +116,7 @@ export function FotosLocal({
     <View style={styles.lista}>
       <Foto
         titulo="Logo"
-        ayuda="Es la foto de perfil del local en la app. Mejor cuadrado y con fondo claro."
+        ayuda="Obligatorio para publicar. Es la foto de perfil del local en la app; mejor cuadrado y con fondo claro."
         url={logoUrl}
         cuadrada
         puedeEditar={puedeEditar}
@@ -124,7 +124,7 @@ export function FotosLocal({
       />
       <Foto
         titulo="Foto del local por fuera"
-        ayuda="Ayuda al cliente a reconocer el local cuando va a retirar su caja."
+        ayuda="Obligatoria para publicar. Sale en las tarjetas de tus cajas y ayuda al cliente a reconocer el local al retirar."
         url={fotoUrl}
         puedeEditar={puedeEditar}
         onElegir={subir('foto_url')}

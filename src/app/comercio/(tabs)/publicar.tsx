@@ -104,6 +104,8 @@ export default function Publicar() {
     !!local &&
     (!local.titular ||
       !((local.pago_movil_banco && local.pago_movil_telefono && local.pago_movil_rif) || local.zelle_correo));
+  const sinFotos = !!local && (!local.logo_url || !local.foto_url);
+  const faltan = [sinDatosPago ? 'dónde te pagan (titular y Pago Móvil o Zelle)' : null, sinFotos ? 'tu logo y una foto del local por fuera' : null].filter(Boolean);
   const { salir } = useAuth();
   const plantillas = usePlantillas();
   const publicaciones = usePublicacionesLocal();
@@ -303,15 +305,15 @@ export default function Publicar() {
               ) : null}
             </View>
           ) : null}
-          {sinDatosPago ? (
+          {faltan.length ? (
             <View style={styles.alerta}>
               <Txt variant="h3" color={colors.rojoPrecio}>
-                Antes de publicar, dinos dónde te pagan
+                Antes de publicar, completa tu local
               </Txt>
               <Txt>
-                Agrega el titular y Pago Móvil o Zelle en Datos del local. Sin eso, el cliente no tendría cómo pagarte su caja.
+                En Datos del local falta {faltan.join(' y ')}. Con eso el cliente reconoce tu local y sabe cómo pagarte.
               </Txt>
-              <Btn title="Agregar datos de pago" kind="dark" onPress={() => router.push('/comercio/ajustes')} />
+              <Btn title="Completar mi local" kind="dark" onPress={() => router.push('/comercio/ajustes')} />
             </View>
           ) : null}
           <Card style={styles.gap}>

@@ -1,7 +1,7 @@
 -- Pruebas: no se publica sin descripción ni datos de pago; fotos del local solo desde su carpeta.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(12);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000d1', 'dueno3@prueba.test', '{"full_name":"Dueño Tres"}'),
@@ -32,8 +32,13 @@ select throws_ok($$ select public.publicar('00000000-0000-0000-0000-00000000e002
 
 select lives_ok($$ select public.actualizar_local('00000000-0000-0000-0000-00000000f001',
   '{"zelle_correo":"pagos@cafetres.test","titular":"Café Tres C.A."}') $$, 'el dueño agrega Zelle y titular');
+select throws_ok($$ select public.publicar('00000000-0000-0000-0000-00000000e002', public.hoy_caracas() + 1, 2) $$, 'P0001',
+  'Antes de publicar, sube el logo y una foto del local por fuera en "Datos del local".', 'sin fotos no se publica');
+select lives_ok($$ select public.actualizar_local('00000000-0000-0000-0000-00000000f001',
+  '{"logo_url":"https://abc.supabase.co/storage/v1/object/public/locales/00000000-0000-0000-0000-00000000f001/logo-0.jpg","foto_url":"https://abc.supabase.co/storage/v1/object/public/locales/00000000-0000-0000-0000-00000000f001/fachada-0.jpg"}') $$,
+  'el dueño sube logo y fachada');
 select lives_ok($$ select public.publicar('00000000-0000-0000-0000-00000000e002', public.hoy_caracas() + 1, 2) $$,
-  'con descripción y Zelle sí publica');
+  'con descripción, Zelle y fotos sí publica');
 select lives_ok($$ select public.publicar('00000000-0000-0000-0000-00000000e001', public.hoy_caracas() + 1, 0) $$,
   'publicar 0 (quitar de la venta) no exige descripción');
 
