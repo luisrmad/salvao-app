@@ -14,7 +14,7 @@ import { useFonts } from 'expo-font';
 import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ANCHO_ESCRITORIO } from '@/components/aliado-web';
@@ -71,11 +71,16 @@ const marco = StyleSheet.create({
 function Rutas() {
   const { cargando, session, debeAceptarTerminos } = useAuth();
 
+  // Solo esperamos la primera carga. Si después volvemos a devolver null (por ejemplo,
+  // mientras llega el perfil tras iniciar sesión), el Stack se desmonta y Expo Router
+  // cae en una ruta cualquiera (/legal) en vez de llevar a "terminos".
+  const [listo, setListo] = useState(false);
+  if (!cargando && !listo) setListo(true);
   useEffect(() => {
-    if (!cargando) SplashScreen.hideAsync();
-  }, [cargando]);
+    if (listo) SplashScreen.hideAsync();
+  }, [listo]);
 
-  if (cargando) return null;
+  if (!listo) return null;
 
   const conCuenta = !!session;
   // En la web solo hay página informativa, panel de comercios y admin: la app del cliente es solo móvil.

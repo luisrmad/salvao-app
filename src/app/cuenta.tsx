@@ -56,6 +56,7 @@ export default function Cuenta() {
       const { error } = await supabase.rpc('borrar_mi_cuenta');
       if (error) throw error;
       await salir();
+      router.replace('/');
     } catch (e) {
       Alert.alert('No pudimos borrar tu cuenta', mensajeDeError(e));
     }

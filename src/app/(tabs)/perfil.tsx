@@ -120,7 +120,7 @@ export default function Perfil() {
       onPress: () =>
         Alert.alert('¿Cerrar sesión?', 'Podrás volver a entrar con tu correo, Google o Apple.', [
           { text: 'Cancelar', style: 'cancel' },
-          { text: 'Cerrar sesión', style: 'destructive', onPress: () => void salir() },
+          { text: 'Cerrar sesión', style: 'destructive', onPress: () => void salir().then(() => router.replace('/')) },
         ]),
     },
   ];
