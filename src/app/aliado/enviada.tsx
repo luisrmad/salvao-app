@@ -50,7 +50,7 @@ export default function SolicitudEnviada() {
         </View>
       </ScrollView>
 
-      <Btn title="Volver al inicio" kind="dark" onPress={() => router.dismissAll()} />
+      <Btn title="Volver al inicio" kind="dark" onPress={() => router.replace('/')} />
       <Pressable style={styles.link} onPress={() => router.back()}>
         <Txt variant="link">Corregir un dato</Txt>
       </Pressable>

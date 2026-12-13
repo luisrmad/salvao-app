@@ -250,7 +250,7 @@ export default function Pagar() {
           <Txt variant="h2">{montoTexto}</Txt>
         </View>
         {vencido ? (
-          <Btn title="Volver al inicio" onPress={() => router.dismissAll()} />
+          <Btn title="Volver al inicio" onPress={() => (router.canDismiss() ? router.dismissAll() : router.replace('/'))} />
         ) : (
           <Btn
             title={reportar.isPending ? 'Enviando…' : 'Ya pagué, enviar referencia'}
