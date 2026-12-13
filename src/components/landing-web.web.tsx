@@ -140,7 +140,7 @@ function Telefono() {
           </defs>
           <text>
             <textPath href="#circulo" textLength="272" lengthAdjust="spacing">
-              COMIDA RESCATADA · SABOR VENEZOLANO ·
+              SABOR QUE TE SALVA · SABOR QUE TE SALVA ·
             </textPath>
           </text>
         </svg>
