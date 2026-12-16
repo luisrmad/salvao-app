@@ -78,7 +78,10 @@ function Foto({
         ) : null}
       </Pressable>
       <View style={styles.textos}>
-        <Txt variant="h3">{titulo}</Txt>
+        <Txt variant="h3">
+          {titulo}
+          <Txt variant="h3" color={colors.rojoPrecio}>{' *'}</Txt>
+        </Txt>
         <Txt variant="small">{ayuda}</Txt>
         {puedeEditar ? (
           <Txt variant="link" onPress={() => void elegir()}>

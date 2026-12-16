@@ -50,7 +50,10 @@ function Campo({
 }) {
   return (
     <View style={styles.campo}>
-      <Txt variant="h3">{label}</Txt>
+      <Txt variant="h3">
+        {label}
+        <Txt variant="h3" color={colors.rojoPrecio}>{' *'}</Txt>
+      </Txt>
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -218,6 +221,9 @@ export default function UneteComoAliado() {
           valor={membresia}
           onChange={setMembresia}
         />
+        <Txt variant="small">
+          Los campos con <Txt variant="small" color={colors.rojoPrecio}>*</Txt> son obligatorios.
+        </Txt>
         <Btn
           title={enviando ? 'Enviando…' : session ? 'Enviar solicitud' : 'Continuar con el correo del local'}
           disabled={enviando}

@@ -1,4 +1,4 @@
-import { LucideIcon } from 'lucide-react-native';
+import { CircleAlert, LucideIcon } from 'lucide-react-native';
 import { createContext, ReactNode, useContext } from 'react';
 import {
   Alert,
@@ -243,6 +243,38 @@ export function Prices({ caja, size = 'md' }: { caja: Caja; size?: 'md' | 'lg' }
   );
 }
 
+// Nombre de un campo; los obligatorios llevan un asterisco rojo (Andrea, 15 dic 2026).
+export function Etiqueta({
+  children,
+  requerido,
+  color,
+  style,
+}: {
+  children: ReactNode;
+  requerido?: boolean;
+  color?: string;
+  style?: StyleProp<TextStyle>;
+}) {
+  return (
+    <Txt variant="small" color={color} style={style}>
+      {children}
+      {requerido ? <Txt variant="small" style={styles.asterisco}>{' *'}</Txt> : null}
+    </Txt>
+  );
+}
+
+// Aviso en rojo junto a un campo, mientras la persona escribe (sin esperar al botón).
+export function AvisoCampo({ children }: { children: ReactNode }) {
+  return (
+    <View style={styles.aviso} accessibilityRole="alert">
+      <CircleAlert size={18} color={colors.rojoPrecio} />
+      <Txt variant="small" color={colors.rojoPrecio} style={styles.avisoTexto}>
+        {children}
+      </Txt>
+    </View>
+  );
+}
+
 // Lo que cuesta en bolívares a la tasa oficial del BCV (Andrea, 12 dic 2026: debajo de cada precio en dólares).
 export function PrecioBs({ monto, style }: { monto: number; style?: StyleProp<TextStyle> }) {
   const { tasa } = useTasa();
@@ -401,4 +433,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: screenPadding,
     paddingTop: 12,
   },
+  asterisco: { color: colors.rojoPrecio, fontFamily: fonts.bold },
+  aviso: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: radius.button,
+    backgroundColor: colors.rosa,
+    borderWidth: 1,
+    borderColor: 'rgba(174, 42, 56, 0.35)',
+  },
+  avisoTexto: { flex: 1, fontFamily: fonts.bodyBold, lineHeight: 18 },
 });

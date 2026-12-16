@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEsEscritorio } from '@/components/comercio-tab-bar';
 import { anchoPanel, parsePrecio, Segmentado } from '@/components/comercio-ui';
 import { Cargando } from '@/components/estado';
-import { Btn, Card, Pill, PrecioBs, scrollDefaults, Txt } from '@/components/ui';
+import { AvisoCampo, Btn, Card, Etiqueta, Pill, PrecioBs, scrollDefaults, Txt } from '@/components/ui';
 import { fechaCaracas, horaCaracas, textoTasa, usd } from '@/data';
 import { useTasa } from '@/lib/catalogo';
 import { useAuth } from '@/lib/auth';
@@ -33,6 +33,9 @@ type Borrador = {
   descripcion: string;
   precio: string;
   precioVitrina: string;
+  // Andrea (15 dic): el local escoge si escribe el precio en $ o el % de descuento, y la app calcula el otro.
+  modoPrecio: 'precio' | 'descuento';
+  descuento: string;
   dia: 'hoy' | 'manana';
   inicio: string; // "6:00 PM"
   fin: string;
@@ -45,6 +48,8 @@ const NUEVA: Borrador = {
   descripcion: '',
   precio: '3.00',
   precioVitrina: '9.00',
+  modoPrecio: 'precio',
+  descuento: '',
   dia: 'hoy',
   inicio: '6:00 PM',
   fin: '7:30 PM',
@@ -80,6 +85,8 @@ function aBorrador(p: Plantilla, dia: Borrador['dia'], cantidad: number): Borrad
     descripcion: p.descripcion,
     precio: Number(p.precio).toFixed(2),
     precioVitrina: Number(p.precio_vitrina).toFixed(2),
+    modoPrecio: 'precio',
+    descuento: '',
     dia,
     inicio: hora12(p.inicio),
     fin: hora12(p.fin),
@@ -88,6 +95,30 @@ function aBorrador(p: Plantilla, dia: Borrador['dia'], cantidad: number): Borrad
 }
 
 const MIN_DESCRIPCION = 10;
+// Descuento mínimo para publicar (Andrea, 15 dic 2026). La base de datos aplica la misma regla.
+const MIN_DESCUENTO = 30;
+
+function redondear(n: number) {
+  return Math.round(n * 100) / 100;
+}
+
+// Lo que falla en los precios, para avisar en rojo mientras se escribe.
+function errorDePrecio(b: Pick<Borrador, 'modoPrecio' | 'descuento'>, precio: number, vitrina: number): string | null {
+  if (vitrina <= 0) return 'Escribe el valor en vitrina de lo que trae la caja.';
+  if (b.modoPrecio === 'descuento') {
+    const pct = parsePrecio(b.descuento);
+    if (!b.descuento.trim()) return `Escribe el descuento: mínimo ${MIN_DESCUENTO}%.`;
+    if (pct >= 100 || precio <= 0) return 'La caja no puede costar $0. Pon un descuento menor.';
+    if (pct < MIN_DESCUENTO) return `El descuento tiene que ser de al menos ${MIN_DESCUENTO}%.`;
+    return null;
+  }
+  if (precio <= 0) return 'La caja no puede costar $0. Escribe un precio mayor que cero.';
+  if (precio >= vitrina) return 'El precio Salvao tiene que ser menor que el valor en vitrina.';
+  const maximo = redondear(vitrina * (1 - MIN_DESCUENTO / 100));
+  if (precio > maximo)
+    return `El descuento tiene que ser de al menos ${MIN_DESCUENTO}%. Con ${usd(vitrina)} en vitrina, la caja puede costar hasta ${usd(maximo)}.`;
+  return null;
+}
 
 function manana() {
   return fechaCaracas(new Date(Date.now() + 86_400_000));
@@ -100,12 +131,11 @@ export default function Publicar() {
   const escritorio = useEsEscritorio();
   const { local } = useComercio();
   // Sin forma de cobro el cliente no tiene cómo pagar: la base de datos tampoco deja publicar.
+  // Pago Móvil es obligatorio; Zelle es opcional (Andrea, 15 dic 2026).
   const sinDatosPago =
-    !!local &&
-    (!local.titular ||
-      !((local.pago_movil_banco && local.pago_movil_telefono && local.pago_movil_rif) || local.zelle_correo));
+    !!local && !(local.titular && local.pago_movil_banco && local.pago_movil_telefono && local.pago_movil_rif);
   const sinFotos = !!local && (!local.logo_url || !local.foto_url);
-  const faltan = [sinDatosPago ? 'dónde te pagan (titular y Pago Móvil o Zelle)' : null, sinFotos ? 'tu logo y una foto del local por fuera' : null].filter(Boolean);
+  const faltan = [sinDatosPago ? 'tu Pago Móvil y el titular' : null, sinFotos ? 'tu logo y una foto del local por fuera' : null].filter(Boolean);
   const { salir } = useAuth();
   const plantillas = usePlantillas();
   const publicaciones = usePublicacionesLocal();
@@ -127,6 +157,17 @@ export default function Publicar() {
   const borrador = elegida ?? (primera ? aBorrador(primera, 'hoy', publicacionDe(primera.id, 'hoy')?.cantidad ?? 3) : NUEVA);
 
   const cambiar = (cambios: Partial<Borrador>) => setElegida({ ...borrador, ...cambios });
+  // Al cambiar de modo se pasa el valor de un campo al otro, para no perder lo escrito.
+  const cambiarModo = (modoPrecio: Borrador['modoPrecio']) => {
+    if (modoPrecio === borrador.modoPrecio) return;
+    if (modoPrecio === 'descuento') {
+      const v = parsePrecio(borrador.precioVitrina);
+      const p = parsePrecio(borrador.precio);
+      cambiar({ modoPrecio, descuento: v > 0 && p > 0 && p < v ? String(Math.round((1 - p / v) * 100)) : '' });
+    } else {
+      cambiar({ modoPrecio, precio: precio > 0 ? precio.toFixed(2) : '' });
+    }
+  };
   const elegir = (p: Plantilla) => setElegida(aBorrador(p, 'hoy', publicacionDe(p.id, 'hoy')?.cantidad ?? 3));
 
   const elegirPublicacion = (p: (typeof pubs)[number]) => {
@@ -135,12 +176,16 @@ export default function Publicar() {
   };
   const enLaApp = [...pubs].sort((a, b) => a.retiro_inicio.localeCompare(b.retiro_inicio));
 
-  const precio = parsePrecio(borrador.precio);
   const vitrina = parsePrecio(borrador.precioVitrina);
+  const precio =
+    borrador.modoPrecio === 'descuento'
+      ? Math.max(redondear(vitrina * (1 - parsePrecio(borrador.descuento) / 100)), 0)
+      : parsePrecio(borrador.precio);
   const descuento = vitrina > 0 ? Math.round((1 - precio / vitrina) * 100) : 0;
+  const errorPrecio = errorDePrecio(borrador, precio, vitrina);
   const ventasTotal = borrador.cantidad * precio;
   const comision = ventasTotal * COMISION;
-  const preciosValidos = precio > 0 && vitrina > precio;
+  const preciosValidos = !errorPrecio;
 
   const deHoy = pubs.filter((p) => p.fecha === hoy);
   const totalPublicadas = deHoy.reduce((suma, p) => suma + p.cantidad, 0);
@@ -160,7 +205,7 @@ export default function Publicar() {
 
   const onPublicar = async () => {
     if (!preciosValidos) {
-      avisar('Revisa los precios', 'El precio Salvao tiene que ser mayor que cero y menor que el valor en vitrina.');
+      avisar('Revisa el precio', errorPrecio ?? '');
       return;
     }
     if (borrador.nombre.trim().length < 2) {
@@ -399,7 +444,7 @@ export default function Publicar() {
               ) : null}
             </View>
             <View style={styles.campo}>
-              <Txt variant="small">Nombre de la caja</Txt>
+              <Etiqueta requerido>Nombre de la caja</Etiqueta>
               <TextInput
                 value={borrador.nombre}
                 onChangeText={(nombre) => cambiar({ nombre })}
@@ -436,42 +481,87 @@ export default function Publicar() {
           <Card style={styles.gap}>
             <View>
               <Txt variant="h3">Precio</Txt>
-              <Txt variant="muted">Tú pones los dos precios. El descuento lo calcula la app.</Txt>
+              <Txt variant="muted">
+                Escribe el valor en vitrina y escoge cómo quieres poner el precio: en dólares o con el % de descuento. El
+                descuento mínimo es {MIN_DESCUENTO}%.
+              </Txt>
             </View>
+            <Segmentado
+              opciones={[
+                { valor: 'precio', label: 'Precio en $' },
+                { valor: 'descuento', label: '% de descuento' },
+              ]}
+              valor={borrador.modoPrecio}
+              onChange={cambiarModo}
+            />
             <View style={styles.dosColumnas}>
-              <View style={[styles.caja, styles.flex]}>
-                <Txt variant="small">Valor en vitrina</Txt>
+              <View style={[styles.caja, styles.flex, vitrina <= 0 && styles.cajaError]}>
+                <Etiqueta requerido>Valor en vitrina</Etiqueta>
                 <View style={styles.precioRow}>
                   <Txt style={styles.precioTexto}>$</Txt>
                   <TextInput
                     value={borrador.precioVitrina}
                     onChangeText={(precioVitrina) => cambiar({ precioVitrina })}
                     keyboardType="decimal-pad"
+                    placeholder="0.00"
+                    placeholderTextColor={colors.marronSuave}
                     style={[styles.precioTexto, styles.flex]}
                   />
                 </View>
                 {vitrina > 0 ? <PrecioBs monto={vitrina} /> : null}
               </View>
-              <View style={[styles.caja, styles.cajaRoja, styles.flex]}>
-                <Txt variant="small">Precio Salvao</Txt>
-                <View style={styles.precioRow}>
-                  <Txt style={[styles.precioTexto, styles.rojo]}>$</Txt>
-                  <TextInput
-                    value={borrador.precio}
-                    onChangeText={(texto) => cambiar({ precio: texto })}
-                    keyboardType="decimal-pad"
-                    style={[styles.precioTexto, styles.rojo, styles.flex]}
-                  />
+              {borrador.modoPrecio === 'precio' ? (
+                <View style={[styles.caja, styles.cajaRoja, styles.flex, !!errorPrecio && vitrina > 0 && styles.cajaError]}>
+                  <Etiqueta requerido>Precio Salvao</Etiqueta>
+                  <View style={styles.precioRow}>
+                    <Txt style={[styles.precioTexto, styles.rojo]}>$</Txt>
+                    <TextInput
+                      value={borrador.precio}
+                      onChangeText={(texto) => cambiar({ precio: texto })}
+                      keyboardType="decimal-pad"
+                      placeholder="0.00"
+                      placeholderTextColor={colors.marronSuave}
+                      style={[styles.precioTexto, styles.rojo, styles.flex]}
+                    />
+                  </View>
+                  {precio > 0 ? <PrecioBs monto={precio} /> : null}
                 </View>
-                {precio > 0 ? <PrecioBs monto={precio} /> : null}
+              ) : (
+                <View style={[styles.caja, styles.cajaRoja, styles.flex, !!errorPrecio && vitrina > 0 && styles.cajaError]}>
+                  <Etiqueta requerido>Descuento</Etiqueta>
+                  <View style={styles.precioRow}>
+                    <TextInput
+                      value={borrador.descuento}
+                      onChangeText={(texto) => cambiar({ descuento: texto.replace(/[^0-9]/g, '').slice(0, 2) })}
+                      keyboardType="number-pad"
+                      placeholder={String(MIN_DESCUENTO)}
+                      placeholderTextColor={colors.marronSuave}
+                      style={[styles.precioTexto, styles.rojo, styles.flex]}
+                    />
+                    <Txt style={[styles.precioTexto, styles.rojo]}>%</Txt>
+                  </View>
+                  <Txt variant="small">Mínimo {MIN_DESCUENTO}%</Txt>
+                </View>
+              )}
+            </View>
+            {errorPrecio ? (
+              <AvisoCampo>{errorPrecio}</AvisoCampo>
+            ) : (
+              <View style={styles.descuentoRow}>
+                <View style={styles.flex}>
+                  <Txt variant="muted">
+                    {borrador.modoPrecio === 'descuento' ? 'Precio Salvao que verá el cliente' : 'Descuento que verá el cliente'}
+                  </Txt>
+                  {borrador.modoPrecio === 'descuento' ? (
+                    <View style={styles.precioCalculado}>
+                      <Txt style={[styles.precioTexto, styles.rojo]}>{usd(precio)}</Txt>
+                      <PrecioBs monto={precio} />
+                    </View>
+                  ) : null}
+                </View>
+                <Pill background={colors.mango}>-{descuento}%</Pill>
               </View>
-            </View>
-            <View style={styles.descuentoRow}>
-              <Txt variant="muted" style={styles.flex}>
-                {preciosValidos ? 'Descuento que verá el cliente' : 'El precio Salvao debe ser menor al de vitrina'}
-              </Txt>
-              {preciosValidos ? <Pill background={colors.mango}>-{descuento}%</Pill> : null}
-            </View>
+            )}
           </Card>
 
           <Card style={styles.gap}>
@@ -489,7 +579,7 @@ export default function Publicar() {
             />
             <View style={styles.dosColumnas}>
               <View style={[styles.caja, styles.flex]}>
-                <Txt variant="small">Desde</Txt>
+                <Etiqueta requerido>Desde</Etiqueta>
                 <TextInput
                   value={borrador.inicio}
                   onChangeText={(inicio) => cambiar({ inicio })}
@@ -499,7 +589,7 @@ export default function Publicar() {
                 />
               </View>
               <View style={[styles.caja, styles.flex]}>
-                <Txt variant="small">Hasta</Txt>
+                <Etiqueta requerido>Hasta</Etiqueta>
                 <TextInput
                   value={borrador.fin}
                   onChangeText={(fin) => cambiar({ fin })}
@@ -512,8 +602,10 @@ export default function Publicar() {
 
           <Card style={styles.gap}>
             <View>
-              <Txt variant="h3">Describe tu caja</Txt>
-              <Txt variant="muted">Obligatoria. Qué tipo de productos pueden venir; no tiene que ser exacto. El cliente la verá tal cual.</Txt>
+              <Txt variant="h3">
+                Describe tu caja<Txt variant="h3" color={colors.rojoPrecio}>{' *'}</Txt>
+              </Txt>
+              <Txt variant="muted">Qué tipo de productos pueden venir; no tiene que ser exacto. El cliente la verá tal cual.</Txt>
             </View>
             <TextInput
               value={borrador.descripcion}
@@ -524,6 +616,13 @@ export default function Publicar() {
               placeholderTextColor={colors.marronSuave}
               style={styles.descripcion}
             />
+            {borrador.descripcion.trim().length < MIN_DESCRIPCION ? (
+              <AvisoCampo>
+                {borrador.descripcion.trim()
+                  ? `Escribe un poco más: mínimo ${MIN_DESCRIPCION} letras.`
+                  : 'La descripción es obligatoria para publicar.'}
+              </AvisoCampo>
+            ) : null}
             <Txt variant="small" style={styles.derecha}>
               {borrador.descripcion.length} / 200
             </Txt>
@@ -562,6 +661,9 @@ export default function Publicar() {
             </Txt>
           </View>
 
+          <Txt variant="small">
+            Los campos con <Txt variant="small" color={colors.rojoPrecio}>*</Txt> son obligatorios.
+          </Txt>
           {yaPublicada?.reservadas ? (
             <Txt variant="small">
               Como ya hay reservas, el precio y el horario de hoy no cambian para esas personas.
@@ -575,7 +677,7 @@ export default function Publicar() {
                   ? `Actualizar a ${borrador.cantidad} ${borrador.cantidad === 1 ? 'caja' : 'cajas'}`
                   : `Publicar ${borrador.cantidad} ${borrador.cantidad === 1 ? 'caja' : 'cajas'}`
             }
-            disabled={ocupado}
+            disabled={ocupado || !!errorPrecio}
             onPress={() => void onPublicar()}
           />
           {yaPublicada ? (
@@ -668,11 +770,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.crema,
   },
   cajaRoja: { borderWidth: 2, borderColor: colors.coral, backgroundColor: colors.blanco },
+  cajaError: { borderWidth: 2, borderColor: colors.rojoPrecio, backgroundColor: colors.rosa },
+  precioCalculado: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 2 },
   precioRow: { flexDirection: 'row', alignItems: 'center' },
-  precioTexto: { fontFamily: fonts.black, fontSize: 22, color: colors.marron, padding: 0 },
+  precioTexto: { fontFamily: fonts.bold, fontSize: 22, color: colors.marron, padding: 0 },
   rojo: { color: colors.rojoPrecio },
   descuentoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  horaTexto: { fontFamily: fonts.black, fontSize: 20, color: colors.marron, padding: 0, marginTop: 2 },
+  horaTexto: { fontFamily: fonts.bold, fontSize: 20, color: colors.marron, padding: 0, marginTop: 2 },
   descripcion: {
     minHeight: 96,
     padding: 14,

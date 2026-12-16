@@ -60,7 +60,7 @@ export default function Reportar() {
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <Header titulo="Reportar un problema" subtitulo={local ? `${local.nombre} · orden #${orden?.numero}` : undefined} />
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
-        <Txt variant="h3">¿Qué pasó?</Txt>
+        <Txt variant="h3">¿Qué pasó?<Txt variant="h3" color={colors.rojoPrecio}>{' *'}</Txt></Txt>
         {MOTIVOS.map((m) => (
           <Pressable key={m.id} style={[styles.motivo, motivo === m.id && styles.motivoActivo]} onPress={() => setMotivo(m.id)}>
             <Txt style={styles.flex}>{m.nombre}</Txt>
