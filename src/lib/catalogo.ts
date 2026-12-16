@@ -41,6 +41,7 @@ export function useCatalogo() {
   const datos = useMemo(() => {
     const hoy = fechaCaracas();
     const puestos = new Map((query.data?.top ?? []).map((t) => [t.local_id, t.puesto]));
+    const cajasMes = new Map((query.data?.top ?? []).map((t) => [t.local_id, t.cajas]));
     const locales: Local[] = (query.data?.locales ?? []).flatMap((l) => {
       if (!l.id || !l.nombre) return [];
       const distanciaM =
@@ -60,6 +61,7 @@ export function useCatalogo() {
           resenas: l.resenas ?? 0,
           horario: l.horario ?? '',
           puestoTop: puestos.get(l.id) ?? null,
+          cajasMes: cajasMes.get(l.id) ?? null,
           color: colorDeLocal(l.id),
           fotoUrl: l.foto_url,
           logoUrl: l.logo_url,

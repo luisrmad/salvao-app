@@ -18,6 +18,7 @@ export type Local = {
   resenas: number;
   horario: string;
   puestoTop: number | null;
+  cajasMes: number | null; // cajas compradas este mes (para el Top)
   color: string;
   fotoUrl: string | null; // foto de la fachada
   logoUrl: string | null;

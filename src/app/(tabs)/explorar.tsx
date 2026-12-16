@@ -329,7 +329,7 @@ export default function Explorar() {
         <View style={styles.block}>
           <SectionHeader
             title="Top 10 del mes"
-            subtitle={`Los locales mejor calificados de ${mes}`}
+            subtitle={`Los locales con más cajas compradas en ${mes}`}
             action="Ver ranking"
             onAction={() => router.push("/top")}
           />

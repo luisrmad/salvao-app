@@ -1053,6 +1053,8 @@ export type Database = {
         Args: { p_tipo: string; p_id: string };
         Returns: { accion: string; motivo: string | null; admin: string; creado_en: string }[];
       };
+      guardar_push_token: { Args: { p_token: string; p_plataforma?: string }; Returns: undefined };
+      borrar_push_token: { Args: { p_token: string }; Returns: undefined };
       admin_fotos_local: {
         Args: { p_campo: string; p_local: string; p_url: string | null };
         Returns: undefined;
@@ -1800,7 +1802,8 @@ export type Database = {
         Returns: {
           local_id: string;
           puesto: number;
-          rating: number;
+          cajas: number;
+          rating: number | null;
           resenas: number;
         }[];
       };

@@ -156,9 +156,27 @@ export default function Pagar() {
               {nombreLocal} no encontró tu pago
             </Txt>
             <Txt variant="muted">
-              Revisa que el monto y la referencia sean correctos y vuelve a enviarla. Si el tiempo se acaba, la caja se
-              libera.
+              Tu caja sigue apartada por <Txt variant="bodyBold">{reloj}</Txt>. Revisa estos datos y vuelve a enviar la
+              referencia:
             </Txt>
+            {[
+              `Que el monto sea exacto: ${montoTexto}${enBs ? ', con los céntimos' : ''}.`,
+              enBs && pm
+                ? `Que lo enviaste al teléfono ${pm.telefono}${pm.banco ? ` de ${pm.banco}` : ''}.`
+                : zelle
+                  ? `Que lo enviaste al correo ${zelle.correo}.`
+                  : 'Que lo enviaste a los datos del local que ves abajo.',
+              'Que los 4 dígitos de la referencia sean los de tu comprobante.',
+            ].map((texto, i) => (
+              <View key={i} style={styles.revisa}>
+                <View style={styles.revisaNumero}>
+                  <Txt variant="small" color={colors.blanco} style={styles.revisaNumeroTexto}>
+                    {i + 1}
+                  </Txt>
+                </View>
+                <Txt style={styles.flex}>{texto}</Txt>
+              </View>
+            ))}
           </View>
         ) : null}
 
@@ -269,6 +287,17 @@ export default function Pagar() {
 }
 
 const styles = StyleSheet.create({
+  revisa: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  revisaNumero: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: colors.marron,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  revisaNumeroTexto: { fontFamily: fonts.bold },
   screen: { flex: 1, backgroundColor: colors.crema },
   flex: { flex: 1 },
   content: { paddingHorizontal: screenPadding, paddingBottom: 24, gap: 12 },

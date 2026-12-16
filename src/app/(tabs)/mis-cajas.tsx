@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { AlertCircle, Check, ChevronRight, Flag, LucideIcon, Mail, MessageCircle, ShoppingBag } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cargando, ErrorCarga } from '@/components/estado';
@@ -10,6 +10,7 @@ import { formatoBs, horaCaracas, Local, usd } from '@/data';
 import { useCatalogo } from '@/lib/catalogo';
 import { abrir, abrirCorreo, comoLlegar, escribirAlLocal } from '@/lib/contacto';
 import { NOMBRE_METODO, OrdenConCaja, useMisOrdenes, useMisResenas } from '@/lib/ordenes';
+import { registrarPush } from '@/lib/push';
 import { SOPORTE } from '@/plan';
 import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
 
@@ -82,7 +83,13 @@ function OrdenConfirmada({ orden, local }: { orden: OrdenConCaja; local?: Local 
         <Cabecera orden={orden} local={local} />
         <View style={styles.ordenRow}>
           <Txt variant="muted">Código de retiro</Txt>
-          <Txt style={styles.codigo}>{orden.codigo_retiro}</Txt>
+          <View style={styles.digitos} accessibilityLabel={`Código de retiro ${(orden.codigo_retiro ?? '').split('').join(' ')}`}>
+            {(orden.codigo_retiro ?? '').split('').map((d, i) => (
+              <View key={i} style={styles.digito}>
+                <Txt style={styles.codigo}>{d}</Txt>
+              </View>
+            ))}
+          </View>
         </View>
         {caja ? (
           <View style={styles.retiro}>
@@ -203,9 +210,29 @@ export default function MisCajas() {
         <>
           {activas.length === 0 ? (
             <View style={styles.vacio}>
-              <ShoppingBag size={36} color={colors.marronSuave} />
-              <Txt variant="muted">No tienes cajas activas. ¡Rescata una!</Txt>
-              <Btn title="Buscar cajas" onPress={() => router.navigate('/explorar')} />
+              <View style={styles.vacioIcono}>
+                <ShoppingBag size={40} color={colors.marron} />
+              </View>
+              <Txt variant="h2" style={styles.centro}>
+                Tu próxima caja te espera
+              </Txt>
+              <Txt variant="muted" style={styles.centro}>
+                No tienes cajas por retirar. Los locales suelen publicar en la tarde, antes del cierre.
+              </Txt>
+              <Btn title="Ver cajas cerca de mí" onPress={() => router.navigate('/explorar')} />
+              <Pressable
+                hitSlop={8}
+                onPress={async () => {
+                  const ok = await registrarPush(true);
+                  if (ok) router.navigate('/favoritos');
+                  else
+                    Alert.alert(
+                      'Avisos de tus favoritos',
+                      'Para recibirlos, permite las notificaciones de Salvao en los ajustes de tu teléfono y guarda tus locales favoritos con el corazón.'
+                    );
+                }}>
+                <Txt variant="link">Activar avisos de mis favoritos</Txt>
+              </Pressable>
             </View>
           ) : null}
           {activas.map((orden) =>
@@ -332,10 +359,30 @@ const styles = StyleSheet.create({
   },
   confirmadaText: { fontSize: 13 },
   confirmadaBody: { padding: 16, gap: 12 },
-  codigo: { fontFamily: fonts.bold, fontSize: 24, letterSpacing: 4, color: colors.marron },
+  codigo: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: colors.marron },
+  digitos: { flexDirection: 'row', gap: 6 },
+  digito: {
+    width: 36,
+    height: 44,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: colors.marron,
+    backgroundColor: colors.cremaOscura,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   alerta: { borderColor: colors.coral },
   alertaDot: { backgroundColor: colors.coral },
-  vacio: { alignItems: 'center', gap: 10, paddingVertical: 24 },
+  vacio: { alignItems: 'center', gap: 12, paddingVertical: 28 },
+  centro: { textAlign: 'center' },
+  vacioIcono: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: colors.mangoClaro,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   retiro: { padding: 12, borderRadius: 12, backgroundColor: colors.cremaOscura },
   botones: { flexDirection: 'row', gap: 8 },
   ayuda: {
