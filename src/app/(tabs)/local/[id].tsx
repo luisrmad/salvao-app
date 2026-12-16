@@ -158,7 +158,7 @@ export default function LocalScreen() {
         </View>
         {resenas?.length === 0 ? <Txt variant="muted">Todavía no tiene reseñas.</Txt> : null}
         {resenas?.slice(0, 3).map((resena) => (
-          <ResenaItem key={resena.id} resena={resena} />
+          <ResenaItem key={resena.id} resena={resena} nombreLocal={local.nombre} />
         ))}
       </View>
     </ScrollView>

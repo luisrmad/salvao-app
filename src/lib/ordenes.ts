@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import type { Database, Tables } from '@/lib/database.types';
 import { useAuth } from '@/lib/auth';
+import { registrarPush } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 
 export type Orden = Tables<'ordenes'>;
@@ -210,6 +211,8 @@ export function useFavoritos() {
         ? await supabase.from('favoritos').delete().eq('user_id', userId!).eq('local_id', localId)
         : await supabase.from('favoritos').insert({ user_id: userId!, local_id: localId });
       if (error) throw error;
+      // Al guardar un favorito pedimos permiso para avisarle al celular cuando publique.
+      if (!yaEs) void registrarPush(true);
     },
     onMutate: async (localId) => {
       // Respuesta inmediata en pantalla; si falla, se corrige al recargar.

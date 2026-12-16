@@ -4,13 +4,14 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Header } from '@/components/header';
-import { BottomBar, Btn, scrollDefaults, Txt } from '@/components/ui';
+import { BottomBar, Btn, LocalAvatar, scrollDefaults, Txt } from '@/components/ui';
+import { fechaRelativa } from '@/components/resena-item';
 import { useCatalogo } from '@/lib/catalogo';
 import { useCalificar, useOrden } from '@/lib/ordenes';
 import { mensajeDeError } from '@/lib/supabase';
 import { colors, fonts, radius, screenPadding } from '@/theme';
 
-const ETIQUETAS = ['', 'Muy mala', 'Mala', 'Normal', 'Buena', '¡Excelente!'];
+const ETIQUETAS = ['Mala', 'Regular', 'Buena', 'Muy buena', 'Excelente'];
 
 // C22 · Calificar una caja retirada.
 export default function Calificar() {
@@ -36,23 +37,42 @@ export default function Calificar() {
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <Header titulo="Califica tu caja" subtitulo={local?.nombre} />
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
-        <Txt variant="h2" style={styles.centro}>
-          ¿Qué tal estuvo {orden?.publicaciones?.nombre ?? 'tu caja'}?
-        </Txt>
-        <View style={styles.estrellas}>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <Pressable key={n} hitSlop={6} accessibilityLabel={`${n} estrellas`} onPress={() => setEstrellas(n)}>
-              <Star size={44} color={colors.mango} fill={n <= estrellas ? colors.mango : 'transparent'} />
-            </Pressable>
-          ))}
+        <View style={styles.cabeza}>
+          {local ? <LocalAvatar local={local} size={64} /> : null}
+          <Txt variant="h2" style={styles.centro}>
+            {local?.nombre ?? '¿Qué tal tu caja?'}
+          </Txt>
+          <Txt variant="muted" style={styles.centro}>
+            {orden?.publicaciones?.nombre ?? 'Tu caja'}
+            {orden?.entregada_en ? ` · retirada ${fechaRelativa(orden.entregada_en).toLowerCase()}` : ''}
+          </Txt>
         </View>
-        <Txt variant="h3" style={styles.centro}>
-          {ETIQUETAS[estrellas]}
+        <View style={styles.estrellas}>
+          {ETIQUETAS.map((etiqueta, i) => {
+            const n = i + 1;
+            return (
+              <Pressable
+                key={n}
+                hitSlop={4}
+                accessibilityLabel={`${n} de 5: ${etiqueta}`}
+                onPress={() => setEstrellas(n)}
+                style={styles.estrella}>
+                <Star size={40} color={colors.mango} fill={n <= estrellas ? colors.mango : 'transparent'} />
+                <Txt variant="small" style={[styles.etiqueta, n === estrellas && styles.etiquetaActiva]}>
+                  {etiqueta}
+                </Txt>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Txt variant="h3">
+          Cuéntale a la comunidad{' '}
+          <Txt variant="small">(opcional)</Txt>
         </Txt>
         <TextInput
           value={texto}
           onChangeText={(t) => setTexto(t.slice(0, 500))}
-          placeholder="Cuéntales a otros qué te tocó (opcional)"
+          placeholder="Ej. Los cachitos estaban recién hechos"
           placeholderTextColor={colors.marronSuave}
           multiline
           style={styles.texto}
@@ -64,10 +84,15 @@ export default function Calificar() {
       </ScrollView>
       <BottomBar>
         <Btn
-          title={calificar.isPending ? 'Enviando…' : 'Enviar reseña'}
+          title={calificar.isPending ? 'Enviando…' : 'Enviar calificación'}
           disabled={estrellas === 0 || calificar.isPending}
           onPress={enviar}
         />
+        <Pressable onPress={() => router.push({ pathname: '/reportar', params: { orden: ordenId } })} hitSlop={8}>
+          <Txt variant="small" style={styles.centro}>
+            ¿Algo salió mal? <Txt variant="link">Reportar un problema</Txt>
+          </Txt>
+        </Pressable>
       </BottomBar>
     </KeyboardAvoidingView>
   );
@@ -77,7 +102,11 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.crema },
   content: { gap: 14, paddingHorizontal: screenPadding, paddingBottom: 24 },
   centro: { textAlign: 'center' },
-  estrellas: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 8 },
+  cabeza: { alignItems: 'center', gap: 6, marginTop: 8 },
+  estrellas: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
+  estrella: { alignItems: 'center', gap: 4, flex: 1 },
+  etiqueta: { fontSize: 11, textAlign: 'center' },
+  etiquetaActiva: { fontFamily: fonts.bodyBold, color: colors.marron },
   texto: {
     minHeight: 120,
     padding: 14,

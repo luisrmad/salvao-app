@@ -21,6 +21,7 @@ import { ANCHO_ESCRITORIO } from '@/components/aliado-web';
 import { SinConexion } from '@/components/sin-conexion';
 import { TipografiaPanel } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { usePush } from '@/lib/push';
 import { UbicacionProvider } from '@/lib/ubicacion';
 import { colors } from '@/theme';
 
@@ -70,6 +71,7 @@ const marco = StyleSheet.create({
 
 function Rutas() {
   const { cargando, session, debeAceptarTerminos } = useAuth();
+  usePush(!!session && !debeAceptarTerminos);
 
   // Solo esperamos la primera carga. Si después volvemos a devolver null (por ejemplo,
   // mientras llega el perfil tras iniciar sesión), el Stack se desmonta y Expo Router

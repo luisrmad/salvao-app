@@ -1,6 +1,7 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Check, Flag, MessageCircle, Navigation, ShoppingBag } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,12 +19,39 @@ function diaDe(iso: string): string {
   return dia === hoy ? 'hoy' : 'mañana';
 }
 
+// Se actualiza cada 30 segundos para la cuenta regresiva del retiro.
+function useAhora() {
+  const [ahora, setAhora] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setAhora(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  return ahora;
+}
+
+function duracion(ms: number): string {
+  const min = Math.max(Math.ceil(ms / 60_000), 1);
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
+}
+
+// "Empieza en 1 h 10 min" / "Quedan 25 min" / "Terminó".
+function cuenta(ahora: number, inicio: string, fin: string): { etiqueta: string; valor: string } {
+  const i = new Date(inicio).getTime();
+  const f = new Date(fin).getTime();
+  if (ahora < i) return { etiqueta: 'Empieza en', valor: duracion(i - ahora) };
+  if (ahora < f) return { etiqueta: 'Puedes ir ya', valor: `Quedan ${duracion(f - ahora)}` };
+  return { etiqueta: 'El horario', valor: 'ya terminó' };
+}
+
 export default function Ticket() {
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const { orden: ordenId } = useLocalSearchParams<{ orden?: string }>();
   const { data: ordenes, isLoading, error, refetch } = useMisOrdenes();
   const { getLocal } = useCatalogo();
+  const ahora = useAhora();
 
   if (isLoading) return <Cargando />;
   if (error) return <ErrorCarga error={error} reintentar={refetch} />;
@@ -104,13 +132,23 @@ export default function Ticket() {
           Orden #{orden.numero}
         </Txt>
 
-        <View style={styles.retiro}>
-          <Txt variant="small" color={colors.marron}>
-            Retira {dia} entre
-          </Txt>
-          <Txt variant="h3">
-            {horaCaracas(caja.retiro_inicio)} y {fin}
-          </Txt>
+        <View style={[styles.retiro, styles.retiroFila]}>
+          <View style={styles.flex}>
+            <Txt variant="small" color={colors.marron}>
+              Retira {dia} entre
+            </Txt>
+            <Txt variant="h3">
+              {horaCaracas(caja.retiro_inicio)} y {fin}
+            </Txt>
+          </View>
+          <View style={styles.derecha}>
+            <Txt variant="small" color={colors.marron}>
+              {cuenta(ahora, caja.retiro_inicio, caja.retiro_fin).etiqueta}
+            </Txt>
+            <Txt variant="h3" color={colors.rojoPrecio}>
+              {cuenta(ahora, caja.retiro_inicio, caja.retiro_fin).valor}
+            </Txt>
+          </View>
         </View>
 
         {local ? (
@@ -223,6 +261,8 @@ const styles = StyleSheet.create({
   },
   digitoTexto: { fontFamily: fonts.bold, fontSize: 36, lineHeight: 42, color: colors.marron },
   retiro: { padding: 12, borderRadius: 12, backgroundColor: colors.cremaOscura },
+  retiroFila: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  derecha: { alignItems: 'flex-end' },
   botones: { flexDirection: 'row', gap: 8 },
   pasos: { gap: 12, paddingHorizontal: screenPadding, marginTop: 22 },
   paso: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
