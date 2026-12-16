@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, Vie
 import { anchoPanel, VolverHeader } from '@/components/comercio-ui';
 import { Cargando } from '@/components/estado';
 import { FotosLocal } from '@/components/fotos-local';
-import { Btn, Card, scrollDefaults, Txt } from '@/components/ui';
+import { Btn, Card, Etiqueta, scrollDefaults, Txt } from '@/components/ui';
 import { telefonoE164, telefonoLocal } from '@/data';
 import { useAuth } from '@/lib/auth';
 import { LocalPropio, useActualizarLocal, useComercio, useMisLocales } from '@/lib/comercio';
@@ -51,8 +51,10 @@ function Campo({
   ayuda,
   error,
   teclado,
+  requerido,
 }: {
   label: string;
+  requerido?: boolean;
   valor: string;
   onChange: (v: string) => void;
   placeholder?: string;
@@ -62,7 +64,7 @@ function Campo({
 }) {
   return (
     <View style={styles.campo}>
-      <Txt variant="small">{label}</Txt>
+      <Etiqueta requerido={requerido}>{label}</Etiqueta>
       <TextInput
         value={valor}
         onChangeText={onChange}
@@ -173,8 +175,8 @@ export default function AjustesLocal() {
 
         <Card style={styles.gap}>
           <Txt variant="h3">El local</Txt>
-          <Campo label="Nombre" valor={f.nombre} onChange={(nombre) => cambiar({ nombre })} />
-          <Campo label="Dirección" valor={f.direccion} onChange={(direccion) => cambiar({ direccion })} />
+          <Campo requerido label="Nombre" valor={f.nombre} onChange={(nombre) => cambiar({ nombre })} />
+          <Campo requerido label="Dirección" valor={f.direccion} onChange={(direccion) => cambiar({ direccion })} />
           <Campo
             label="Horario"
             valor={f.horario}
@@ -195,13 +197,14 @@ export default function AjustesLocal() {
         <Card style={styles.gap}>
           <Txt variant="h3">Dónde te pagan los clientes</Txt>
           <Txt variant="muted">
-            Para publicar cajas necesitas el titular y al menos una forma de cobro: Pago Móvil completo (banco, teléfono y
-            RIF o cédula) o Zelle. Solo lo ve un cliente que ya apartó una caja tuya, en el momento de pagar. Revisa bien: si
-            un dato está mal, el pago no te llega.
+            Para publicar cajas necesitas el titular y tu Pago Móvil completo (banco, teléfono y RIF o cédula). Zelle es
+            opcional: si lo agregas, el cliente podrá escoger cómo pagarte. Solo lo ve un cliente que ya apartó una caja tuya,
+            en el momento de pagar. Revisa bien: si un dato está mal, el pago no te llega.
           </Txt>
-          <Campo label="Titular" valor={f.titular} onChange={(titular) => cambiar({ titular })} placeholder="Panadería La Esquina C.A." />
-          <Campo label="Banco (Pago Móvil)" valor={f.pago_movil_banco} onChange={(v) => cambiar({ pago_movil_banco: v })} placeholder="0102 · Banco de Venezuela" />
+          <Campo requerido label="Titular" valor={f.titular} onChange={(titular) => cambiar({ titular })} placeholder="Panadería La Esquina C.A." />
+          <Campo requerido label="Banco (Pago Móvil)" valor={f.pago_movil_banco} onChange={(v) => cambiar({ pago_movil_banco: v })} placeholder="0102 · Banco de Venezuela" />
           <Campo
+            requerido
             label="Teléfono (Pago Móvil)"
             valor={f.pago_movil_telefono}
             onChange={(v) => cambiar({ pago_movil_telefono: v })}
@@ -211,6 +214,7 @@ export default function AjustesLocal() {
             ayuda={errores.pm ? 'Escribe un número venezolano.' : undefined}
           />
           <Campo
+            requerido
             label="RIF o cédula (Pago Móvil)"
             valor={f.pago_movil_rif}
             onChange={(v) => cambiar({ pago_movil_rif: v })}
@@ -219,7 +223,7 @@ export default function AjustesLocal() {
             ayuda={errores.rif ? 'Ejemplo: J-12345678-9 o V-12345678.' : undefined}
           />
           <Campo
-            label="Correo de Zelle"
+            label="Correo de Zelle (opcional)"
             valor={f.zelle_correo}
             onChange={(v) => cambiar({ zelle_correo: v })}
             placeholder="pagos@tulocal.com"
@@ -244,6 +248,9 @@ export default function AjustesLocal() {
           <Txt variant="small">Los cambios de plan aplican desde el próximo período.</Txt>
         </Card>
 
+        <Txt variant="small">
+          Los campos con <Txt variant="small" color={colors.rojoPrecio}>*</Txt> son obligatorios.
+        </Txt>
         <Txt variant="small">Entraste como {session?.user.email}.</Txt>
         <Btn
           title={actualizar.isPending ? 'Guardando…' : 'Guardar cambios'}

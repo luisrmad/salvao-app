@@ -47,8 +47,8 @@ function Bienvenida() {
 
         <Txt style={styles.logo}>salvao</Txt>
         <Txt style={styles.titulo}>
-          Rescata el <Txt style={styles.tituloAcento}>sabor</Txt>
-          {'\n'}de Venezuela
+          Aprovecha el <Txt style={styles.tituloAcento}>sabor</Txt>
+          {'\n'}de Caracas
         </Txt>
         <Txt style={styles.lead}>Cajas sorpresa de panaderías y restaurantes cerca de ti, a precio de rescate.</Txt>
 
@@ -72,9 +72,6 @@ function Bienvenida() {
                 $12.00
               </Txt>
             </View>
-          </View>
-          <View style={styles.sello}>
-            <Txt style={styles.selloTexto}>−55%</Txt>
           </View>
         </View>
       </View>
@@ -176,19 +173,6 @@ const styles = StyleSheet.create({
   },
   cardPrice: { fontFamily: fonts.bold, letterSpacing: -0.8, fontSize: 28, lineHeight: 34, color: colors.rojoPrecio },
   tachado: { textDecorationLine: 'line-through' },
-  sello: {
-    position: 'absolute',
-    left: 8,
-    bottom: 6,
-    width: 74,
-    height: 74,
-    borderRadius: 37,
-    backgroundColor: colors.coral,
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ rotate: '-14deg' }],
-  },
-  selloTexto: { fontFamily: fonts.bold, fontSize: 20, color: colors.blanco },
   hoja: { flex: 1, paddingHorizontal: screenPadding + 4, paddingTop: 22 },
   puntos: { gap: 10 },
   punto: { flexDirection: 'row', alignItems: 'center', gap: 12 },

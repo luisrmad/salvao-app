@@ -146,10 +146,6 @@ function Telefono() {
         </svg>
         <span>🥖</span>
       </div>
-      <div className="sticker sticker-descuento">
-        <b>−55%</b>
-        <small>precio de rescate</small>
-      </div>
       <div className="sticker sticker-codigo">
         <small>Tu código</small>
         <b>4 8 2 7</b>
@@ -163,7 +159,7 @@ function Telefono() {
           </div>
           <div className="app-saludo">
             <small>Hoy cerca de ti</small>
-            <b>Cajas por rescatar</b>
+            <b>Cajas disponibles</b>
           </div>
           <div className="app-chips">
             <span className="activo">Todo</span>
@@ -236,9 +232,9 @@ export function LandingWeb() {
             <span className="punto" /> Hecho en Caracas
           </span>
           <h1>
-            Rescata el <em>sabor</em>
+            Aprovecha el <em>sabor</em>
             <br />
-            <span className="sin-corte">de Venezuela</span>
+            <span className="sin-corte">de Caracas</span>
           </h1>
           <svg className="garabato" viewBox="0 0 300 24" aria-hidden="true">
             <path d="M4 16 C 60 4, 110 22, 160 12 S 260 6, 296 14" />
@@ -281,7 +277,7 @@ export function LandingWeb() {
       <section className="manifiesto">
         <div className="contenedor">
           <p>
-            Hecho con cariño, <em>salvado por ti.</em>
+            Hecho con cariño, <em>con nosotros estás salvao.</em>
           </p>
           <div className="manifiesto-emojis" aria-hidden="true">
             <span>🥐</span>
@@ -467,8 +463,6 @@ const CSS = `
 .app-precio s { font-size: 10px; color: var(--marron2); }
 .sticker { position: absolute; z-index: 3; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; box-shadow: 0 16px 30px -14px rgba(74,42,32,.45); }
 .sticker small { font-family: var(--sans-b); font-size: 11px; letter-spacing: .4px; }
-.sticker-descuento { left: -2%; top: 46%; background: var(--coral); color: #fff; transform: rotate(-9deg); animation: bamboleo 5s ease-in-out infinite; }
-.sticker-descuento b { font-family: var(--serif); font-size: 34px; line-height: 1; }
 .sticker-codigo { right: 0; bottom: 14%; background: var(--mango); color: var(--marron); transform: rotate(7deg); animation: bamboleo 5s 1.2s ease-in-out infinite; }
 .sticker-codigo b { font-family: var(--serif); font-size: 28px; letter-spacing: 4px; line-height: 1.1; }
 @keyframes bamboleo { 50% { translate: 0 -8px; } }
@@ -570,7 +564,7 @@ const CSS = `
   .hero { padding-top: 18px; }
   .hero h1 { letter-spacing: -1.5px; }
   .telefono-escena { transform: scale(.86); height: 540px; margin: -20px 0; }
-  .sticker-descuento { left: -4%; } .sticker-codigo { right: -4%; } .sello-giratorio { right: -2%; }
+  .sticker-codigo { right: -4%; } .sello-giratorio { right: -2%; }
   .como, .manifiesto { padding: 70px 0; }
   .final-card { padding: 50px 22px; border-radius: 30px; }
   .comercios-card { border-radius: 30px; }

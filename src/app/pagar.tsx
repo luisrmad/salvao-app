@@ -65,7 +65,7 @@ export default function Pagar() {
   const reportar = useReportarPago();
   const cancelar = useCancelarApartado();
 
-  const [metodo, setMetodo] = useState<MetodoPago>('pago_movil');
+  const [metodoElegido, setMetodo] = useState<MetodoPago>('pago_movil');
   const [referencia, setReferencia] = useState('');
   const segundos = useSegundosRestantes(orden?.apartada_hasta);
 
@@ -83,14 +83,19 @@ export default function Pagar() {
   const local = getLocal(orden.local_id);
   const nombreLocal = local?.nombre ?? 'el local';
   const vencido = segundos <= 0;
+  const pm = datos.data?.pago_movil;
+  const zelle = datos.data?.zelle;
+  // Solo se muestran los métodos que el local configuró (Pago Móvil siempre; Zelle si lo tiene).
+  const disponibles = datos.data ? metodos.filter(({ id }) => (id === 'pago_movil' ? !!pm : !!zelle)) : [];
+  const metodo: MetodoPago = disponibles.some(({ id }) => id === metodoElegido)
+    ? metodoElegido
+    : (disponibles[0]?.id ?? metodoElegido);
   const enBs = metodo === 'pago_movil';
   const montoTexto = enBs ? formatoBs(orden.total_bs) : usd(orden.total);
   const reloj = `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
   const tasa = { valor: orden.tasa_bcv, fecha: orden.tasa_fecha };
 
   const filas: { label: string; valor: string }[] = [];
-  const pm = datos.data?.pago_movil;
-  const zelle = datos.data?.zelle;
   if (enBs && pm) {
     if (pm.banco) filas.push({ label: 'Banco', valor: pm.banco });
     filas.push({ label: 'Teléfono', valor: pm.telefono });
@@ -177,9 +182,9 @@ export default function Pagar() {
           </Txt>
         </View>
 
-        <Txt variant="h3">¿Cómo vas a pagar?</Txt>
+        <Txt variant="h3">{disponibles.length > 1 ? '¿Cómo vas a pagar?' : 'Vas a pagar por'}</Txt>
         <View style={styles.metodos}>
-          {metodos.map(({ id, nombre, icon: Icon }) => (
+          {disponibles.map(({ id, nombre, icon: Icon }) => (
             <Pressable
               key={id}
               onPress={() => setMetodo(id)}
@@ -218,7 +223,7 @@ export default function Pagar() {
           {datos.isLoading ? <Txt variant="muted">Cargando datos de pago…</Txt> : null}
           {!datos.isLoading && !metodoDisponible ? (
             <Txt variant="muted">
-              {nombreLocal} no recibe {enBs ? 'Pago Móvil' : 'Zelle'}. Elige el otro método.
+              {nombreLocal} todavía no tiene sus datos de pago. Suelta la caja o escríbenos si ya pagaste.
             </Txt>
           ) : null}
           {filas.map((dato) => (
@@ -226,7 +231,7 @@ export default function Pagar() {
           ))}
         </Card>
 
-        <Txt variant="h3">Últimos 4 dígitos de la referencia</Txt>
+        <Txt variant="h3">Últimos 4 dígitos de la referencia<Txt variant="h3" color={colors.rojoPrecio}>{' *'}</Txt></Txt>
         <TextInput
           value={referencia}
           onChangeText={(texto) => setReferencia(texto.replace(/\D/g, '').slice(0, 4))}

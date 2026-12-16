@@ -55,7 +55,8 @@ export default function EstadoCuenta() {
   const { tasa } = useTasa();
   const reportar = useReportarPagoEstadoCuenta();
   const [elegido, setElegido] = useState<string | null | undefined>(undefined);
-  const [metodo, setMetodo] = useState<MetodoPago>('pago_movil');
+  // Los locales le pagan a Salvao solo por Pago Móvil (Andrea, 15 dic).
+  const metodo: MetodoPago = 'pago_movil';
   const [referencia, setReferencia] = useState('');
 
   if (actual.isLoading || cerrados.isLoading) return <Cargando />;
@@ -112,17 +113,14 @@ export default function EstadoCuenta() {
     });
   }
 
-  const datos = metodo === 'pago_movil' ? salvao.data?.pago_movil : salvao.data?.zelle;
+  const datos = salvao.data?.pago_movil;
   const lineasPago: { label: string; valor: string }[] = [];
-  if (metodo === 'pago_movil' && salvao.data?.pago_movil) {
+  if (salvao.data?.pago_movil) {
     const pm = salvao.data.pago_movil;
     if (pm.banco) lineasPago.push({ label: 'Banco', valor: pm.banco });
     lineasPago.push({ label: 'Teléfono', valor: telefonoLocal(pm.telefono) });
     if (pm.rif) lineasPago.push({ label: 'RIF', valor: pm.rif });
     if (tasa) lineasPago.push({ label: 'Monto en bolívares', valor: bolivares(vista.total, tasa) });
-  }
-  if (metodo === 'zelle' && salvao.data?.zelle) {
-    lineasPago.push({ label: 'Correo', valor: salvao.data.zelle.correo });
   }
 
   const enviar = async () => {
@@ -208,25 +206,15 @@ export default function EstadoCuenta() {
 
         {porPagar ? (
           <>
-            <Txt variant="h3">Págale a Salvao por</Txt>
-            <View style={styles.metodos}>
-              {(['pago_movil', 'zelle'] as const).map((item) => (
-                <Pressable
-                  key={item}
-                  onPress={() => setMetodo(item)}
-                  style={[styles.metodo, metodo === item && styles.metodoActivo]}>
-                  <Txt variant="h3">{NOMBRE_METODO[item]}</Txt>
-                </Pressable>
-              ))}
-            </View>
+            <Txt variant="h3">Págale a Salvao por {NOMBRE_METODO.pago_movil}</Txt>
             {datos ? (
               <Filas filas={lineasPago} />
             ) : (
               <Txt variant="muted">
-                {salvao.isLoading ? 'Cargando datos…' : 'Salvao todavía no cargó sus datos para este método. Elige el otro.'}
+                {salvao.isLoading ? 'Cargando datos…' : 'Estamos cargando los datos de Pago Móvil de Salvao. Si no aparecen, escríbenos.'}
               </Txt>
             )}
-            <Txt variant="h3">Referencia del pago</Txt>
+            <Txt variant="h3">Referencia del pago<Txt variant="h3" color={colors.rojoPrecio}>{' *'}</Txt></Txt>
             <TextInput
               value={referencia}
               onChangeText={(t) => setReferencia(t.slice(0, 40))}

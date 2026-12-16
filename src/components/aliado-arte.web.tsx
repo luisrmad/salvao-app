@@ -49,10 +49,6 @@ export function DecoracionAliado() {
           <Text style={{ fontSize: size * 0.48 }}>{emoji}</Text>
         </View>
       ))}
-      <View style={styles.precio}>
-        <Text style={styles.precioCifra}>−55%</Text>
-        <Text style={styles.precioTexto}>precio de rescate</Text>
-      </View>
     </View>
   );
 }
@@ -90,17 +86,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     boxShadow: '0 16px 30px -14px rgba(0, 0, 0, 0.55)',
   },
-  precio: {
-    position: 'absolute',
-    bottom: '6%',
-    left: '9%',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 16,
-    backgroundColor: colors.coral,
-    transform: [{ rotate: '-8deg' }],
-    boxShadow: '0 16px 30px -14px rgba(0, 0, 0, 0.55)',
-  },
-  precioCifra: { fontFamily: 'Fraunces_900Black', fontSize: 28, lineHeight: 30, color: colors.blanco },
-  precioTexto: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 11, color: colors.blanco },
 });
