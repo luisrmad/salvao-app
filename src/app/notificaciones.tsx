@@ -59,7 +59,7 @@ export default function Notificaciones() {
         icono: Star,
         color: colors.mango,
         titulo: `¿Qué tal tu caja de ${local}?`,
-        detalle: 'Califícala para ayudar a otros rescatistas.',
+        detalle: 'Califícala para ayudar a otros panas.',
         cuando: o.entregada_en,
         ir: { pathname: '/calificar', params: { orden: o.id } },
       });

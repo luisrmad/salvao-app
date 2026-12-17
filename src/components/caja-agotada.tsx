@@ -22,7 +22,7 @@ export function CajaAgotada({ localId }: { localId?: string }) {
       <ScrollView {...scrollDefaults} contentContainerStyle={styles.content}>
         <View style={styles.aviso}>
           <PackageX size={40} color={colors.coral} />
-          <Txt variant="h1">¡Se agotó! Alguien la rescató primero</Txt>
+          <Txt variant="h1">¡Se agotó! Alguien la apartó primero</Txt>
           <Txt variant="muted">Activa a este local en Favoritos para enterarte cuando publique otra.</Txt>
         </View>
         {alternativas.length > 0 ? <Txt variant="h2">Otras cajas cerca</Txt> : null}

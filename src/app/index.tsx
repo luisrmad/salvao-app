@@ -11,7 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { mensajeDeError } from '@/lib/supabase';
 import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
 
-const puntos = ['Comida rica a precio de rescate', 'Pagas al local y retiras tú mismo'];
+const puntos = ['Comida rica a un precio especial', 'Pagas al local y retiras tú mismo'];
 
 export default function Inicio() {
   // En la web no se compra: la página principal es informativa (la compra es solo por la app).
@@ -50,7 +50,7 @@ function Bienvenida() {
           Aprovecha el <Txt style={styles.tituloAcento}>sabor</Txt>
           {'\n'}de Caracas
         </Txt>
-        <Txt style={styles.lead}>Cajas sorpresa de panaderías y restaurantes cerca de ti, a precio de rescate.</Txt>
+        <Txt style={styles.lead}>Cajas sorpresa de panaderías y restaurantes cerca de ti, a un precio especial.</Txt>
 
         <View style={styles.tarjetas}>
           <View style={styles.cardBack} />
