@@ -146,7 +146,7 @@ export default function UneteComoAliado() {
 
   const titulo = 'Lo que no vendiste hoy, véndelo en Salvao';
   const lead =
-    'Para panaderías, cafés y restaurantes de Caracas que quieren aprovechar todo lo que preparan y que nada se desperdicie.';
+    'Para panaderías, cafés y restaurantes de Caracas que quieren aprovechar todo lo que preparan.';
   const listaBeneficios = (claro = false) =>
     beneficios.map(({ titulo: t, texto, icon: Icon }) => (
       <View key={t} style={styles.beneficio}>

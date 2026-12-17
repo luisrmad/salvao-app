@@ -39,7 +39,7 @@ const PASOS = [
   {
     n: '02',
     titulo: 'Paga directo al local',
-    texto: 'Por Pago Móvil o Zelle, a precio de rescate. Sin intermediarios con tu dinero.',
+    texto: 'Por Pago Móvil o Zelle, a un precio especial. Sin intermediarios con tu dinero.',
     emoji: '📲',
   },
   {
@@ -83,7 +83,7 @@ const CAJAS = [
 const PREGUNTAS = [
   {
     p: '¿Qué trae una caja?',
-    r: 'Es una sorpresa: el local arma tu caja con los productos que tiene disponibles y tú tienes la oportunidad de disfrutarlos a precio de rescate. Antes de comprar tu caja, escoges el local, el precio y el momento de retiro.',
+    r: 'Es una sorpresa: el local arma tu caja con los productos que tiene disponibles y tú tienes la oportunidad de disfrutarlos a un precio especial. Antes de comprar tu caja, escoges el local, el precio y el momento de retiro.',
   },
   {
     p: '¿Cómo pago?',
@@ -240,14 +240,14 @@ export function LandingWeb() {
             <path d="M4 16 C 60 4, 110 22, 160 12 S 260 6, 296 14" />
           </svg>
           <p className="lead">
-            El pan, los dulces y la comida de tu panadería o restaurante favorito, en cajas sorpresa a precio de
-            rescate. Tú comes rico, el local aprovecha todo lo que preparó y nada se desperdicia.
+            El pan, los dulces y la comida de tu panadería o restaurante favorito, en cajas sorpresa a un precio
+            especial. Tú comes rico, el local aprovecha todo lo que preparó y tu bolsillo queda salvao.
           </p>
           <Tiendas />
           <ul className="chips">
             <li>Pago Móvil o Zelle</li>
             <li>Retiras con un código</li>
-            <li>Menos desperdicio</li>
+            <li>Precio especial</li>
           </ul>
         </div>
         <Telefono />
@@ -298,7 +298,7 @@ export function LandingWeb() {
               Lo que no vendiste hoy, <em>véndelo en Salvao</em>
             </h2>
             <ul className="beneficios">
-              <li>Recuperas parte del costo y nada se desperdicia.</li>
+              <li>Recuperas parte del costo y aprovechas todo lo que preparaste.</li>
               <li>Gente nueva conoce tu local, tu vitrina y tus precios.</li>
               <li>Tú decides cuántas cajas, el precio y la hora de retiro.</li>
               <li>Panel web para publicar, confirmar pagos y entregar en mostrador.</li>

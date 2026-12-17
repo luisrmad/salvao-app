@@ -185,7 +185,7 @@ export default function Pagar() {
             <Txt variant="h3" color={colors.rojoPrecio}>
               Se acabó el tiempo
             </Txt>
-            <Txt variant="muted">La caja se liberó para que otra persona la pueda rescatar.</Txt>
+            <Txt variant="muted">La caja se liberó para que otra persona la pueda comprar.</Txt>
           </View>
         ) : null}
 

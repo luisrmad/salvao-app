@@ -26,8 +26,8 @@ import { colors, fonts, radius, screenPadding, sombra } from '@/theme';
 
 type Ajuste = { titulo: string; detalle: string; icon: LucideIcon; onPress: () => void };
 
-// Niveles por cajas rescatadas (C25).
-// Nivel de rescatista según las cajas retiradas. Sin nombres de animales, para no confundirse con el avatar.
+// Niveles por cajas compradas (C25).
+// Nivel según las cajas retiradas. Sin nombres de animales, para no confundirse con el avatar.
 function nivel(cajas: number): string {
   if (cajas >= 50) return 'Nivel Leyenda';
   if (cajas >= 20) return 'Nivel Pilas';
@@ -134,13 +134,13 @@ export default function Perfil() {
         </View>
         <View style={styles.flex}>
           <Txt variant="display" style={styles.nombre} numberOfLines={2}>
-            {perfil?.nombre || 'Rescatista'}
+            {perfil?.nombre || 'Pana Salvao'}
           </Txt>
           <Txt variant="muted" numberOfLines={1}>
             {nombreAvatar(perfil?.avatar)}
           </Txt>
           <Pill background={colors.verdeClaro} color={colors.verde}>
-            Rescatista · {nivel(cajas)}
+            {nivel(cajas)}
           </Pill>
         </View>
       </View>
@@ -171,8 +171,8 @@ export default function Perfil() {
           </Txt>
           <Txt variant="small" color={colors.cremaOscura}>
             {racha > 0
-              ? `Rescata al menos una caja esta semana para llegar a ${racha + 1}`
-              : 'Rescata una caja esta semana para empezar'}
+              ? `Compra al menos una caja esta semana para llegar a ${racha + 1}`
+              : 'Compra una caja esta semana para empezar'}
           </Txt>
         </View>
       </View>
@@ -180,7 +180,7 @@ export default function Perfil() {
       {referidosActivos ? (
         <View style={styles.pana}>
           <Txt variant="h3">¡Pana invita pana!</Txt>
-          <Txt>Cuando un pana haga su primer rescate con tu código, tú ganas $1 de descuento para tu próxima caja.</Txt>
+          <Txt>Cuando un pana compre su primera caja con tu código, tú ganas $1 de descuento para tu próxima caja.</Txt>
           <View style={styles.codigo}>
             <Txt variant="h3" style={styles.codigoText} numberOfLines={1}>
               {codigo}
@@ -190,7 +190,7 @@ export default function Perfil() {
               disabled={!codigo}
               onPress={() =>
                 Share.share({
-                  message: `Rescata comida rica a mitad de precio en Salvao. Usa mi código ${codigo} en tu primera caja.`,
+                  message: `Consigue comida rica a precio especial en Salvao. Usa mi código ${codigo} en tu primera caja.`,
                 })
               }>
               <Txt variant="h3" color={colors.blanco} style={styles.compartirText}>
@@ -213,12 +213,12 @@ export default function Perfil() {
       ) : (
         <View style={styles.pana}>
           <Txt variant="h3">Invita a tus panas</Txt>
-          <Txt>Mientras más gente rescate comida, más locales se suman y más cajas hay cerca de ti.</Txt>
+          <Txt>Mientras más gente compre cajas, más locales se suman y más cajas hay cerca de ti.</Txt>
           <Pressable
             style={[styles.compartir, styles.compartirSolo]}
             onPress={() =>
               Share.share({
-                message: 'Estoy rescatando comida rica a mitad de precio con Salvao. ¡Bájate la app y rescata tú también!',
+                message: 'Estoy comprando comida rica a precio especial con Salvao. ¡Bájate la app y quedas salvao tú también!',
               })
             }>
             <Txt variant="h3" color={colors.blanco} style={styles.compartirText}>

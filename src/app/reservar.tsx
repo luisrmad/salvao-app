@@ -152,7 +152,7 @@ export default function Reservar() {
                   </Txt>
                 </Pressable>
               </View>
-              <Txt variant="small">Solo en tu primer rescate.</Txt>
+              <Txt variant="small">Solo en tu primera caja.</Txt>
             </>
           )
         ) : null}

@@ -206,9 +206,9 @@ export default function Explorar() {
             {nombre ? `¡Épale, ${nombre}!` : "¡Épale!"}
           </Txt>
           <Txt variant="h2" color={colors.crema} style={styles.pregunta}>
-            ¿Qué provoca{" "}
+            ¿Qué te{" "}
             <Txt variant="h2" color={colors.mango} style={styles.acento}>
-              rescatar
+              provoca
             </Txt>{" "}
             hoy?
           </Txt>
