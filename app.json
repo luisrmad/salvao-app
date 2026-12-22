@@ -40,6 +40,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "av.sr",
+    "extra": {
+      "eas": {
+        "projectId": "4e1692f2-ebd1-4feb-8934-aaf31f29d710"
+      }
     }
   }
 }
